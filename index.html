@@ -6312,7 +6312,7 @@ function applySlashType(type){
   if(colN){
     const n = parseInt(colN[1], 10);
     const cb = convertToColumns(pageId, b.id, n);
-    if(cb){ colFocusBlock(pageId, cb.id, 0, 'end'); toast(n + '단으로 나뒘어요 · 각 칸을 클릭해 입력하세요'); }
+    if(cb){ colFocusBlock(pageId, cb.id, 0, 'end'); toast(n + '단으로 나눴어요 · 각 칸을 클릭해 입력하세요'); }
     return;
   }
   if(type === 'simple_table'){
