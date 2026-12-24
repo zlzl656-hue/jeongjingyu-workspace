@@ -259,6 +259,33 @@ body.sb-open #sidebarBackdrop{ display:block; }
 button.ws-name{ text-align:left; padding:2px 4px; margin:0 -4px; border-radius:4px; }
 button.ws-name:hover{ background:var(--hover); }
 .ws-name-input{ flex:1; min-width:0; height:26px; border:1px solid var(--blue); border-radius:4px; background:var(--bg); padding:0 5px; font-size:13.5px; font-weight:700; color:var(--text); outline:none; }
+.ws-switch-btn{ width:24px; height:26px; flex:0 0 24px; display:grid; place-items:center; border-radius:4px; color:var(--muted); }
+.ws-switch-btn:hover, .ws-switch-btn[aria-expanded="true"]{ background:var(--hover); color:var(--text); }
+.ws-switch-btn .glyph{ width:14px; height:14px; }
+.ws-pop{ padding:6px; max-width:calc(100vw - 16px); }
+.ws-pop-label{ font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.03em; padding:4px 8px 6px; }
+.ws-pop-list{ display:flex; flex-direction:column; gap:1px; }
+.ws-row{ display:flex; align-items:center; gap:1px; border-radius:6px; }
+.ws-row:hover{ background:var(--hover); }
+.ws-row.on{ background:var(--blue-soft); }
+.ws-row-main{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:6px; text-align:left; }
+.ws-row-badge{ width:24px; height:24px; flex:0 0 24px; border-radius:5px; background:var(--text); color:var(--bg); display:grid; place-items:center; font-weight:800; font-size:12.5px; font-family:var(--mono); }
+.ws-row.on .ws-row-badge{ background:var(--blue); color:#fff; }
+.ws-row-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.ws-row-name{ font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
+.ws-row-sub{ font-size:11px; color:var(--muted); }
+.ws-row-check{ width:16px; flex:0 0 16px; display:grid; place-items:center; color:var(--blue-text); }
+.ws-row-check .glyph{ width:14px; height:14px; }
+.ws-row-act{ width:26px; height:28px; flex:0 0 26px; display:grid; place-items:center; border-radius:5px; color:var(--muted); opacity:0; transition:opacity .1s; }
+.ws-row-act .glyph{ width:14px; height:14px; }
+.ws-row:hover .ws-row-act, .ws-row:focus-within .ws-row-act, .ws-row.on .ws-row-act{ opacity:1; }
+.ws-row-act:hover{ background:var(--bg); color:var(--text); }
+.ws-row-act.danger:hover{ color:var(--c-red-fg); }
+.ws-row-act[disabled]{ opacity:.28; pointer-events:none; }
+@media (hover:none){ .ws-row-act{ opacity:.6; } }
+.ws-pop-new{ font-weight:600; height:34px; }
+.pop-item.on{ background:var(--hover); font-weight:600; }
+.pop-ico-gap{ display:inline-block; width:15px; flex:0 0 15px; }
 .sb-page-row{ -webkit-touch-callout:none; }
 .sb-page-row.dragging{ opacity:.35; }
 .sb-page-row.drop-before{ box-shadow:inset 0 2px 0 0 var(--blue); }
@@ -371,7 +398,11 @@ body.sb-page-dragging .sb-tree{ touch-action:none; }
 .blk-btn{ width:23px; height:26px; display:grid; place-items:center; color:var(--muted); border-radius:4px; flex:0 0 23px; }
 .blk-btn:hover{ background:var(--hover); color:var(--text); }
 .blk-btn .glyph{ width:15px; height:15px; }
-.blk-handle{ cursor:grab; }
+.blk-handle{ cursor:grab; touch-action:none; }
+body.blk-dragging{ user-select:none; -webkit-user-select:none; }
+body.blk-dragging .blk-handle{ cursor:grabbing; }
+body.blk-dragging .blk.dragging{ opacity:.35; }
+.blk-drag-ghost{ z-index:9999; }
 .handle-dots{ width:13px; height:16px; display:block; background-image:radial-gradient(currentColor 1.15px, transparent 1.35px); background-size:6px 5.2px; background-position:center; }
 .blk.dragging{ opacity:.35; }
 .blk.drop-before > .blk-row{ box-shadow:inset 0 2px 0 var(--blue); }
@@ -424,16 +455,31 @@ body.sb-page-dragging .sb-tree{ touch-action:none; }
 .blk-image-fig{ margin:6px 0; max-width:100%; }
 .blk-image-fig.normal{ max-width:460px; }
 .blk-image-fig.wide{ max-width:100%; }
-.blk-img-wrap{ position:relative; display:inline-block; max-width:100%; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:var(--callout-bg); line-height:0; }
-.blk-image-fig.wide .blk-img-wrap{ display:block; }
+.blk-image-fig.custom{ max-width:100%; }
+.blk-img-wrap{ position:relative; display:inline-block; max-width:100%; border-radius:6px; overflow:visible; border:1px solid var(--line); background:var(--callout-bg); line-height:0; outline:none; }
+.blk-image-fig.wide .blk-img-wrap, .blk-image-fig.custom .blk-img-wrap{ display:block; width:100%; }
 .blk-img-el{ display:block; max-width:100%; width:auto; height:auto; border-radius:6px; cursor:zoom-in; }
-.blk-image-fig.wide .blk-img-el{ width:100%; }
+.blk-image-fig.wide .blk-img-el, .blk-image-fig.custom .blk-img-el{ width:100%; }
+.blk.is-selected .blk-img-wrap{ box-shadow:0 0 0 2px var(--blue); border-color:transparent; }
 .blk-img-acts{ position:absolute; top:6px; right:6px; display:flex; gap:4px; opacity:0; transition:opacity .12s; z-index:2; }
 .blk-img-wrap:hover .blk-img-acts, .blk-img-wrap:focus-within .blk-img-acts{ opacity:1; }
 @media (hover:none){ .blk-img-acts{ opacity:.92; } }
 .blk-img-act{ width:30px; height:30px; border-radius:6px; display:grid; place-items:center; background:rgba(20,20,20,.62); color:#fff; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
 .blk-img-act:hover{ background:rgba(20,20,20,.82); }
 .blk-img-act .glyph{ width:15px; height:15px; }
+.blk-img-chip{ width:auto; min-width:30px; padding:0 8px; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1; }
+.blk-img-handle{ position:absolute; top:50%; transform:translateY(-50%); width:14px; height:46px; border-radius:8px; background:var(--bg); border:1px solid var(--line); box-shadow:0 1px 5px rgba(0,0,0,.2); opacity:0; transition:opacity .12s, border-color .12s; display:grid; place-items:center; cursor:ew-resize; z-index:3; touch-action:none; padding:0; }
+.blk-img-handle::after{ content:''; width:3px; height:18px; border-radius:2px; background:var(--muted); }
+.blk-img-handle.left{ left:-7px; }
+.blk-img-handle.right{ right:-7px; }
+.blk-img-wrap:hover .blk-img-handle, .blk-img-wrap:focus-within .blk-img-handle, .blk.is-selected .blk-img-handle, .blk.img-resizing .blk-img-handle, body.img-resizing .blk-img-handle{ opacity:1; }
+.blk-img-handle:hover{ border-color:var(--blue); }
+.blk-img-handle:hover::after{ background:var(--blue); }
+@media (hover:none){ .blk-img-handle{ opacity:.72; width:16px; height:52px; } }
+body.img-resizing{ user-select:none; -webkit-user-select:none; cursor:ew-resize; }
+body.img-resizing .blk-img-el{ cursor:ew-resize; }
+.blk-img-tip{ position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(20,20,20,.82); color:#fff; font-size:12px; font-weight:700; padding:3px 9px; border-radius:6px; pointer-events:none; z-index:4; font-variant-numeric:tabular-nums; line-height:1.3; }
+.blk-img-tip[hidden]{ display:none; }
 .blk-img-caption{ display:block; width:100%; margin-top:5px; padding:2px; border:none; background:transparent; color:var(--muted); font-size:12.5px; line-height:1.5; outline:none; font-family:var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
 .blk-img-caption:empty::before{ content:attr(data-ph); color:var(--muted); opacity:.6; pointer-events:none; }
 .blk-img-caption:focus{ color:var(--text); }
@@ -1554,23 +1600,80 @@ const LS = {
   keys(){ try{ return Object.keys(localStorage); }catch(err){ return []; } }
 };
 
+/* ---- Multi-workspace storage ----
+   cat  : kw:workspaces = [{id, name, createdAt}]  ·  kw:activeWorkspaceId = 'ws_default' | 'ws_xxx'
+   data : ws_default keeps the legacy keys (kw:pages / kw:blocks:<pid> / kw:taskIndex / kw:tasks:<tid>) so existing
+          user data is never moved or rewritten.  Extra workspaces use kw:ws:<wsId>:pages / :blocks:<pid> / :taskIndex / :tasks:<tid> */
+const WS_DEFAULT_NAME = '정진규의 워크스페이스';
+const WS_NAME_KEY = 'kw:workspaceName';
+const WS_DEFAULT_ID = 'ws_default';
+const WS_KEY = 'kw:workspaces';
+const WS_ACTIVE_KEY = 'kw:activeWorkspaceId';
+
+function wsLegacyName(){
+  const saved = LS.get(WS_NAME_KEY, '');
+  return (typeof saved === 'string' && saved.trim()) ? saved.trim() : WS_DEFAULT_NAME;
+}
+function wsNormalizeList(raw){
+  if(!Array.isArray(raw)) return [];
+  const out = []; const seen = {};
+  for(const w of raw){
+    if(!w || typeof w.id !== 'string' || !w.id.trim()) continue;
+    const id = w.id.trim();
+    if(seen[id]) continue;
+    seen[id] = 1;
+    const nm = (typeof w.name === 'string' && w.name.trim()) ? w.name.trim().slice(0, 40) : WS_DEFAULT_NAME;
+    out.push({id, name: nm, createdAt: w.createdAt || new Date().toISOString()});
+  }
+  return out;
+}
+function wsList(){
+  let list = wsNormalizeList(LS.get(WS_KEY, null));
+  if(!list.length){
+    list = [{id: WS_DEFAULT_ID, name: wsLegacyName(), createdAt: new Date().toISOString()}];
+    LS.set(WS_KEY, list);
+    if(!LS.get(WS_ACTIVE_KEY, null)) LS.set(WS_ACTIVE_KEY, WS_DEFAULT_ID);
+  }
+  return list;
+}
+function wsActiveId(){
+  const list = wsList();
+  const cur = LS.get(WS_ACTIVE_KEY, '');
+  if(typeof cur === 'string' && list.some(w => w.id === cur)) return cur;
+  const fallback = list[0].id;
+  if(cur !== fallback) LS.set(WS_ACTIVE_KEY, fallback);
+  return fallback;
+}
+function wsKey(k, wsId){
+  const id = wsId || wsActiveId();
+  if(!id || id === WS_DEFAULT_ID) return k;
+  return 'kw:ws:' + id + ':' + String(k).slice(3);
+}
+
 const store = { pages: [], taskIds: [], tasks: {}, blocksCache: {}, meta: {} };
 
 function loadStore(){
-  store.pages = LS.get('kw:pages', []);
+  store.pages = LS.get(wsKey('kw:pages'), []);
   if(!Array.isArray(store.pages)) store.pages = [];
-  store.taskIds = LS.get('kw:taskIndex', []);
+  store.taskIds = LS.get(wsKey('kw:taskIndex'), []);
   if(!Array.isArray(store.taskIds)) store.taskIds = [];
   store.tasks = {};
-  for(const id of store.taskIds){ const t = LS.get('kw:tasks:' + id, null); if(t) store.tasks[id] = t; }
+  for(const id of store.taskIds){ const t = LS.get(wsKey('kw:tasks:' + id), null); if(t) store.tasks[id] = t; }
   store.blocksCache = {};
   store.meta = LS.get('kw:meta', {});
 }
-function savePages(){ LS.set('kw:pages', store.pages); }
-const savePagesDebounced = debounce(() => savePages(), 250);
+function savePages(){ LS.set(wsKey('kw:pages'), store.pages); }
+let savePagesTimer = 0;
+function savePagesDebounced(){
+  if(savePagesTimer) clearTimeout(savePagesTimer);
+  savePagesTimer = setTimeout(() => { savePagesTimer = 0; savePages(); }, 250);
+}
+function flushPagesSave(){
+  if(savePagesTimer){ clearTimeout(savePagesTimer); savePagesTimer = 0; savePages(); }
+}
 function getBlocks(pageId){
   if(store.blocksCache[pageId]) return store.blocksCache[pageId];
-  let b = LS.get('kw:blocks:' + pageId, null);
+  let b = LS.get(wsKey('kw:blocks:' + pageId), null);
   if(!Array.isArray(b)) b = [];
   store.blocksCache[pageId] = b;
   return b;
@@ -1578,7 +1681,7 @@ function getBlocks(pageId){
 const blockSaveTimers = {};
 function saveBlocks(pageId){
   const arr = store.blocksCache[pageId] || [];
-  const ok = LS.set('kw:blocks:' + pageId, arr);
+  const ok = LS.set(wsKey('kw:blocks:' + pageId), arr);
   histOnBlocksSaved(pageId, arr);
   return ok;
 }
@@ -1647,7 +1750,7 @@ function histApply(pageId, json){
   if(blockSaveTimers[pageId]){ clearTimeout(blockSaveTimers[pageId]); blockSaveTimers[pageId] = null; }
   clearTimeout(H.pendingTimer); H.pendingTimer = 0; H.pendingBase = null;
   store.blocksCache[pageId] = arr;
-  LS.set('kw:blocks:' + pageId, arr);
+  LS.set(wsKey('kw:blocks:' + pageId), arr);
   H.shadow = json;
   rtHideBar();
   if(S.route && S.route.type === 'page' && S.route.pageId === pageId) renderBlocks(pageId);
@@ -1702,8 +1805,8 @@ function histUpdateUI(){
   for(let i = 0; i < rb.length; i++){ rb[i].disabled = !cr; rb[i].setAttribute('aria-disabled', cr ? 'false' : 'true'); }
 }
 function saveTask(t){
-  LS.set('kw:tasks:' + t.id, t);
-  LS.set('kw:taskIndex', store.taskIds);
+  LS.set(wsKey('kw:tasks:' + t.id), t);
+  LS.set(wsKey('kw:taskIndex'), store.taskIds);
 }
 
 /* ============================================================
@@ -1767,11 +1870,11 @@ function seedData(){
   const taskMap = {};
   tasks.forEach(t => { taskMap[t.id] = t; });
 
-  LS.set('kw:pages', pages);
-  for(const pid of Object.keys(blocks)) LS.set('kw:blocks:' + pid, blocks[pid]);
-  for(const t of tasks) LS.set('kw:tasks:' + t.id, t);
-  LS.set('kw:taskIndex', taskIndex);
-  LS.set('kw:meta', {seeded: true, app: 'kalec-workspace', version: 1, seededAt: now});
+  LS.set(wsKey('kw:pages'), pages);
+  for(const pid of Object.keys(blocks)) LS.set(wsKey('kw:blocks:' + pid), blocks[pid]);
+  for(const t of tasks) LS.set(wsKey('kw:tasks:' + t.id), t);
+  LS.set(wsKey('kw:taskIndex'), taskIndex);
+  LS.set('kw:meta', {seeded: true, app: 'kalec-workspace', version: 2, seededAt: now});
 }
 
 /* ============================================================
@@ -2456,8 +2559,8 @@ function embQuickAdd(pageId, blockId, ds, title){
   const t = makeTask({title:v, pageId: (S.route.type === 'page' ? pageId : null), startDate: date, endDate: date, status:'backlog', priority:'medium'});
   store.tasks[t.id] = t;
   store.taskIds.push(t.id);
-  LS.set('kw:taskIndex', store.taskIds);
-  LS.set('kw:tasks:' + t.id, t);
+  LS.set(wsKey('kw:taskIndex'), store.taskIds);
+  LS.set(wsKey('kw:tasks:' + t.id), t);
   renderView();
   toast('일정을 추가했습니다');
   return true;
@@ -2593,6 +2696,7 @@ function renderSidebar(){
     <div class="sb-head">
       <div class="ws-badge" id="wsBadge" aria-hidden="true">${esc(wsBadgeChar(ws))}</div>
       <button class="ws-name" id="wsName" data-act="ws-rename" title="클릭해서 워크스페이스 이름 변경" aria-label="워크스페이스 이름 변경">${esc(ws)}</button>
+      <button class="ws-switch-btn" id="wsSwitcher" data-act="ws-switcher" aria-label="워크스페이스 전환" title="워크스페이스 전환" aria-haspopup="menu" aria-expanded="${(S.popover && S.popover.kind === 'ws-switcher') ? 'true' : 'false'}">${G('chevron-down')}</button>
       <button class="icon-btn sb-collapse" data-act="toggle-sidebar" aria-label="사이드바 접기" title="사이드바 접기">${G('chevron-left')}</button>
     </div>
     <div class="sb-scroll">
@@ -2712,7 +2816,7 @@ function blockRowHTML(b, opts){
   opts = opts || {};
   const gutter = `<div class="blk-gutter">
     <button class="blk-btn" data-act="add-block-after" data-id="${b.id}" title="아래에 블록 추가" aria-label="아래에 블록 추가">${G('plus')}</button>
-    <button class="blk-btn blk-handle" draggable="true" data-act="block-menu" data-id="${b.id}" title="드래그해서 이동 · 클릭하면 메뉴" aria-label="블록 메뉴"><span class="handle-dots"></span></button>
+    <button class="blk-btn blk-handle" draggable="false" data-act="block-menu" data-id="${b.id}" title="드래그해서 이동 · 클릭하면 메뉴" aria-label="블록 메뉴"><span class="handle-dots"></span></button>
   </div>`;
   let inner = '';
   const ph = (type) => ({text:'내용을 입력하세요. ‘/’로 블록 변경', h1:'제목 1', h2:'제목 2', h3:'제목 3', todo:'할 일', bullet:'목록 항목', number:'목록 항목', toggle:'토글 제목', quote:'인용', callout:'강조할 내용', code:'코드'}[type] || '');
@@ -2750,15 +2854,23 @@ function blockRowHTML(b, opts){
       break;
     case 'image': {
       const w = b.width === 'wide' ? 'wide' : 'normal';
+      const hasPct = (typeof b.widthPct === 'number' && isFinite(b.widthPct));
+      const pct = hasPct ? Math.max(20, Math.min(100, Math.round(b.widthPct))) : 0;
       if(b.src){
-        inner = `<figure class="blk-image-fig ${w}">
-          <div class="blk-img-wrap">
-            <img class="blk-img-el" src="${escA(b.src)}" alt="${escA(b.caption || '')}" data-act="img-zoom" data-id="${b.id}" loading="lazy">
+        const figCls = pct ? 'custom' : w;
+        const figStyle = pct ? ` style="width:${pct}%;max-width:100%"` : '';
+        const chipLabel = pct ? (pct + '%') : (w === 'wide' ? '넓게' : '원본');
+        inner = `<figure class="blk-image-fig ${figCls}"${figStyle} data-img-id="${b.id}">
+          <div class="blk-img-wrap" tabindex="-1">
+            <img class="blk-img-el" src="${escA(b.src)}" alt="${escA(b.caption || '')}" data-act="img-zoom" data-id="${b.id}" loading="lazy" draggable="false">
             <div class="blk-img-acts">
               <button class="blk-img-act" data-act="img-zoom" data-id="${b.id}" title="확대" aria-label="이미지 확대">${G('eye')}</button>
-              <button class="blk-img-act" data-act="img-size" data-id="${b.id}" title="${w === 'wide' ? '보통 크기로' : '넓게 보기'}" aria-label="크기 전환">${G('repeat')}</button>
+              <button class="blk-img-act blk-img-chip" data-act="img-pct-menu" data-id="${b.id}" title="이미지 너비" aria-label="이미지 너비">${chipLabel}</button>
               <button class="blk-img-act" data-act="img-delete" data-id="${b.id}" title="삭제" aria-label="이미지 삭제">${G('trash')}</button>
             </div>
+            <button type="button" class="blk-img-handle left" data-act="img-resize" data-id="${b.id}" data-side="left" aria-label="이미지 너비 조절 (왼쪽)" title="드래그해서 이미지 크기 조절"></button>
+            <button type="button" class="blk-img-handle right" data-act="img-resize" data-id="${b.id}" data-side="right" aria-label="이미지 너비 조절 (오른쪽)" title="드래그해서 이미지 크기 조절"></button>
+            <div class="blk-img-tip" hidden></div>
           </div>
           <div class="blk-img-caption" contenteditable="true" spellcheck="false" data-ph="캡션 입력" data-caption-id="${b.id}">${esc(b.caption || '')}</div>
         </figure>`;
@@ -3183,7 +3295,7 @@ function commitDraft(t){
   if(S.peek && S.peek.draft && S.peek.id === t.id){
     S.peek.draft = false;
     if(store.taskIds.indexOf(t.id) < 0) store.taskIds.push(t.id);
-    LS.set('kw:taskIndex', store.taskIds);
+    LS.set(wsKey('kw:taskIndex'), store.taskIds);
   }
 }
 function touchTask(t){
@@ -3207,8 +3319,8 @@ function setTaskStatus(t, status){
 function deleteTask(id){
   store.taskIds = store.taskIds.filter(x => x !== id);
   delete store.tasks[id];
-  LS.del('kw:tasks:' + id);
-  LS.set('kw:taskIndex', store.taskIds);
+  LS.del(wsKey('kw:tasks:' + id));
+  LS.set(wsKey('kw:taskIndex'), store.taskIds);
   if(S.peek && S.peek.id === id){
     S.peek = null;
     document.body.classList.remove('peek-open');
@@ -3320,7 +3432,7 @@ function closePeek(){
   const id = S.peek.id;
   if(S.peek.draft){
     delete store.tasks[id];
-    LS.del('kw:tasks:' + id);
+    LS.del(wsKey('kw:tasks:' + id));
   }
   S.peek = null;
   document.body.classList.remove('peek-open');
@@ -3507,10 +3619,10 @@ function openSettings(){
       <div class="modal-sec">
         <h4>워크스페이스</h4>
         <div class="field" style="margin-top:0">
-          <label for="setWsName">워크스페이스 이름</label>
+          <label for="setWsName">지금 워크스페이스 이름</label>
           <input type="text" id="setWsName" class="inp" maxlength="40" value="${escA(wsName())}" placeholder="${escA(WS_DEFAULT_NAME)}" autocomplete="off" enterkeyhint="done">
         </div>
-        <p class="muted" style="font-size:12px;margin-top:4px;">비워 두고 저장하면 기본 이름으로 돌아갑니다.</p>
+        <p class="muted" style="font-size:12px;margin-top:4px;">이름은 워크스페이스마다 따로 저장됩니다. 왼상단 이름 옆 ▾ 버튼으로 워크스페이스를 추가·전환·삭제할 수 있어요.</p>
       </div>
       <div class="modal-sec">
         <h4>백업</h4>
@@ -3563,7 +3675,7 @@ function openDeletePageModal(pageId){
   ids.forEach(id => { blockCount += countBlocks(getBlocks(id)); });
   const linked = allTasks().filter(t => t.pageId && ids.has(t.pageId)).length;
   S.modalAction = function(){
-    ids.forEach(id => { LS.del('kw:blocks:' + id); delete store.blocksCache[id]; });
+    ids.forEach(id => { LS.del(wsKey('kw:blocks:' + id)); delete store.blocksCache[id]; });
     store.pages = store.pages.filter(x => !ids.has(x.id));
     savePages();
     for(const rem of store.pages){
@@ -3580,7 +3692,7 @@ function openDeletePageModal(pageId){
       if(changed) saveBlocks(rem.id);
     }
     for(const t of allTasks()){
-      if(t.pageId && ids.has(t.pageId)){ t.pageId = null; t.updatedAt = new Date().toISOString(); LS.set('kw:tasks:' + t.id, t); }
+      if(t.pageId && ids.has(t.pageId)){ t.pageId = null; t.updatedAt = new Date().toISOString(); LS.set(wsKey('kw:tasks:' + t.id), t); }
     }
     if(S.route.type === 'page' && ids.has(S.route.pageId)){
       const pid = p.parentId && !ids.has(p.parentId) ? p.parentId : null;
@@ -3600,11 +3712,25 @@ function openDeletePageModal(pageId){
   </div>`);
 }
 function collectBackup(){
-  const blocks = {};
-  for(const p of store.pages){ blocks[p.id] = getBlocks(p.id); }
-  const tasks = {};
-  for(const id of store.taskIds){ if(store.tasks[id]) tasks[id] = store.tasks[id]; }
-  return {app:'kalec-workspace', version:1, exportedAt:new Date().toISOString(), pages:store.pages, blocks, taskIndex:store.taskIds.slice(), tasks, theme:S.theme || null};
+  const list = wsList();
+  const activeId = wsActiveId();
+  const workspaceData = {};
+  for(const w of list) workspaceData[w.id] = wsCollectData(w.id);
+  const act = workspaceData[activeId] || {pages:[], blocks:{}, taskIndex:[], tasks:{}};
+  return {
+    app:'kalec-workspace', version:2, exportedAt:new Date().toISOString(),
+    workspaces: list.map(w => ({id:w.id, name:w.name, createdAt:w.createdAt})),
+    activeWorkspaceId: activeId,
+    workspaceData,
+    /* v1-compatible mirror of the active workspace (older backups / validators still read these) */
+    pages: act.pages, blocks: act.blocks, taskIndex: act.taskIndex, tasks: act.tasks,
+    theme: S.theme || null
+  };
+}
+function isBackupData(data){
+  if(!data || data.app !== 'kalec-workspace') return false;
+  if(data.workspaceData && typeof data.workspaceData === 'object' && Array.isArray(data.workspaces) && data.workspaces.length) return true;
+  return Array.isArray(data.pages) && data.tasks && typeof data.tasks === 'object';
 }
 function exportJSON(){
   try{
@@ -3627,18 +3753,19 @@ function handleImportFile(file){
   reader.onload = function(){
     let data;
     try{ data = JSON.parse(String(reader.result)); }catch(err){ toast('JSON 파일을 읽을 수 없습니다'); return; }
-    if(!data || data.app !== 'kalec-workspace' || !Array.isArray(data.pages) || !data.tasks || typeof data.tasks !== 'object'){
+    if(!isBackupData(data)){
       toast('Kalec 워크스페이스 백업 파일이 아닙니다');
       return;
     }
-    const pc = data.pages.length;
-    const tc = Array.isArray(data.taskIndex) ? data.taskIndex.length : Object.keys(data.tasks).length;
+    const pc = backupPageCount(data);
+    const tc = backupTaskCount(data);
+    const wsc = (Array.isArray(data.workspaces) && data.workspaces.length) ? data.workspaces.length : 0;
     S.modalAction = function(){ applyImport(data); };
     openModal(`<div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head"><h3>백업 불러오기</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
       <div class="modal-body">
         <p>「${esc(file.name)}」 파일로 현재 데이터를 바꿉니다.</p>
-        <p>페이지 ${pc}개 · 일정 ${tc}개 · 내보낸 시각 ${data.exportedAt ? esc(fmtTime(data.exportedAt)) : '알 수 없음'}.<br>지금 데이터는 백업하지 않으면 되돌릴 수 없습니다.</p>
+        <p>${wsc ? '워크스페이스 ' + wsc + '개 · ' : ''}페이지 ${pc}개 · 일정 ${tc}개 · 내보낸 시각 ${data.exportedAt ? esc(fmtTime(data.exportedAt)) : '알 수 없음'}.<br>지금 데이터는 백업하지 않으면 되돌릴 수 없습니다.</p>
       </div>
       <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn primary" data-act="confirm-ok">불러오기</button></div>
     </div>`);
@@ -3648,32 +3775,43 @@ function handleImportFile(file){
 }
 function clearDataKeys(){
   for(const k of LS.keys()){
-    if(k.indexOf('kw:') === 0 && k !== 'kw:theme' && k !== 'kw:workspaceName' && k !== 'kw:ui' && k !== 'kw:gdriveClientId' && k !== 'kw:gdriveFileId' && k !== 'kw:gdriveLastSavedAt') LS.del(k);
+    if(k.indexOf('kw:') === 0 && k !== 'kw:theme' && k !== 'kw:ui' && k !== 'kw:gdriveClientId' && k !== 'kw:gdriveFileId' && k !== 'kw:gdriveLastSavedAt') LS.del(k);
   }
 }
 function applyImport(data){
   clearDataKeys();
   histReset();
-  store.pages = data.pages;
-  store.taskIds = Array.isArray(data.taskIndex) ? data.taskIndex.slice() : Object.keys(data.tasks);
-  store.tasks = {};
-  for(const id of store.taskIds){
-    const t = data.tasks[id];
-    if(t){ store.tasks[id] = t; LS.set('kw:tasks:' + id, t); }
-  }
-  store.blocksCache = {};
-  LS.set('kw:pages', store.pages);
-  LS.set('kw:taskIndex', store.taskIds);
-  if(data.blocks && typeof data.blocks === 'object'){
-    for(const pid of Object.keys(data.blocks)){
-      if(Array.isArray(data.blocks[pid])){
-        store.blocksCache[pid] = data.blocks[pid];
-        LS.set('kw:blocks:' + pid, data.blocks[pid]);
-      }
+  const wd = (data && data.workspaceData && typeof data.workspaceData === 'object') ? data.workspaceData : null;
+  let list = [];
+  let activeId = WS_DEFAULT_ID;
+  const src = {};
+  if(wd && Array.isArray(data.workspaces) && data.workspaces.length){
+    list = wsNormalizeList(data.workspaces).filter(w => wd[w.id] && typeof wd[w.id] === 'object');
+    if(!list.length) list = wsNormalizeList(data.workspaces);
+    if(list.length){
+      for(const w of list) src[w.id] = wsNormalizeData(wd[w.id]);
+      const want = data.activeWorkspaceId;
+      activeId = (typeof want === 'string' && list.some(w => w.id === want)) ? want : list[0].id;
     }
+  }
+  if(!list.length){
+    /* v1 backup (or a plain single-workspace JSON) → ws_default, lossless */
+    list = [{id: WS_DEFAULT_ID, name: WS_DEFAULT_NAME, createdAt: new Date().toISOString()}];
+    activeId = WS_DEFAULT_ID;
+    src[WS_DEFAULT_ID] = wsNormalizeData(data);
+  }
+  LS.set(WS_KEY, list);
+  LS.set(WS_ACTIVE_KEY, activeId);
+  for(const w of list) wsWriteDataKeys(w.id, src[w.id]);
+  const def = list.find(w => w.id === WS_DEFAULT_ID);
+  if(def){
+    if(def.name && def.name !== WS_DEFAULT_NAME) LS.set(WS_NAME_KEY, def.name); else LS.del(WS_NAME_KEY);
+  } else {
+    LS.del(WS_NAME_KEY);
   }
   store.meta = {seeded:true, source:'import', importedAt:new Date().toISOString()};
   LS.set('kw:meta', store.meta);
+  loadStore();
   if(data.theme === 'light' || data.theme === 'dark'){
     S.theme = data.theme;
     LS.set('kw:theme', S.theme);
@@ -3684,10 +3822,16 @@ function applyImport(data){
   const w = document.getElementById('peekWrap');
   if(w){ w.innerHTML = ''; w.classList.remove('open'); }
   S.filter = {q:'', status:'all', priority:'all', group:'all'};
-  if(S.route.type === 'page' && !getPage(S.route.pageId)) S.route = {type:'home'};
+  S.selectedBlockId = null;
+  S.popover = null;
+  S.slash = null;
+  S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
+  S.embEdit = null;
+  S.route = {type:'home'};
   saveSession();
+  updateDocTitle();
   renderSidebar(); renderTopbar(); renderView();
-  if(!FS.suspend) toast('백업을 불러왔습니다 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+  if(!FS.suspend) toast('백업을 불러왔습니다 · 워크스페이스 ' + list.length + '개 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
 }
 function askReset(){
   S.modalAction = function(){ resetData(); };
@@ -3701,18 +3845,33 @@ function askReset(){
   </div>`);
 }
 function resetData(){
+  let keepName = WS_DEFAULT_NAME;
+  try{
+    const list = wsList();
+    const d = list.find(w => w.id === WS_DEFAULT_ID);
+    if(d && d.name) keepName = d.name;
+  }catch(err){}
   clearDataKeys();
   histReset();
+  LS.set(WS_KEY, [{id: WS_DEFAULT_ID, name: keepName, createdAt: new Date().toISOString()}]);
+  LS.set(WS_ACTIVE_KEY, WS_DEFAULT_ID);
+  if(keepName && keepName !== WS_DEFAULT_NAME) LS.set(WS_NAME_KEY, keepName); else LS.del(WS_NAME_KEY);
   seedData();
   loadStore();
   S.filter = {q:'', status:'all', priority:'all', group:'all'};
   S.sort = {key:'endDate', dir:'asc'};
+  S.selectedBlockId = null;
+  S.popover = null;
+  S.slash = null;
+  S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
+  S.embEdit = null;
   S.route = {type:'home'};
   S.peek = null;
   document.body.classList.remove('peek-open');
   const w = document.getElementById('peekWrap');
   if(w){ w.innerHTML = ''; w.classList.remove('open'); }
   saveSession();
+  updateDocTitle();
   renderTopbar(); renderSidebar(); renderView();
   toast('기본 데이터로 복원했습니다');
 }
@@ -3965,7 +4124,7 @@ function fsPersistHandle(){
 
 /* ---- reading / restoring the vault file ---- */
 function fsIsWorkspaceBackup(data){
-  return !!(data && data.app === 'kalec-workspace' && Array.isArray(data.pages) && data.tasks && typeof data.tasks === 'object');
+  return isBackupData(data);
 }
 async function fsReadHandleBackup(handle){
   const file = await handle.getFile();
@@ -3986,7 +4145,18 @@ async function fsReadHandleBackup(handle){
   return {ok:true, data:data, error:''};
 }
 function fsHasLocalData(){
-  return !!((store.pages && store.pages.length) || (store.taskIds && store.taskIds.length));
+  if((store.pages && store.pages.length) || (store.taskIds && store.taskIds.length)) return true;
+  try{
+    const cur = wsActiveId();
+    for(const w of wsList()){
+      if(w.id === cur) continue;
+      const p = LS.get(wsKey('kw:pages', w.id), []);
+      if(Array.isArray(p) && p.length) return true;
+      const t = LS.get(wsKey('kw:taskIndex', w.id), []);
+      if(Array.isArray(t) && t.length) return true;
+    }
+  }catch(err){}
+  return false;
 }
 function fsRestoreBackup(data){
   FS.suspend = true; GD.suspend = true;
@@ -4016,7 +4186,7 @@ async function fsSyncWithFile(mode){
   const fileTime = fileData ? (Date.parse(fileData.exportedAt) || 0) : 0;
   const dirty = fsGetLocalDirty();
   const dirtyTime = dirty ? (Date.parse(dirty) || 0) : 0;
-  const fileHasPages = !!(fileData && Array.isArray(fileData.pages) && fileData.pages.length > 0);
+  const fileHasPages = !!(fileData && (backupPageCount(fileData) > 0 || backupTaskCount(fileData) > 0));
   if(!fileData || (!fileHasPages && !fsHasLocalData())){
     /* brand-new/empty vault file -> write this browser's workspace into it */
     fsSetStatus('connected');
@@ -4551,7 +4721,7 @@ async function gdAfterLogin(){
       const fileTime = fileData ? (Date.parse(fileData.exportedAt) || 0) : 0;
       const dirty = fsGetLocalDirty();
       const dirtyTime = dirty ? (Date.parse(dirty) || 0) : 0;
-      const fileHasPages = !!(fileData && Array.isArray(fileData.pages) && fileData.pages.length > 0);
+      const fileHasPages = !!(fileData && (backupPageCount(fileData) > 0 || backupTaskCount(fileData) > 0));
       if(!fileData || (!fileHasPages && !fsHasLocalData())){
         gdSetStatus('connected');
         const ok = await gdSaveNow('init');
@@ -5317,6 +5487,53 @@ function addTextBlockBelowSelected(){
   S.selectedBlockId = null;
   saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
   return true;
+}
+
+/* ============================================================
+   Block keyboard navigation (text ↔ image · skip non-text blocks)
+   ============================================================ */
+function blockElsInOrder(){
+  return Array.prototype.slice.call(document.querySelectorAll('#blocksList .blk'));
+}
+function selectImageBlock(blkEl){
+  if(!blkEl) return false;
+  const id = blkEl.dataset ? blkEl.dataset.id : '';
+  if(!id) return false;
+  selectBlock(id);
+  const wrap = blkEl.querySelector(':scope > .blk-row .blk-img-wrap');
+  const emptyBtn = blkEl.querySelector(':scope > .blk-row .blk-img-empty');
+  const target = wrap || emptyBtn || null;
+  if(target){
+    try{ target.focus({preventScroll:false}); }
+    catch(err){ try{ target.focus(); }catch(e2){} }
+  }
+  return true;
+}
+function landOnBlockEl(blkEl, where){
+  if(!blkEl) return false;
+  const type = blkEl.dataset ? (blkEl.dataset.type || '') : '';
+  if(type === 'image') return selectImageBlock(blkEl);
+  if(type === 'divider') return false;
+  if(type === 'embed_db' || type === 'simple_table') return false; /* skip over these (they have their own exit moves) */
+  const row = blkEl.querySelector(':scope > .blk-row');
+  if(!row) return false;
+  const ed = row.querySelector('.blk-text[contenteditable="true"]');
+  if(!ed) return false;
+  const bid = blkEl.dataset ? blkEl.dataset.id : '';
+  if(S.selectedBlockId && S.selectedBlockId !== bid){ S.selectedBlockId = null; applyBlockSelection(); }
+  try{ ed.focus(); }catch(err){}
+  placeCaret(ed, where || 'end');
+  return true;
+}
+function navBlock(blkEl, dir){
+  if(!blkEl) return false;
+  const list = blockElsInOrder();
+  const i = list.indexOf(blkEl);
+  if(i < 0) return false;
+  for(let j = i + dir; j >= 0 && j < list.length; j += dir){
+    if(landOnBlockEl(list[j], dir < 0 ? 'end' : 'start')) return true;
+  }
+  return false;
 }
 
 /* ============================================================
@@ -6613,35 +6830,40 @@ function onBlockKeydown(e){
       }
       if(b.children && b.children.length) return;
       if(loc.index > 0 && loc.index < loc.arr.length){
-        const editables = Array.prototype.slice.call(document.querySelectorAll('#blocksList .blk-text[contenteditable="true"]'));
-        const curIdx = editables.indexOf(el);
-        const prevEl = curIdx > 0 ? editables[curIdx - 1] : null;
-        const prevBlockId = prevEl ? prevEl.closest('.blk').dataset.id : null;
+        /* what sits right above this empty line (text · image · divider · table · embed) is judged BEFORE removal */
+        const allDom = blockElsInOrder();
+        const bi = allDom.indexOf(blkEl);
+        const prevDom = bi > 0 ? allDom[bi - 1] : null;
+        const prevId = prevDom ? prevDom.dataset.id : null;
+        const prevType = prevDom ? (prevDom.dataset.type || '') : '';
         histFlush();
         loc.arr.splice(loc.index, 1);
         saveBlocks(pageId); renderBlocks(pageId);
-        if(prevBlockId) focusBlock(pageId, prevBlockId, 'end');
+        if(prevId){
+          const prevNew = document.querySelector('#blocksList .blk[data-id="' + prevId + '"]');
+          if(prevNew){
+            if(prevType === 'image' && selectImageBlock(prevNew)) return;
+            if(landOnBlockEl(prevNew, 'end')) return;
+            if(navBlock(prevNew, -1)) return;
+          }
+        }
         return;
       }
       if(loc.parent){ outdentBlock(pageId, blockId); return; }
       return;
     }
   }
-  if((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
+  if((e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
     const sel = window.getSelection();
     if(!sel || !sel.isCollapsed) return;
-    const list = Array.prototype.slice.call(document.querySelectorAll('#blocksList .blk-text[contenteditable="true"]'));
-    const idx = list.indexOf(el);
-    if(idx < 0) return;
-    if(e.key === 'ArrowUp' && idx > 0 && isCaretAtStart(el)){
-      e.preventDefault();
-      const prev = list[idx - 1];
-      prev.focus(); placeCaret(prev, 'end');
-    } else if(e.key === 'ArrowDown' && idx < list.length - 1 && isCaretAtEnd(el)){
-      e.preventDefault();
-      const next = list[idx + 1];
-      next.focus(); placeCaret(next, 'start');
+    const blk = el.closest('.blk');
+    if(!blk) return;
+    if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){
+      if(isCaretAtStart(el) && navBlock(blk, -1)) e.preventDefault();
+    } else {
+      if(isCaretAtEnd(el) && navBlock(blk, 1)) e.preventDefault();
     }
+    return;
   }
 }
 
@@ -6655,6 +6877,8 @@ function renderPopover(){
   const old = root.querySelector('.popover');
   if(old) old.remove();
   const st = S.popover;
+  const swBtn = document.getElementById('wsSwitcher');
+  if(swBtn) swBtn.setAttribute('aria-expanded', (st && st.kind === 'ws-switcher') ? 'true' : 'false');
   if(!st) return;
   let html = '';
   if(st.kind === 'page-menu'){
@@ -6701,6 +6925,21 @@ function renderPopover(){
       <div class="pop-sep"></div>
       <button class="pop-item danger" data-act="stbl-act" data-stbl-act="delete" data-id="${b.id}" role="menuitem">${G('trash')} 표 삭제</button>
     </div>`;
+  } else if(st.kind === 'ws-switcher'){
+    html = `<div class="popover ws-pop" style="left:${st.x}px;top:${st.y}px;width:${st.w || 304}px" role="menu" aria-label="워크스페이스">${wsSwitcherHTML()}</div>`;
+  } else if(st.kind === 'img-size'){
+    const loc = findBlock(getBlocks(st.pageId), st.blockId);
+    if(!loc || loc.block.type !== 'image'){ S.popover = null; return; }
+    const cur = (typeof loc.block.widthPct === 'number') ? Math.round(loc.block.widthPct) : 0;
+    const opt = (pct, label) => `<button type="button" class="pop-item${cur === pct ? ' on' : ''}" data-act="img-pct" data-id="${escA(loc.block.id)}" data-pct="${pct}" role="menuitemradio" aria-checked="${cur === pct ? 'true' : 'false'}">${cur === pct ? G('check') : '<span class="pop-ico-gap"></span>'} ${label}</button>`;
+    html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 168}px" role="menu" aria-label="이미지 너비">
+      <div class="pop-label">이미지 너비</div>
+      ${opt(0, '원본 크기')}
+      ${opt(25, '25%')}
+      ${opt(50, '50%')}
+      ${opt(75, '75%')}
+      ${opt(100, '100%')}
+    </div>`;
   }
   if(!html) return;
   root.insertAdjacentHTML('beforeend', html);
@@ -6718,13 +6957,16 @@ function renderPopover(){
 }
 
 /* ============================================================
-   Workspace name (editable)
+   Workspaces (multi · Notion-style switcher)
    ============================================================ */
-const WS_DEFAULT_NAME = '정진규의 워크스페이스';
-const WS_NAME_KEY = 'kw:workspaceName';
+function wsActive(){
+  const list = wsList();
+  const id = wsActiveId();
+  return list.find(w => w.id === id) || list[0] || {id: WS_DEFAULT_ID, name: WS_DEFAULT_NAME};
+}
 function wsName(){
-  const saved = LS.get(WS_NAME_KEY, '');
-  return (typeof saved === 'string' && saved.trim()) ? saved.trim() : WS_DEFAULT_NAME;
+  const w = wsActive();
+  return (w && w.name) ? w.name : WS_DEFAULT_NAME;
 }
 function wsBadgeChar(name){
   const s = String(name == null ? '' : name).trim() || WS_DEFAULT_NAME;
@@ -6734,14 +6976,63 @@ function wsBadgeChar(name){
 function updateDocTitle(){
   try{ document.title = wsName(); }catch(err){}
 }
-function saveWsName(raw){
-  const v = String(raw == null ? '' : raw).trim();
-  if(v) LS.set(WS_NAME_KEY, v); else LS.del(WS_NAME_KEY);
+function wsPageCount(wsId){
+  if(wsId === wsActiveId()) return store.pages.length;
+  const p = LS.get(wsKey('kw:pages', wsId), []);
+  return Array.isArray(p) ? p.length : 0;
+}
+function wsStats(wsId){
+  const list = wsList();
+  const w = list.find(x => x.id === wsId);
+  const active = (wsId === wsActiveId());
+  let pages = [], ti = [];
+  if(active){ pages = store.pages; ti = store.taskIds; }
+  else {
+    const p = LS.get(wsKey('kw:pages', wsId), []); pages = Array.isArray(p) ? p : [];
+    const t = LS.get(wsKey('kw:taskIndex', wsId), []); ti = Array.isArray(t) ? t : [];
+  }
+  let blocks = 0;
+  for(const p of pages){
+    const arr = active ? getBlocks(p.id) : LS.get(wsKey('kw:blocks:' + p.id, wsId), []);
+    blocks += countBlocks(Array.isArray(arr) ? arr : []);
+  }
+  return {name: w ? w.name : '', pages: pages.length, blocks, tasks: ti.length};
+}
+function wsRename(id, raw){
+  const list = wsList();
+  const w = list.find(x => x.id === id);
+  if(!w) return false;
+  const v = String(raw == null ? '' : raw).trim().slice(0, 40);
+  if(!v){
+    if(id !== WS_DEFAULT_ID) return false;
+    w.name = WS_DEFAULT_NAME;
+  } else {
+    w.name = v;
+  }
+  LS.set(WS_KEY, list);
+  if(id === WS_DEFAULT_ID){
+    if(w.name === WS_DEFAULT_NAME) LS.del(WS_NAME_KEY); else LS.set(WS_NAME_KEY, w.name);
+  }
   updateDocTitle();
   renderSidebar();
   const inp = document.getElementById('setWsName');
   if(inp) inp.value = wsName();
-  toast(v ? '워크스페이스 이름을 바꿨습니다' : '기본 이름으로 되돌렸습니다');
+  return true;
+}
+function saveWsName(raw){
+  const id = wsActiveId();
+  const before = wsName();
+  const v = String(raw == null ? '' : raw).trim();
+  if(!v && id !== WS_DEFAULT_ID){
+    toast('워크스페이스 이름을 입력해 주세요');
+    renderSidebar();
+    const inp = document.getElementById('setWsName');
+    if(inp) inp.value = before;
+    return;
+  }
+  if(!wsRename(id, v)) return;
+  const after = wsName();
+  if(after !== before) toast(v ? '워크스페이스 이름을 바꿨습니다' : '기본 이름으로 되돌렸습니다');
 }
 function startWsNameEdit(){
   const el = document.getElementById('wsName');
@@ -6771,6 +7062,254 @@ function startWsNameEdit(){
     else if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
   });
   inp.addEventListener('blur', () => finish(true));
+}
+
+function wsSwitch(id, opts){
+  opts = opts || {};
+  const list = wsList();
+  const target = list.find(w => w.id === id);
+  if(!target) return false;
+  const prev = wsActiveId();
+  if(S.popover) closePopover();
+  if(prev === id) return true;
+  /* 1) flush everything pending for the OLD workspace before the active id changes */
+  flushPagesSave();
+  flushBlockSaves();
+  histReset();
+  if(S.slash) closeSlash();
+  if(S.search && S.search.open) closeSearch();
+  const mr = document.getElementById('modalRoot');
+  if(mr && mr.innerHTML) closeModal();
+  if(S.peek){
+    S.peek = null;
+    document.body.classList.remove('peek-open');
+    const pw = document.getElementById('peekWrap');
+    if(pw){ pw.innerHTML = ''; pw.classList.remove('open'); try{ pw.setAttribute('aria-hidden', 'true'); }catch(err){} }
+  }
+  /* 2) reset per-page/UI state so nothing from the old workspace leaks in */
+  S.selectedBlockId = null;
+  S.popover = null;
+  S.drag = null;
+  S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
+  S.embEdit = null;
+  S.filter = {q:'', status:'all', priority:'all', group:'all'};
+  S.boardCol = 'doing';
+  S.calSelected = todayDS();
+  /* 3) switch active workspace + reload store */
+  LS.set(WS_ACTIVE_KEY, id);
+  loadStore();
+  S.route = {type:'home'};
+  saveSession();
+  updateDocTitle();
+  renderTopbar();
+  renderSidebar();
+  renderView();
+  try{ window.scrollTo(0, 0); }catch(err){}
+  if(!opts.silent) toast(opts.created ? ('「' + target.name + '」 워크스페이스를 만들었어요') : ('「' + target.name + '」 워크스페이스로 전환했어요'));
+  return true;
+}
+function wsCreate(name){
+  const list = wsList();
+  const nm = String(name == null ? '' : name).trim().slice(0, 40);
+  if(!nm) return null;
+  let id = 'ws_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  while(id === WS_DEFAULT_ID || list.some(w => w.id === id)) id = 'ws_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  list.push({id, name: nm, createdAt: new Date().toISOString()});
+  LS.set(WS_KEY, list);
+  LS.set(wsKey('kw:pages', id), []);
+  LS.set(wsKey('kw:taskIndex', id), []);
+  wsSwitch(id, {created: true});
+  return id;
+}
+function wsDelete(id){
+  const list = wsList();
+  if(list.length <= 1){ toast('워크스페이스가 하나뿐이라 삭제할 수 없어요'); return false; }
+  const w = list.find(x => x.id === id);
+  if(!w) return false;
+  const wasActive = (id === wsActiveId());
+  const remain = list.filter(x => x.id !== id);
+  if(S.popover) closePopover();
+  if(wasActive){
+    flushPagesSave();
+    flushBlockSaves();
+    histReset();
+    if(S.slash) closeSlash();
+    if(S.search && S.search.open) closeSearch();
+    S.peek = null;
+    document.body.classList.remove('peek-open');
+    const pw = document.getElementById('peekWrap');
+    if(pw){ pw.innerHTML = ''; pw.classList.remove('open'); try{ pw.setAttribute('aria-hidden', 'true'); }catch(err){} }
+  }
+  const prefix = 'kw:ws:' + id + ':';
+  for(const k of LS.keys()){
+    if(k.indexOf(prefix) === 0) LS.del(k);
+  }
+  if(id === WS_DEFAULT_ID){
+    for(const k of LS.keys()){
+      if(k === 'kw:pages' || k === 'kw:taskIndex' || k.indexOf('kw:blocks:') === 0 || k.indexOf('kw:tasks:') === 0) LS.del(k);
+    }
+    if(LS.get(WS_NAME_KEY, null) != null) LS.del(WS_NAME_KEY);
+  }
+  LS.set(WS_KEY, remain);
+  if(wasActive){
+    LS.set(WS_ACTIVE_KEY, remain[0].id);
+    loadStore();
+    S.selectedBlockId = null;
+    S.drag = null;
+    S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
+    S.embEdit = null;
+    S.filter = {q:'', status:'all', priority:'all', group:'all'};
+    S.route = {type:'home'};
+    saveSession();
+    updateDocTitle();
+    renderTopbar(); renderSidebar(); renderView();
+  } else {
+    renderSidebar();
+  }
+  toast('「' + w.name + '」 워크스페이스를 삭제했어요');
+  return true;
+}
+
+function wsSwitcherHTML(){
+  const list = wsList();
+  const activeId = wsActiveId();
+  const canDel = list.length > 1;
+  const rows = list.map(w => {
+    const isAct = w.id === activeId;
+    const cnt = wsPageCount(w.id);
+    return `<div class="ws-row${isAct ? ' on' : ''}">
+      <button type="button" class="ws-row-main" data-act="ws-switch" data-ws="${escA(w.id)}" role="menuitemradio" aria-checked="${isAct ? 'true' : 'false'}" title="${escA(w.name)}">
+        <span class="ws-row-badge">${esc(wsBadgeChar(w.name))}</span>
+        <span class="ws-row-txt"><span class="ws-row-name">${esc(w.name)}</span><span class="ws-row-sub">페이지 ${cnt}개</span></span>
+        <span class="ws-row-check">${isAct ? G('check') : ''}</span>
+      </button>
+      <button type="button" class="ws-row-act" data-act="ws-row-rename" data-ws="${escA(w.id)}" title="이름 변경" aria-label="${escA(w.name)} 이름 변경">${G('pencil')}</button>
+      <button type="button" class="ws-row-act danger" data-act="ws-row-delete" data-ws="${escA(w.id)}" title="${canDel ? '삭제' : '워크스페이스가 하나뿐이라 삭제할 수 없어요'}" aria-label="${escA(w.name)} 삭제"${canDel ? '' : ' disabled'}>${G('trash')}</button>
+    </div>`;
+  }).join('');
+  return `<div class="ws-pop-label">워크스페이스</div>
+    <div class="ws-pop-list">${rows}</div>
+    <div class="pop-sep"></div>
+    <button type="button" class="pop-item ws-pop-new" data-act="ws-new" role="menuitem">${G('plus')} 새 워크스페이스 만들기</button>`;
+}
+
+function openWsCreateModal(){
+  openModal(`<div class="modal" role="dialog" aria-modal="true" aria-label="새 워크스페이스">
+    <div class="modal-head"><h3>새 워크스페이스</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body">
+      <p>빈 워크스페이스를 만듭니다. 페이지 · 일정 · 검색이 워크스페이스마다 완전히 분리돼요.</p>
+      <div class="field"><label for="wsCreateInput">이름</label><input type="text" id="wsCreateInput" class="inp" maxlength="40" placeholder="예: 사업, 개인, 콘텐츠" autocomplete="off" enterkeyhint="done"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn primary" data-act="ws-create-ok">만들기</button></div>
+  </div>`);
+  setTimeout(() => { const inp = document.getElementById('wsCreateInput'); if(inp) inp.focus(); }, 30);
+}
+function wsCreateFromModal(){
+  const inp = document.getElementById('wsCreateInput');
+  const name = inp ? String(inp.value || '').trim() : '';
+  if(!name){ toast('워크스페이스 이름을 입력해 주세요'); if(inp) inp.focus(); return; }
+  const id = wsCreate(name);
+  if(id) closeModal();
+}
+function openWsRenameModal(id){
+  const list = wsList();
+  const w = list.find(x => x.id === id);
+  if(!w) return;
+  openModal(`<div class="modal" role="dialog" aria-modal="true" aria-label="워크스페이스 이름 변경">
+    <div class="modal-head"><h3>워크스페이스 이름 변경</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body">
+      <div class="field" style="margin-top:0"><label for="wsRenameInput">이름</label><input type="text" id="wsRenameInput" class="inp" maxlength="40" value="${escA(w.name)}" placeholder="${escA(WS_DEFAULT_NAME)}" autocomplete="off" enterkeyhint="done" data-ws="${escA(w.id)}"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn primary" data-act="ws-rename-ok">저장</button></div>
+  </div>`);
+  setTimeout(() => { const inp = document.getElementById('wsRenameInput'); if(inp){ inp.focus(); try{ inp.select(); }catch(err){} } }, 30);
+}
+function wsRenameFromModal(){
+  const inp = document.getElementById('wsRenameInput');
+  if(!inp) return;
+  const id = inp.dataset.ws || wsActiveId();
+  const name = String(inp.value || '').trim();
+  if(!name){ toast('워크스페이스 이름을 입력해 주세요'); inp.focus(); return; }
+  if(wsRename(id, name)){ closeModal(); toast('워크스페이스 이름을 바꿨어요'); }
+}
+function openWsDeleteModal(id){
+  const list = wsList();
+  const w = list.find(x => x.id === id);
+  if(!w) return;
+  if(list.length <= 1){ toast('워크스페이스가 하나뿐이라 삭제할 수 없어요'); return; }
+  const st = wsStats(id);
+  const active = (id === wsActiveId());
+  S.modalAction = function(){ wsDelete(id); };
+  openModal(`<div class="modal" role="alertdialog" aria-modal="true" aria-label="워크스페이스 삭제">
+    <div class="modal-head"><h3>워크스페이스 삭제</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body">
+      <p>「${esc(w.name)}」 워크스페이스를 삭제할까요?</p>
+      <p>페이지 ${st.pages}개 · 블록 ${st.blocks}개 · 일정 ${st.tasks}개가 함께 삭제됩니다.${active ? ' 지금 사용 중인 워크스페이스라 다른 워크스페이스로 전환됩니다.' : ''} 삭제하면 되돌릴 수 없어요.</p>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn danger-solid" data-act="confirm-ok">삭제</button></div>
+  </div>`);
+}
+
+/* ---- workspace data serialization (backup / import / Drive) ---- */
+function wsNormalizeData(d){
+  d = d || {};
+  const pages = Array.isArray(d.pages) ? d.pages : [];
+  const blocks = (d.blocks && typeof d.blocks === 'object') ? d.blocks : {};
+  const tasks = (d.tasks && typeof d.tasks === 'object') ? d.tasks : {};
+  let taskIndex = Array.isArray(d.taskIndex) ? d.taskIndex.slice() : null;
+  if(!taskIndex) taskIndex = Object.keys(tasks);
+  return {pages, blocks, taskIndex, tasks};
+}
+function wsCollectData(wsId){
+  if(wsId === wsActiveId()){
+    const blocks = {};
+    for(const p of store.pages) blocks[p.id] = getBlocks(p.id);
+    const tasks = {};
+    for(const id of store.taskIds){ if(store.tasks[id]) tasks[id] = store.tasks[id]; }
+    return {pages: store.pages, blocks, taskIndex: store.taskIds.slice(), tasks};
+  }
+  const pages = LS.get(wsKey('kw:pages', wsId), []);
+  const pg = Array.isArray(pages) ? pages : [];
+  const taskIndex = LS.get(wsKey('kw:taskIndex', wsId), []);
+  const ti = Array.isArray(taskIndex) ? taskIndex : [];
+  const blocks = {};
+  for(const p of pg){ const b = LS.get(wsKey('kw:blocks:' + p.id, wsId), []); blocks[p.id] = Array.isArray(b) ? b : []; }
+  const tasks = {};
+  for(const id of ti){ const t = LS.get(wsKey('kw:tasks:' + id, wsId), null); if(t) tasks[id] = t; }
+  return {pages: pg, blocks, taskIndex: ti, tasks};
+}
+function wsWriteDataKeys(wsId, d){
+  const n = wsNormalizeData(d);
+  LS.set(wsKey('kw:pages', wsId), n.pages);
+  LS.set(wsKey('kw:taskIndex', wsId), n.taskIndex);
+  for(const id of n.taskIndex){ if(n.tasks[id]) LS.set(wsKey('kw:tasks:' + id, wsId), n.tasks[id]); }
+  for(const pid of Object.keys(n.blocks)){ if(Array.isArray(n.blocks[pid])) LS.set(wsKey('kw:blocks:' + pid, wsId), n.blocks[pid]); }
+}
+function backupPageCount(data){
+  if(!data) return 0;
+  if(data.workspaceData && typeof data.workspaceData === 'object'){
+    let n = 0;
+    for(const k of Object.keys(data.workspaceData)){
+      const d = data.workspaceData[k];
+      if(d && Array.isArray(d.pages)) n += d.pages.length;
+    }
+    return n;
+  }
+  return Array.isArray(data.pages) ? data.pages.length : 0;
+}
+function backupTaskCount(data){
+  if(!data) return 0;
+  if(data.workspaceData && typeof data.workspaceData === 'object'){
+    let n = 0;
+    for(const k of Object.keys(data.workspaceData)){
+      const d = data.workspaceData[k];
+      if(d && Array.isArray(d.taskIndex)) n += d.taskIndex.length;
+      else if(d && d.tasks && typeof d.tasks === 'object') n += Object.keys(d.tasks).length;
+    }
+    return n;
+  }
+  if(Array.isArray(data.taskIndex)) return data.taskIndex.length;
+  return (data.tasks && typeof data.tasks === 'object') ? Object.keys(data.tasks).length : 0;
 }
 
 /* ============================================================
@@ -7095,17 +7634,23 @@ function setDropBlk(blk, pos){
   document.querySelectorAll('#blocksList .blk.drop-before, #blocksList .blk.drop-after, #blocksList .blk.drop-inside').forEach(el => {
     if(el !== blk){ el.classList.remove('drop-before'); el.classList.remove('drop-after'); el.classList.remove('drop-inside'); }
   });
+  if(!blk || !pos) return;
   blk.classList.remove('drop-before'); blk.classList.remove('drop-after'); blk.classList.remove('drop-inside');
   blk.classList.add('drop-' + pos);
 }
-function dropPosition(e, blkEl){
+function dropPosAt(x, y, blkEl){
   const row = blkEl.querySelector(':scope > .blk-row');
   if(!row) return 'after';
   const rr = row.getBoundingClientRect();
-  const textEl = row.querySelector('.blk-text');
-  const left = textEl ? textEl.getBoundingClientRect().left : rr.left + 46;
-  if(e.clientX > left + 40) return 'inside';
-  return e.clientY < rr.top + rr.height / 2 ? 'before' : 'after';
+  const contentEl = row.querySelector(':scope > .blk-content');
+  const left = contentEl ? contentEl.getBoundingClientRect().left : (rr.left + 46);
+  const type = blkEl.dataset ? (blkEl.dataset.type || '') : '';
+  const noNest = (type === 'embed_db' || type === 'simple_table' || type === 'image' || type === 'divider');
+  if(!noNest && x > left + 44) return 'inside';
+  return y < rr.top + rr.height / 2 ? 'before' : 'after';
+}
+function dropPosition(e, blkEl){
+  return dropPosAt(e.clientX, e.clientY, blkEl);
 }
 function isBlockInside(pageId, dragId, targetId){
   const loc = findBlock(getBlocks(pageId), dragId);
@@ -7113,13 +7658,206 @@ function isBlockInside(pageId, dragId, targetId){
   return loc.block.id === targetId || isDescendantBlock(loc.block, targetId);
 }
 
+/* ---- Block drag via Pointer Events (all block types: text · embed_db · simple_table · image · divider …)
+   Replaces HTML5 draggable — works with mouse, touch and inside WKWebView. */
+let blkPtr = null;
+let blkDragSuppressClick = false;
+const BLK_DRAG_THRESHOLD = 5;
+const BLK_TOUCH_HOLD_MS = 240;
+const BLK_TOUCH_TOL = 8;
+
+function blkGhostLabel(blockId){
+  const pid = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  const loc = (pid && blockId) ? findBlock(getBlocks(pid), blockId) : null;
+  const b = loc ? loc.block : null;
+  if(!b) return '블록 이동';
+  const txt = String(b.title || b.text || b.caption || '').replace(/\s+/g, ' ').trim();
+  if(b.type === 'image') return '이미지' + (txt ? ' · ' + txt.slice(0, 20) : '');
+  if(b.type === 'simple_table') return '표';
+  if(b.type === 'embed_db') return '데이터베이스' + (txt ? ' · ' + txt.slice(0, 20) : '');
+  if(b.type === 'divider') return '구분선';
+  if(txt) return txt.slice(0, 26);
+  return blockTypeLabel(b.type);
+}
+function blkDragDown(e){
+  if(blkPtr) return;
+  const handle = e.target && e.target.closest ? e.target.closest('.blk-handle') : null;
+  if(!handle) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(!S.route || S.route.type !== 'page' || !S.route.pageId) return;
+  const blkEl = handle.closest('.blk');
+  if(!blkEl || !blkEl.dataset.id) return;
+  const touch = (e.pointerType === 'touch');
+  blkPtr = {pointerId:e.pointerId, handle, blkEl, blockId:blkEl.dataset.id, pageId:S.route.pageId,
+    x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, touch, active:false, timer:null, ghost:null,
+    targetId:null, pos:null};
+  if(touch){
+    blkPtr.timer = setTimeout(() => { if(blkPtr && !blkPtr.active) blkDragActivate(); }, BLK_TOUCH_HOLD_MS);
+  }
+}
+function blkDragActivate(){
+  const st = blkPtr;
+  if(!st || st.active) return;
+  st.active = true;
+  clearTimeout(st.timer); st.timer = null;
+  try{ st.handle.setPointerCapture(st.pointerId); }catch(err){}
+  if(S.popover) closePopover();
+  S.drag = {type:'block', id:st.blockId, pageId:st.pageId, pointer:true};
+  try{ st.blkEl.classList.add('dragging'); }catch(err){}
+  try{ document.body.classList.add('blk-dragging'); }catch(err){}
+  try{
+    const g = document.createElement('div');
+    g.className = 'sb-drag-ghost blk-drag-ghost';
+    g.innerHTML = G('list') + '<span>' + esc(blkGhostLabel(st.blockId)) + '</span>';
+    g.style.transform = 'translate(' + (st.x + 12) + 'px,' + (st.y + 12) + 'px)';
+    document.body.appendChild(g);
+    st.ghost = g;
+  }catch(err){ st.ghost = null; }
+}
+function blkDragOverX(x, y){
+  const st = blkPtr;
+  if(!st) return;
+  const under = document.elementFromPoint(x, y);
+  const tgt = under && under.closest ? under.closest('#blocksList .blk') : null;
+  if(!tgt || tgt === st.blkEl || isBlockInside(st.pageId, st.blockId, tgt.dataset.id)){
+    st.targetId = null; st.pos = null;
+    setDropBlk(null);
+    return;
+  }
+  const pos = dropPosAt(x, y, tgt);
+  st.targetId = tgt.dataset.id; st.pos = pos;
+  setDropBlk(tgt, pos);
+}
+function blkDragMove(e){
+  const st = blkPtr;
+  if(!st || e.pointerId !== st.pointerId) return;
+  st.x = e.clientX; st.y = e.clientY;
+  if(!st.active){
+    const dx = Math.abs(e.clientX - st.x0), dy = Math.abs(e.clientY - st.y0);
+    if(st.touch){
+      if(dx > BLK_TOUCH_TOL || dy > BLK_TOUCH_TOL) blkDragCleanup(); /* finger moved before hold → let it scroll */
+      return;
+    }
+    if(dx < BLK_DRAG_THRESHOLD && dy < BLK_DRAG_THRESHOLD) return;
+    blkDragActivate();
+  }
+  if(!blkPtr || !blkPtr.active) return;
+  if(e.cancelable) e.preventDefault();
+  blkDragOverX(st.x, st.y);
+  if(st.ghost) st.ghost.style.transform = 'translate(' + (st.x + 12) + 'px,' + (st.y + 12) + 'px)';
+  try{
+    if(st.y < 70) window.scrollBy(0, -16);
+    else if(st.y > window.innerHeight - 70) window.scrollBy(0, 16);
+  }catch(err){}
+}
+function blkDragCleanup(){
+  const st = blkPtr;
+  if(!st) return;
+  blkPtr = null;
+  clearTimeout(st.timer);
+  try{
+    if(st.handle && st.handle.releasePointerCapture && st.handle.hasPointerCapture && st.handle.hasPointerCapture(st.pointerId)) st.handle.releasePointerCapture(st.pointerId);
+  }catch(err){}
+  try{ if(st.blkEl) st.blkEl.classList.remove('dragging'); }catch(err){}
+  try{ document.body.classList.remove('blk-dragging'); }catch(err){}
+  try{ if(st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost); }catch(err){}
+  setDropBlk(null);
+  if(S.drag && S.drag.pointer) S.drag = null;
+}
+function blkDragEnd(e, commit){
+  const st = blkPtr;
+  if(!st || (e && e.pointerId !== st.pointerId)) return;
+  if(!st.active){ blkDragCleanup(); return; }
+  const targetId = st.targetId, pos = st.pos, pageId = st.pageId, dragId = st.blockId;
+  blkDragCleanup();
+  blkDragSuppressClick = true;
+  setTimeout(() => { blkDragSuppressClick = false; }, 450);
+  if(commit && targetId && pos) moveBlockTo(pageId, dragId, targetId, pos);
+}
+
+/* ---- Image block free resize (Notion-style side handles · Pointer Events) ---- */
+let imgResize = null;
+let imgResizeSuppressClick = false;
+function imgResizeDown(e){
+  if(imgResize) return;
+  const h = e.target && e.target.closest ? e.target.closest('.blk-img-handle') : null;
+  if(!h) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const blkEl = h.closest('.blk');
+  const wrap = h.closest('.blk-img-wrap');
+  const fig = h.closest('.blk-image-fig');
+  if(!blkEl || !wrap || !fig) return;
+  if(!S.route || S.route.type !== 'page' || !S.route.pageId) return;
+  const pageId = S.route.pageId;
+  const loc = findBlock(getBlocks(pageId), blkEl.dataset.id);
+  if(!loc || loc.block.type !== 'image' || !loc.block.src) return;
+  const content = blkEl.querySelector(':scope > .blk-row .blk-content');
+  if(!content) return;
+  const contentW = Math.max(1, content.getBoundingClientRect().width || content.clientWidth || 1);
+  const startW = wrap.getBoundingClientRect().width || contentW;
+  try{ h.setPointerCapture(e.pointerId); }catch(err){}
+  const pct0 = Math.max(20, Math.min(100, Math.round(startW / contentW * 100)));
+  imgResize = {pointerId:e.pointerId, handle:h, blkEl, wrap, fig, pageId, blockId:blkEl.dataset.id,
+    contentW, startX:e.clientX, startW, side:(h.dataset.side === 'left' ? 'left' : 'right'),
+    pct:pct0, moved:false};
+  blkEl.classList.add('img-resizing');
+  document.body.classList.add('img-resizing');
+}
+function imgResizeMove(e){
+  const st = imgResize;
+  if(!st || e.pointerId !== st.pointerId) return;
+  if(e.cancelable) e.preventDefault();
+  const dx = e.clientX - st.startX;
+  if(!st.moved && Math.abs(dx) < 2) return;
+  st.moved = true;
+  const w = st.startW + (st.side === 'left' ? -dx : dx);
+  let pct = Math.round(w / st.contentW * 100);
+  pct = Math.max(20, Math.min(100, pct));
+  st.pct = pct;
+  st.fig.classList.add('custom');
+  st.fig.style.width = pct + '%';
+  st.fig.style.maxWidth = '100%';
+  const tip = st.wrap.querySelector('.blk-img-tip');
+  if(tip){ tip.hidden = false; tip.textContent = pct + '%'; }
+}
+function imgResizeEnd(e, commit){
+  const st = imgResize;
+  if(!st) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  imgResize = null;
+  try{
+    if(st.handle.releasePointerCapture && st.handle.hasPointerCapture && st.handle.hasPointerCapture(st.pointerId)) st.handle.releasePointerCapture(st.pointerId);
+  }catch(err){}
+  try{ st.blkEl.classList.remove('img-resizing'); }catch(err){}
+  try{ document.body.classList.remove('img-resizing'); }catch(err){}
+  const tip = st.wrap.querySelector('.blk-img-tip');
+  if(tip) tip.hidden = true;
+  if(!st.moved) return; /* plain click on the handle → selection happens on click */
+  imgResizeSuppressClick = true;
+  setTimeout(() => { imgResizeSuppressClick = false; }, 450);
+  const loc = findBlock(getBlocks(st.pageId), st.blockId);
+  if(commit && loc && loc.block.type === 'image'){
+    histFlush();
+    loc.block.widthPct = st.pct;
+    loc.block.width = 'normal';
+    saveBlocks(st.pageId);
+    renderBlocks(st.pageId);
+    toast('이미지 너비 ' + st.pct + '%');
+  } else {
+    renderBlocks(st.pageId);
+  }
+}
+
 /* ============================================================
    Global click (delegated)
    ============================================================ */
 document.addEventListener('click', function(e){
+  /* ignore the trailing click that follows a pointer drag (block handle drag · image resize) */
+  if(typeof blkDragSuppressClick !== 'undefined' && blkDragSuppressClick){ blkDragSuppressClick = false; e.preventDefault(); return; }
+  if(typeof imgResizeSuppressClick !== 'undefined' && imgResizeSuppressClick){ imgResizeSuppressClick = false; e.preventDefault(); return; }
   if(S.popover){
     const insidePop = e.target.closest && e.target.closest('.popover');
-    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"]');
+    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"]');
     if(!insidePop && !isTrigger) closePopover();
   }
   if(S.slash){
@@ -7130,7 +7868,7 @@ document.addEventListener('click', function(e){
   /* block selection: divider click or handle click selects the block; clicking elsewhere clears it */
   if(S.route && S.route.type === 'page' && e.target && e.target.closest){
     const divEl = e.target.closest('.blk-divider');
-    const handleEl = e.target.closest('[data-act="block-menu"]');
+    const handleEl = e.target.closest('[data-act="block-menu"], .blk-img-handle');
     if(divEl){
       const blk = divEl.closest('.blk');
       if(blk) selectBlock(blk.dataset.id);
@@ -7152,6 +7890,20 @@ document.addEventListener('click', function(e){
     case 'undo': histUndo(); break;
     case 'redo': histRedo(); break;
     case 'ws-rename': startWsNameEdit(); break;
+    case 'ws-switcher': {
+      const r = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'ws-switcher';
+      closePopover();
+      if(wasOpen) break;
+      openPopover({kind:'ws-switcher', x: Math.max(8, r.left - 36), y: r.bottom + 6, w: 304, anchor: r});
+      break;
+    }
+    case 'ws-switch': if(el.dataset.ws) wsSwitch(el.dataset.ws); break;
+    case 'ws-row-rename': { closePopover(); if(el.dataset.ws) openWsRenameModal(el.dataset.ws); break; }
+    case 'ws-row-delete': { closePopover(); if(el.dataset.ws) openWsDeleteModal(el.dataset.ws); break; }
+    case 'ws-new': { closePopover(); openWsCreateModal(); break; }
+    case 'ws-create-ok': wsCreateFromModal(); break;
+    case 'ws-rename-ok': wsRenameFromModal(); break;
     case 'close-sidebar': document.body.classList.remove('sb-open'); break;
     case 'go-home': navigate({type:'home'}); break;
     case 'go-view': navigate({type:'view', view: el.dataset.view || 'calendar'}); break;
@@ -7329,11 +8081,38 @@ document.addEventListener('click', function(e){
       const loc = findBlock(getBlocks(pid), el.dataset.id);
       if(loc){
         loc.block.width = loc.block.width === 'wide' ? 'normal' : 'wide';
+        if(loc.block.width === 'wide') delete loc.block.widthPct;
         saveBlocks(pid); renderBlocks(pid);
         toast(loc.block.width === 'wide' ? '넓게 보기로 바꿨어요' : '보통 크기로 바꿨어요');
       }
       break;
     }
+    case 'img-pct-menu': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!pid) break;
+      const id = el.dataset.id || (el.closest('.blk') ? el.closest('.blk').dataset.id : '');
+      const r = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'img-size' && S.popover.blockId === id;
+      closePopover();
+      if(wasOpen || !id) break;
+      openPopover({kind:'img-size', pageId:pid, blockId:id, x: r.right - 168, y: r.bottom + 4, w: 168, anchor: r});
+      break;
+    }
+    case 'img-pct': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!pid) break;
+      const loc = findBlock(getBlocks(pid), el.dataset.id);
+      if(!loc || loc.block.type !== 'image') break;
+      const pct = parseInt(el.dataset.pct, 10) || 0;
+      histFlush();
+      if(pct >= 20 && pct <= 100){ loc.block.widthPct = pct; loc.block.width = 'normal'; }
+      else { delete loc.block.widthPct; loc.block.width = 'normal'; }
+      closePopover();
+      saveBlocks(pid); renderBlocks(pid);
+      toast(pct ? ('이미지 너비 ' + pct + '%') : '원본 크기로 바꿨어요');
+      break;
+    }
+    case 'img-resize': break;
     case 'img-delete': {
       const pid = S.route.type === 'page' ? S.route.pageId : null;
       if(!pid) break;
@@ -7663,9 +8442,52 @@ view.addEventListener('change', e => {
 });
 view.addEventListener('keydown', e => {
   const t = e.target;
-  if(t.classList && t.classList.contains('blk-img-caption') && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){
-    e.preventDefault();
-    try{ t.blur(); }catch(err){}
+  if(!t) return;
+  /* Arrow keys while a block (e.g. image) is selected — move focus to the block above/below */
+  if(S.selectedBlockId && t.closest && t.closest('#blocksList')){
+    const selBlk = t.closest('.blk');
+    const tagN = t.tagName ? String(t.tagName).toUpperCase() : '';
+    const editing = !!t.isContentEditable || tagN === 'INPUT' || tagN === 'TEXTAREA' || tagN === 'SELECT';
+    if(!editing && selBlk && selBlk.classList.contains('is-selected')){
+      const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if(plain && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')){
+        if(navBlock(selBlk, -1)){ e.preventDefault(); return; }
+      } else if(plain && (e.key === 'ArrowDown' || e.key === 'ArrowRight')){
+        if(navBlock(selBlk, 1)){ e.preventDefault(); return; }
+      }
+    }
+  }
+  if(t.classList && t.classList.contains('blk-img-caption')){
+    const capBlk = t.closest('.blk');
+    const pid = S.route.type === 'page' ? S.route.pageId : null;
+    if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){
+      e.preventDefault();
+      try{ t.blur(); }catch(err){}
+      if(pid && capBlk){
+        flushBlockSaves();
+        if(navBlock(capBlk, 1)) return;
+        focusBlockBelow(pid, capBlk.dataset.id, 'end');
+      }
+      return;
+    }
+    if((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(e.key === 'ArrowLeft' && !isCaretAtStart(t)) return;
+      if(e.key === 'ArrowUp' && !isCaretAtStart(t) && String(t.innerText || '').indexOf('\n') >= 0) return;
+      e.preventDefault();
+      if(capBlk) selectImageBlock(capBlk);
+      return;
+    }
+    if((e.key === 'ArrowDown' || e.key === 'ArrowRight') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(!isCaretAtEnd(t)) return;
+      e.preventDefault();
+      if(capBlk && navBlock(capBlk, 1)) return;
+      if(pid && capBlk){
+        try{ t.blur(); }catch(err){}
+        flushBlockSaves();
+        focusBlockBelow(pid, capBlk.dataset.id, 'end');
+      }
+      return;
+    }
     return;
   }
   if(t.id === 'pageTitle'){
@@ -7708,8 +8530,8 @@ view.addEventListener('keydown', e => {
       const task = makeTask({title:v, startDate:ds, endDate:ds, status:'backlog'});
       store.tasks[task.id] = task;
       store.taskIds.push(task.id);
-      LS.set('kw:taskIndex', store.taskIds);
-      LS.set('kw:tasks:' + task.id, task);
+      LS.set(wsKey('kw:taskIndex'), store.taskIds);
+      LS.set(wsKey('kw:tasks:' + task.id), task);
       t.value = '';
       renderDBBody();
       openPeek(task.id);
@@ -7804,6 +8626,16 @@ view.addEventListener('drop', e => {
   S.drag = null;
 });
 view.addEventListener('dragend', () => { clearDragUI(); S.drag = null; showPageDropHint(false); });
+
+/* Block drag & image resize — Pointer Events (mouse · touch · pen) */
+view.addEventListener('pointerdown', blkDragDown);
+view.addEventListener('pointerdown', imgResizeDown);
+document.addEventListener('pointermove', blkDragMove, {passive:false});
+document.addEventListener('pointerup', e => blkDragEnd(e, true));
+document.addEventListener('pointercancel', e => blkDragEnd(e, false));
+document.addEventListener('pointermove', imgResizeMove, {passive:false});
+document.addEventListener('pointerup', e => imgResizeEnd(e, true));
+document.addEventListener('pointercancel', e => imgResizeEnd(e, false));
 view.addEventListener('dragleave', e => { if(!e.relatedTarget) showPageDropHint(false); });
 
 /* Clipboard image paste (page view) + plain-text paste into blocks */
@@ -8007,6 +8839,12 @@ modalRoot.addEventListener('keydown', e => {
   else if(e.key === 'Escape'){ e.preventDefault(); e.target.value = wsName(); e.target.blur(); }
 });
 modalRoot.addEventListener('keydown', e => {
+  if(e.target.id !== 'wsCreateInput' && e.target.id !== 'wsRenameInput') return;
+  if(e.isComposing || e.keyCode === 229) return;
+  if(e.key === 'Enter'){ e.preventDefault(); if(e.target.id === 'wsCreateInput') wsCreateFromModal(); else wsRenameFromModal(); }
+  else if(e.key === 'Escape'){ e.preventDefault(); closeModal(); }
+});
+modalRoot.addEventListener('keydown', e => {
   if(e.target.id !== 'embItemTitle') return;
   if(e.isComposing || e.keyCode === 229) return;
   if(e.key === 'Enter'){ e.preventDefault(); try{ e.target.blur(); }catch(err){} }
@@ -8098,6 +8936,7 @@ function init(){
   S.theme = LS.get('kw:theme', '');
   if(S.theme !== 'light' && S.theme !== 'dark') S.theme = '';
   applyTheme();
+  wsList(); /* lossless migration: creates kw:workspaces (ws_default ← existing kw:workspaceName) on first run */
   updateDocTitle();
   rtInit();
   const meta = LS.get('kw:meta', null);
@@ -8105,10 +8944,10 @@ function init(){
     /* LOCAL EXPORT: open with a clean, empty workspace (no sample pages/tasks).
        Settings > 기본 데이터 복원 (resetData -> seedData) and JSON import still work as before. */
     try{
-      store.meta = {seeded:true, app:'kalec-workspace', version:1, seededAt:new Date().toISOString(), localExport:true};
+      store.meta = {seeded:true, app:'kalec-workspace', version:2, seededAt:new Date().toISOString(), localExport:true};
       localStorage.setItem('kw:meta', JSON.stringify(store.meta));
-      localStorage.setItem('kw:pages', '[]');
-      localStorage.setItem('kw:taskIndex', '[]');
+      localStorage.setItem(wsKey('kw:pages'), '[]');
+      localStorage.setItem(wsKey('kw:taskIndex'), '[]');
     }catch(err){}
   }
   loadStore();
@@ -8149,6 +8988,15 @@ window.__KW = {
   addImageBlockAt, addImagesToCurrentPage, applyImagePick, revertPick, cancelImagePick, openImagePicker, openLightbox,
   dataTransferHasImage, imageFilesFromDataTransfer, imageFilesFromClipboard, isQuotaError, compressImageDataURL, focusedBlockId,
   wsName, wsBadgeChar, saveWsName, startWsNameEdit, updateDocTitle, loadStore, seedData, WS_DEFAULT_NAME,
+  wsList, wsActiveId, wsActive, wsKey, wsSwitch, wsCreate, wsDelete, wsRename, wsPageCount, wsStats, wsCollectData, wsNormalizeData, wsWriteDataKeys,
+  openWsCreateModal, wsCreateFromModal, openWsRenameModal, wsRenameFromModal, openWsDeleteModal, wsSwitcherHTML,
+  savePages, savePagesDebounced,
+  WS_DEFAULT_ID, WS_KEY, WS_ACTIVE_KEY, WS_NAME_KEY, isBackupData, backupPageCount, backupTaskCount, flushPagesSave,
+  blockElsInOrder, navBlock, selectImageBlock, landOnBlockEl, dropPosAt, setDropBlk,
+  blkDragDown, blkDragActivate, blkDragMove, blkDragEnd, blkDragCleanup, blkGhostLabel,
+  imgResizeDown, imgResizeMove, imgResizeEnd,
+  onBlockKeydown, onBlockInput, isCaretAtStart, isCaretAtEnd, placeCaret, focusBlock, focusBlockBelow, ensureTextBlockAfter,
+  makeTask, allTasks, getBLSBug: function(){ return blkPtr; },
   createLinkedPageBlock, blockRowHTML, renderBlockList, makeBlock, getPage, saveBlocks, renderBlocks,
   simpleTableHTML, stblNormalize, stblCols, stblBlockLoc, stblCellText, focusStblCell, stblToggleHeader, stblAddRow, stblAddCol,
   stblDeleteLastRow, stblDeleteLastCol, onStblCellInput, onStblCellKeydown,
