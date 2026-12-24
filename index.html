@@ -8039,6 +8039,19 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
+  /* Block clipboard paste even without a selected block (when not typing in a text field) */
+  if(!S.selectedBlockId && S.route && S.route.type === 'page' && S.route.pageId && S.blockClipboard && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
+    const t = e.target;
+    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const isEditable = !!(t && t.isContentEditable);
+    const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    if(mod && !e.shiftKey && String(e.key || '').toLowerCase() === 'v' && !inField && !isEditable){
+      e.preventDefault();
+      pasteBlockClipboard();
+      return;
+    }
+  }
   /* Selected block shortcuts: ⌘C copy · ⌘V paste · ⌘D duplicate · Delete remove · Enter new text below */
   if(S.selectedBlockId && S.route && S.route.type === 'page' && S.route.pageId && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
     const t = e.target;
