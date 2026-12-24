@@ -377,6 +377,9 @@ body.sb-page-dragging .sb-tree{ touch-action:none; }
 .blk.drop-before > .blk-row{ box-shadow:inset 0 2px 0 var(--blue); }
 .blk.drop-after > .blk-row{ box-shadow:inset 0 -2px 0 var(--blue); }
 .blk.drop-inside > .blk-row{ background:var(--blue-soft); }
+.blk.is-selected > .blk-row{ background:rgba(35,131,226,.12); border-radius:6px; box-shadow:inset 0 0 0 1px rgba(35,131,226,.28); }
+:root[data-theme="dark"] .blk.is-selected > .blk-row{ background:rgba(76,158,235,.18); box-shadow:inset 0 0 0 1px rgba(76,158,235,.4); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .blk.is-selected > .blk-row{ background:rgba(76,158,235,.18); box-shadow:inset 0 0 0 1px rgba(76,158,235,.4); } }
 .blk-flash > .blk-row{ animation:blkFlash 1.6s ease; }
 @keyframes blkFlash{ 0%,40%{ background:var(--blue-soft); } 100%{ background:transparent; } }
 .blk-children{ margin-left:26px; }
@@ -442,12 +445,45 @@ body.sb-page-dragging .sb-tree{ touch-action:none; }
 .page-drop-hint span{ background:var(--bg); padding:10px 16px; border-radius:8px; box-shadow:var(--shadow); }
 .blk-div .blk-row{ align-items:center; }
 .blk-div .blk-gutter{ margin-top:0; height:24px; }
-.blk-divider{ padding:11px 2px; width:100%; }
+.blk-divider{ padding:11px 2px; width:100%; cursor:pointer; }
 .blk-divider::before{ content:''; display:block; height:1px; background:var(--line); }
 .add-block-btn{ display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 8px; margin:8px 0 0 46px; border-radius:6px; color:var(--muted); font-size:13px; }
 .add-block-btn:hover{ background:var(--hover); color:var(--text); }
 .add-block-btn .glyph{ width:15px; height:15px; }
 @media (max-width:640px){ .add-block-btn{ margin-left:42px; } }
+
+/* ============================================================
+   Simple table block (simple_table) — Notion-style clean grid
+   ============================================================ */
+.blk[data-type="simple_table"]{ margin:10px 0 2px; }
+.stbl-wrap{ position:relative; max-width:100%; }
+.stbl-main{ display:flex; align-items:stretch; max-width:100%; }
+.stbl-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; min-width:0; flex:0 1 auto; }
+.stbl-table{ border-collapse:collapse; font-size:14px; line-height:1.5; }
+.stbl-cell{ border:1px solid var(--line); padding:6px 10px; min-width:100px; max-width:min(380px, 72vw); vertical-align:top; outline:none; white-space:pre-wrap; overflow-wrap:anywhere; word-break:keep-all; cursor:text; color:var(--text); background:var(--bg); }
+.stbl-cell:empty::before{ content:none; }
+.stbl-cell.stbl-head{ background:var(--callout-bg); font-weight:600; }
+.stbl-cell:focus{ box-shadow:inset 0 0 0 2px var(--blue); }
+.stbl-addcol{ align-self:stretch; width:24px; flex:0 0 24px; display:grid; place-items:center; color:var(--muted); border-radius:4px; opacity:0; transition:opacity .12s, background .12s; }
+.stbl-addcol:hover{ background:var(--hover); color:var(--text); }
+.stbl-addcol .glyph{ width:14px; height:14px; }
+.stbl-more{ position:absolute; top:-10px; right:-10px; width:24px; height:24px; display:grid; place-items:center; border-radius:5px; background:var(--bg); border:1px solid var(--line); box-shadow:var(--shadow-sm); color:var(--muted); opacity:0; transition:opacity .12s; z-index:2; }
+.stbl-more:hover{ background:var(--hover); color:var(--text); }
+.stbl-more .glyph{ width:14px; height:14px; }
+.stbl-wrap:hover .stbl-addcol, .stbl-wrap:focus-within .stbl-addcol, .stbl-wrap:hover .stbl-more, .stbl-wrap:focus-within .stbl-more{ opacity:1; }
+.stbl-below{ display:flex; align-items:center; gap:8px; margin-top:3px; min-height:26px; flex-wrap:wrap; }
+.stbl-addrow, .stbl-exit{ display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 6px; border-radius:4px; font-size:12px; color:var(--muted); }
+.stbl-addrow{ opacity:0; transition:opacity .12s; }
+.stbl-addrow .glyph, .stbl-exit .glyph{ width:13px; height:13px; }
+.stbl-wrap:hover .stbl-addrow, .stbl-wrap:focus-within .stbl-addrow{ opacity:1; }
+.stbl-addrow:hover, .stbl-exit:hover{ background:var(--hover); color:var(--text); }
+.stbl-exit{ opacity:.6; font-size:11.5px; }
+.stbl-exit:hover{ opacity:1; }
+@media (hover:none){ .stbl-addcol, .stbl-addrow{ opacity:.55; } .stbl-more{ opacity:.7; } .stbl-exit{ opacity:.8; } }
+@media (max-width:640px){
+  .stbl-cell{ padding:5px 7px; min-width:88px; font-size:13.5px; }
+  .stbl-more{ top:-8px; right:-6px; }
+}
 
 /* Page sections */
 .pg-sec{ margin-top:34px; }
@@ -1203,6 +1239,7 @@ body.sb-page-dragging .sb-tree{ touch-action:none; }
   <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 </svg>
 <div id="app">
   <aside id="sidebar" aria-label="사이드바"></aside>
@@ -1252,6 +1289,7 @@ const DB_VIEWS = [
   {id:'timeline', label:'타임라인', icon:'chart-bar'}
 ];
 const BLOCK_TYPES = [
+  {type:'simple_table', label:'표', icon:'kw-table', hint:'노션처럼 깔끔한 단순 표 · 셀에 바로 입력'},
   {type:'text', label:'텍스트', icon:'list', hint:'본문 텍스트'},
   {type:'h1', label:'제목 1', icon:'flag', hint:'큰 제목'},
   {type:'h2', label:'제목 2', icon:'bookmark', hint:'중간 제목'},
@@ -1260,7 +1298,7 @@ const BLOCK_TYPES = [
   {type:'task', label:'일정', icon:'calendar', hint:'이 페이지에 일정 추가'},
   {type:'embed_board', label:'보드', icon:'kw-kanban', hint:'페이지 안에 칸반 보드 넣기'},
   {type:'embed_calendar', label:'캘린더', icon:'calendar', hint:'페이지 안에 월간 캘린더 넣기'},
-  {type:'embed_table', label:'표', icon:'kw-table', hint:'페이지 안에 표 · 데이터베이스 넣기'},
+  {type:'embed_table', label:'데이터베이스', icon:'kw-table', hint:'페이지 안에 데이터베이스 넣기 (보기 전환)'},
   {type:'embed_timeline', label:'타임라인', icon:'kw-gantt', hint:'페이지 안에 간트 타임라인 넣기'},
   {type:'embed_chart', label:'도표', icon:'kw-chart', hint:'페이지 안에 차트 · 통계 넣기'},
   {type:'image', label:'이미지', icon:'image', hint:'이미지 업로드 · 캡처 붙여넣기'},
@@ -1282,7 +1320,8 @@ const BLOCK_KEYWORDS = {
   task: '일정 스케줄 할일일정 일정추가 task schedule',
   embed_board: '보드 칸반 board kanban 컬럼',
   embed_calendar: '캘린더 달력 calendar 칼렌더',
-  embed_table: '표 테이블 데이터베이스 데이터 db database table',
+  simple_table: '표 심플표 심플 표 단순표 단순 표 table simple table 테이블 격자 grid',
+  embed_table: '데이터베이스 데이터 db 표 db 표 db표 database db',
   embed_timeline: '타임라인 간트 timeline gantt',
   embed_chart: '도표 차트 통계 그래프 chart graph',
   image: '이미지 사진 그림 image img photo picture 캡처 스크린샷 붙여넣기',
@@ -1747,6 +1786,8 @@ const S = {
   calSelected: null,
   tlStart: null,
   boardCol: 'doing',
+  selectedBlockId: null,
+  blockClipboard: null,
   peek: null,
   popover: null,
   slash: null,
@@ -2580,7 +2621,7 @@ function renderView(){
   const r = S.route;
   if(r.type === 'page'){
     const p = getPage(r.pageId);
-    if(p){ histEnsure(r.pageId); v.innerHTML = pageHTML(p); embAfterRender(); histUpdateUI(); return; }
+    if(p){ histEnsure(r.pageId); v.innerHTML = pageHTML(p); applyBlockSelection(); embAfterRender(); histUpdateUI(); return; }
     S.route = {type:'home'}; saveSession(); renderTopbar(); renderSidebar();
   }
   if(S.route.type === 'view'){ v.innerHTML = dbHTML(); return; }
@@ -2726,6 +2767,9 @@ function blockRowHTML(b, opts){
       }
       break;
     }
+    case 'simple_table':
+      inner = simpleTableHTML(b);
+      break;
     case 'embed_db':
       inner = embedHTML(b, (S.route && S.route.type === 'page') ? S.route.pageId : null);
       break;
@@ -2746,6 +2790,7 @@ function renderBlocks(pageId){
   if(!el) return;
   rtHideBar();
   el.innerHTML = renderBlockList(getBlocks(pageId));
+  applyBlockSelection();
   embAfterRender();
 }
 
@@ -4846,6 +4891,23 @@ function changeBlockType(pageId, id, type){
   if(!loc) return;
   histFlush();
   const b = loc.block;
+  if(type === 'simple_table'){
+    const wasST = b.type === 'simple_table';
+    if(!wasST){
+      b.type = 'simple_table';
+      b.headerRow = true;
+      b.rows = [['','',''],['','',''],['','','']];
+      b.text = ''; delete b.html; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.pageId;
+      b.collapsed = false;
+      ensureTextBlockAfter(pageId, id);
+    } else {
+      stblNormalize(b);
+    }
+    saveBlocks(pageId); renderBlocks(pageId);
+    focusStblCell(pageId, id, 0, 0, 'end');
+    toast('표 블록으로 바꿨어요');
+    return;
+  }
   if(EMBED_TYPE_TO_VIEW[type]){
     const view = EMBED_TYPE_TO_VIEW[type];
     const wasEmbed = b.type === 'embed_db';
@@ -4854,6 +4916,8 @@ function changeBlockType(pageId, id, type){
     const keepScope = wasEmbed ? embNormalizeScope(b.scope) : 'page';
     const keepItems = (wasEmbed && Array.isArray(b.items)) ? b.items : [];
     b.type = 'embed_db';
+    if(b.rows !== undefined) delete b.rows;
+    if(b.headerRow !== undefined) delete b.headerRow;
     b.view = view;
     b.title = keepTitle;
     b.scope = keepScope;
@@ -4862,12 +4926,17 @@ function changeBlockType(pageId, id, type){
     delete b.html;
     b.collapsed = false;
     delete b.pageId;
+    ensureTextBlockAfter(pageId, id);
     saveBlocks(pageId); renderBlocks(pageId);
     toast(EMBED_VIEW_LABEL[view] + ' 블록으로 바꿨어요');
     return;
   }
   if(b.type === 'embed_db'){
     delete b.view; delete b.scope; delete b.items; delete b.title;
+    b.type = 'text'; b.text = ''; delete b.html;
+  }
+  if(b.type === 'simple_table'){
+    delete b.rows; delete b.headerRow;
     b.type = 'text'; b.text = ''; delete b.html;
   }
   if(type === 'page'){
@@ -4910,6 +4979,344 @@ function toggleToggleBlock(pageId, id){
   if(!loc) return;
   loc.block.collapsed = !loc.block.collapsed;
   saveBlocks(pageId); renderBlocks(pageId);
+}
+
+/* ============================================================
+   Simple table block (simple_table) — Notion-style clean grid
+   ============================================================ */
+function stblNormalize(b){
+  if(!b) return b;
+  if(b.headerRow == null) b.headerRow = true;
+  if(!Array.isArray(b.rows) || !b.rows.length) b.rows = [['','',''],['','',''],['','','']];
+  b.rows = b.rows.map(r => Array.isArray(r) ? r.map(c => (c == null ? '' : String(c))) : ['']);
+  let cols = 1;
+  b.rows.forEach(r => { if(r.length > cols) cols = r.length; });
+  b.rows.forEach(r => { while(r.length < cols) r.push(''); });
+  return b;
+}
+function stblCols(b){ stblNormalize(b); return b.rows[0] ? b.rows[0].length : 1; }
+function stblBlockLoc(pageId, blockId){
+  if(!pageId || !blockId) return null;
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'simple_table') return null;
+  stblNormalize(loc.block);
+  return loc;
+}
+function stblCellText(el){
+  let t = String(el && el.innerText != null ? el.innerText : (el && el.textContent != null ? el.textContent : ''));
+  t = t.replace(/\u00a0/g, ' ');
+  if(t.length && t.charAt(t.length - 1) === '\n') t = t.slice(0, -1);
+  return t;
+}
+function simpleTableHTML(b){
+  stblNormalize(b);
+  const head = !!b.headerRow;
+  const rows = b.rows;
+  let body = '';
+  for(let r = 0; r < rows.length; r++){
+    body += '<tr>' + rows[r].map((cell, c) =>
+      `<td class="stbl-cell${head && r === 0 ? ' stbl-head' : ''}" contenteditable="true" spellcheck="false" data-stbl-cell="${escA(b.id)}" data-r="${r}" data-c="${c}">${esc(cell)}</td>`
+    ).join('') + '</tr>';
+  }
+  return `<div class="stbl-wrap" data-stbl="${escA(b.id)}">
+    <div class="stbl-main">
+      <div class="stbl-scroll"><table class="stbl-table" role="grid" aria-label="표"><tbody>${body}</tbody></table></div>
+      <button type="button" class="stbl-addcol" data-act="stbl-add-col" data-id="${escA(b.id)}" title="열 추가" aria-label="열 추가">${G('plus')}</button>
+    </div>
+    <button type="button" class="stbl-more" data-act="stbl-menu" data-id="${escA(b.id)}" title="표 옵션" aria-label="표 옵션">${G('ellipsis')}</button>
+    <div class="stbl-below">
+      <button type="button" class="stbl-addrow" data-act="stbl-add-row" data-id="${escA(b.id)}" title="행 추가">${G('plus')}<span>행 추가</span></button>
+      <button type="button" class="stbl-exit" data-act="stbl-exit" data-id="${escA(b.id)}" title="표 아래 줄로 이동 (⌘/Ctrl+Enter)">${G('chevron-down')}<span>아래 줄에 쓰기</span></button>
+    </div>
+  </div>`;
+}
+function focusStblCell(pageId, blockId, r, c, where){
+  requestAnimationFrame(() => {
+    const blk = document.querySelector('#blocksList .blk[data-id="' + blockId + '"]');
+    if(!blk) return;
+    const cell = blk.querySelector('.stbl-cell[data-r="' + r + '"][data-c="' + c + '"]');
+    if(!cell) return;
+    try{ cell.focus(); }catch(err){}
+    placeCaret(cell, where || 'end');
+  });
+}
+function stblCommitCell(pageId, blockId, el){
+  const loc = stblBlockLoc(pageId, blockId);
+  if(!loc) return null;
+  const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
+  const row = loc.block.rows[r];
+  if(row && c >= 0 && c < row.length) row[c] = stblCellText(el);
+  return loc;
+}
+function stblFlushPending(pageId){
+  flushBlockSaves();
+  histFlush();
+}
+function stblToggleHeader(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  histFlush();
+  loc.block.headerRow = !loc.block.headerRow;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblAddRow(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  histFlush();
+  const cols = stblCols(loc.block);
+  loc.block.rows.push(new Array(cols).fill(''));
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblAddCol(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  histFlush();
+  loc.block.rows.forEach(r => r.push(''));
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblDeleteLastRow(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  if(loc.block.rows.length <= 1){ toast('행이 하나뿐이라 지울 수 없어요'); return false; }
+  histFlush();
+  loc.block.rows.pop();
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblDeleteLastCol(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  if(stblCols(loc.block) <= 1){ toast('열이 하나뿐이라 지울 수 없어요'); return false; }
+  histFlush();
+  loc.block.rows.forEach(r => r.pop());
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function onStblCellInput(e){
+  const el = e.target;
+  if(!el || !el.isConnected) return;
+  const blkEl = el.closest ? el.closest('.blk') : null;
+  if(!blkEl) return;
+  const pageId = S.route.pageId; if(!pageId) return;
+  const loc = stblBlockLoc(pageId, blkEl.dataset.id);
+  if(!loc) return;
+  const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
+  const row = loc.block.rows[r];
+  if(!row || c < 0 || c >= row.length) return;
+  row[c] = stblCellText(el);
+  scheduleBlocksSave(pageId);
+  if(!e.isComposing && row[c] === '' && el.innerHTML !== '') el.innerHTML = '';
+}
+function onStblCellKeydown(e, el){
+  if(e.isComposing || e.keyCode === 229) return;
+  const blkEl = el.closest ? el.closest('.blk') : null;
+  if(!blkEl) return;
+  const blockId = blkEl.dataset.id;
+  const pageId = S.route.pageId; if(!pageId) return;
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return;
+  const b = loc.block;
+  const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
+  const cols = stblCols(b), rowCount = b.rows.length;
+  const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+  if(e.key === 'Enter' && mod){
+    e.preventDefault();
+    stblCommitCell(pageId, blockId, el);
+    stblFlushPending(pageId);
+    exitSimpleTable(pageId, blockId);
+    return;
+  }
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    stblCommitCell(pageId, blockId, el);
+    if(e.shiftKey){
+      let nr = r, nc = c - 1;
+      if(nc < 0){ nr = r - 1; nc = cols - 1; }
+      if(nr < 0){ try{ el.focus(); }catch(err){} return; }
+      focusStblCell(pageId, blockId, nr, nc, 'end');
+    } else {
+      let nr = r, nc = c + 1;
+      if(nc >= cols){ nc = 0; nr = r + 1; }
+      if(nr >= rowCount){
+        stblFlushPending(pageId);
+        b.rows.push(new Array(cols).fill(''));
+        saveBlocks(pageId); renderBlocks(pageId);
+        focusStblCell(pageId, blockId, r + 1, 0, 'end');
+      } else {
+        focusStblCell(pageId, blockId, nr, nc, 'end');
+      }
+    }
+    return;
+  }
+  if(e.key === 'Enter'){
+    if(e.shiftKey){
+      e.preventDefault();
+      let brOk = false;
+      try{ brOk = document.execCommand('insertLineBreak'); }catch(err){ brOk = false; }
+      if(!brOk){ try{ brOk = document.execCommand('insertText', false, '\n'); }catch(e2){ brOk = false; } }
+      if(!brOk){
+        try{
+          const sel = window.getSelection();
+          if(sel && sel.rangeCount){
+            const rg = sel.getRangeAt(0);
+            rg.deleteContents();
+            const tn = document.createTextNode('\n');
+            rg.insertNode(tn);
+            rg.setStartAfter(tn); rg.collapse(true);
+            sel.removeAllRanges(); sel.addRange(rg);
+          }
+        }catch(e3){}
+      }
+      stblCommitCell(pageId, blockId, el);
+      scheduleBlocksSave(pageId);
+      return;
+    }
+    e.preventDefault();
+    stblCommitCell(pageId, blockId, el);
+    if(r + 1 < rowCount){
+      focusStblCell(pageId, blockId, r + 1, c, 'end');
+    } else {
+      stblFlushPending(pageId);
+      b.rows.push(new Array(cols).fill(''));
+      saveBlocks(pageId); renderBlocks(pageId);
+      focusStblCell(pageId, blockId, r + 1, c, 'end');
+    }
+    return;
+  }
+}
+
+/* ---- empty text block right below a block (embed_db / simple_table) ---- */
+function ensureTextBlockAfter(pageId, blockId){
+  const blocks = getBlocks(pageId);
+  const loc = findBlock(blocks, blockId);
+  if(!loc) return null;
+  const next = loc.arr[loc.index + 1];
+  if(next && next.type === 'text' && !(next.text || '').trim() && !next.html && !(next.children && next.children.length)){
+    return { block: next, created: false };
+  }
+  const nb = makeBlock('text');
+  loc.arr.splice(loc.index + 1, 0, nb);
+  return { block: nb, created: true };
+}
+function focusBlockBelow(pageId, blockId, where){
+  if(!pageId || !blockId) return null;
+  const r = ensureTextBlockAfter(pageId, blockId);
+  if(!r) return null;
+  if(r.created){
+    histFlush();
+    saveBlocks(pageId);
+    renderBlocks(pageId);
+  }
+  focusBlock(pageId, r.block.id, where || 'end');
+  return r.block.id;
+}
+function exitSimpleTable(pageId, blockId){
+  if(!pageId && S.route && S.route.type === 'page') pageId = S.route.pageId;
+  if(!pageId || !blockId) return null;
+  stblFlushPending(pageId);
+  return focusBlockBelow(pageId, blockId, 'end');
+}
+
+/* ============================================================
+   Block selection · copy / paste / duplicate / delete
+   ============================================================ */
+function selectBlock(blockId){
+  if(!blockId || !S.route || S.route.type !== 'page') return;
+  S.selectedBlockId = blockId;
+  applyBlockSelection();
+}
+function clearBlockSelection(){
+  if(!S.selectedBlockId) return;
+  S.selectedBlockId = null;
+  applyBlockSelection();
+}
+function applyBlockSelection(){
+  if(typeof document === 'undefined' || !document.querySelectorAll) return;
+  document.querySelectorAll('#blocksList .blk.is-selected').forEach(el => el.classList.remove('is-selected'));
+  if(!S.selectedBlockId) return;
+  const el = document.querySelector('#blocksList .blk[data-id="' + S.selectedBlockId + '"]');
+  if(!el){ S.selectedBlockId = null; return; }
+  el.classList.add('is-selected');
+}
+function selectedBlockLoc(){
+  if(!S.route || S.route.type !== 'page' || !S.route.pageId || !S.selectedBlockId) return null;
+  const loc = findBlock(getBlocks(S.route.pageId), S.selectedBlockId);
+  return loc ? { pageId: S.route.pageId, loc } : null;
+}
+function cloneBlockWithNewIds(block){
+  const clone = JSON.parse(JSON.stringify(block));
+  const walk = (b) => {
+    if(!b || typeof b !== 'object') return b;
+    b.id = uid('b');
+    if(b.type === 'embed_db' && Array.isArray(b.items)) b.items.forEach(it => { if(it && it.id) it.id = uid('ei_'); });
+    if(Array.isArray(b.children)) b.children.forEach(walk);
+    return b;
+  };
+  return walk(clone);
+}
+function copySelectedBlock(){
+  const cur = selectedBlockLoc();
+  if(!cur) return false;
+  S.blockClipboard = JSON.parse(JSON.stringify(cur.loc.block));
+  toast('블록 복사됨');
+  return true;
+}
+function pasteBlockClipboard(){
+  const pageId = S.route && S.route.type === 'page' ? S.route.pageId : null;
+  if(!pageId || !S.blockClipboard) return false;
+  const blocks = getBlocks(pageId);
+  let insertAt = blocks.length;
+  const baseId = S.selectedBlockId || focusedBlockId();
+  if(baseId){
+    const loc = findBlock(blocks, baseId);
+    if(loc) insertAt = loc.index + 1;
+  }
+  histFlush();
+  const nb = cloneBlockWithNewIds(S.blockClipboard);
+  blocks.splice(insertAt, 0, nb);
+  S.selectedBlockId = nb.id;
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast('블록 붙여넣기 완료');
+  return true;
+}
+function duplicateBlockById(pageId, blockId){
+  const blocks = getBlocks(pageId);
+  const loc = findBlock(blocks, blockId);
+  if(!loc) return null;
+  histFlush();
+  const nb = cloneBlockWithNewIds(loc.block);
+  loc.arr.splice(loc.index + 1, 0, nb);
+  S.selectedBlockId = nb.id;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return nb;
+}
+function duplicateSelectedBlock(){
+  const cur = selectedBlockLoc();
+  if(!cur) return false;
+  const nb = duplicateBlockById(cur.pageId, cur.loc.block.id);
+  if(!nb) return false;
+  toast('블록 복제됨');
+  return true;
+}
+function deleteSelectedBlock(){
+  const cur = selectedBlockLoc();
+  if(!cur) return false;
+  const pageId = cur.pageId, id = cur.loc.block.id;
+  S.selectedBlockId = null;
+  deleteBlock(pageId, id);
+  toast('블록 삭제됨');
+  return true;
+}
+function addTextBlockBelowSelected(){
+  const cur = selectedBlockLoc();
+  if(!cur) return false;
+  const pageId = cur.pageId, blockId = cur.loc.block.id;
+  histFlush();
+  const blocks = getBlocks(pageId);
+  const loc = findBlock(blocks, blockId);
+  if(!loc) return false;
+  const nb = makeBlock('text');
+  loc.arr.splice(loc.index + 1, 0, nb);
+  S.selectedBlockId = null;
+  saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
+  return true;
 }
 
 /* ============================================================
@@ -5162,6 +5569,18 @@ function applySlashType(type){
   const b = loc.block;
   histFlush();
   if(sl.mode === 'typed'){ b.text = ''; delete b.html; }
+  if(type === 'simple_table'){
+    b.type = 'simple_table';
+    b.headerRow = true;
+    b.rows = [['','',''],['','',''],['','','']];
+    b.text = ''; delete b.html; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.pageId;
+    b.collapsed = false;
+    ensureTextBlockAfter(pageId, b.id);
+    saveBlocks(pageId); renderBlocks(pageId);
+    focusStblCell(pageId, b.id, 0, 0, 'end');
+    toast('표를 넣었어요 · 셀을 클릭해 바로 입력하세요');
+    return;
+  }
   if(EMBED_TYPE_TO_VIEW[type]){
     const view = EMBED_TYPE_TO_VIEW[type];
     b.type = 'embed_db';
@@ -5172,14 +5591,9 @@ function applySlashType(type){
     b.text = ''; delete b.html;
     b.collapsed = false;
     delete b.pageId;
-    const next = loc.arr[loc.index + 1];
-    if(!(next && next.type === 'text' && !(next.text || '').trim())){
-      const nb = makeBlock('text');
-      loc.arr.splice(loc.index + 1, 0, nb);
-      saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
-    } else {
-      saveBlocks(pageId); renderBlocks(pageId);
-    }
+    const below = ensureTextBlockAfter(pageId, b.id);
+    saveBlocks(pageId); renderBlocks(pageId);
+    if(below && below.created) focusBlock(pageId, below.block.id, 'end');
     toast(EMBED_VIEW_LABEL[view] + ' 블록을 넣었어요 · 위 툴바에서 보기와 범위를 바꿀 수 있어요');
     return;
   }
@@ -6268,10 +6682,24 @@ function renderPopover(){
       <button class="pop-item" data-act="bm-action" data-bm="indent" role="menuitem">${G('arrow-right')} 들여쓰기 <kbd class="pop-kbd">Tab</kbd></button>
       <button class="pop-item" data-act="bm-action" data-bm="outdent" role="menuitem">${G('arrow-left')} 내어쓰기 <kbd class="pop-kbd">⇧Tab</kbd></button>
       <div class="pop-sep"></div>
+      <button class="pop-item" data-act="bm-action" data-bm="copy" role="menuitem">${G('copy')} 복사 <kbd class="pop-kbd">⌘C</kbd></button>
+      <button class="pop-item" data-act="bm-action" data-bm="dup" role="menuitem">${G('repeat')} 복제 <kbd class="pop-kbd">⌘D</kbd></button>
+      <div class="pop-sep"></div>
       <div class="pop-label">블록 타입</div>
       <div class="pop-types">${BLOCK_TYPES.map(t => `<button class="pop-type${t.type === embTypeKey(b) ? ' on' : ''}" data-act="bm-action" data-bm="type" data-type="${t.type}">${G(t.icon)}<span>${t.label}</span></button>`).join('')}</div>
       <div class="pop-sep"></div>
       <button class="pop-item danger" data-act="bm-action" data-bm="delete" role="menuitem">${G('trash')} 삭제</button>
+    </div>`;
+  } else if(st.kind === 'stbl-menu'){
+    const loc = stblBlockLoc(st.pageId, st.blockId);
+    if(!loc){ S.popover = null; return; }
+    const b = loc.block;
+    html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 214}px" role="menu">
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="header" data-id="${b.id}" role="menuitem">${G('kw-table')} 헤더 행 ${b.headerRow ? '끄기' : '켜기'}</button>
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="row-del" data-id="${b.id}" role="menuitem">${G('minus')} 맨 끝 행 삭제</button>
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="col-del" data-id="${b.id}" role="menuitem">${G('minus')} 맨 끝 열 삭제</button>
+      <div class="pop-sep"></div>
+      <button class="pop-item danger" data-act="stbl-act" data-stbl-act="delete" data-id="${b.id}" role="menuitem">${G('trash')} 표 삭제</button>
     </div>`;
   }
   if(!html) return;
@@ -6631,6 +7059,7 @@ function navigate(route){
     }
   }
   S.route = route;
+  S.selectedBlockId = null;
   closeSlash(); closePopover();
   if(route.type === 'page') histEnsure(route.pageId); else { histCommitPending(); histUpdateUI(); }
   if(window.innerWidth < 900) document.body.classList.remove('sb-open');
@@ -6690,13 +7119,27 @@ function isBlockInside(pageId, dragId, targetId){
 document.addEventListener('click', function(e){
   if(S.popover){
     const insidePop = e.target.closest && e.target.closest('.popover');
-    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"]');
+    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"]');
     if(!insidePop && !isTrigger) closePopover();
   }
   if(S.slash){
     const inSlash = e.target.closest && e.target.closest('.slash-menu');
     const inBlockText = e.target.closest && e.target.closest('.blk-text');
     if(!inSlash && !inBlockText) closeSlash();
+  }
+  /* block selection: divider click or handle click selects the block; clicking elsewhere clears it */
+  if(S.route && S.route.type === 'page' && e.target && e.target.closest){
+    const divEl = e.target.closest('.blk-divider');
+    const handleEl = e.target.closest('[data-act="block-menu"]');
+    if(divEl){
+      const blk = divEl.closest('.blk');
+      if(blk) selectBlock(blk.dataset.id);
+    } else if(handleEl && !(S.drag && S.drag.type === 'block')){
+      const blk = handleEl.closest('.blk');
+      if(blk) selectBlock(blk.dataset.id);
+    } else if(S.selectedBlockId && !e.target.closest('.popover') && !e.target.closest('.slash-menu')){
+      clearBlockSelection();
+    }
   }
   const el = e.target.closest ? e.target.closest('[data-act]') : null;
   if(!el) return;
@@ -6802,8 +7245,54 @@ document.addEventListener('click', function(e){
       else if(bm === 'down') moveBlock(pageId, blockId, 1);
       else if(bm === 'indent') indentBlock(pageId, blockId);
       else if(bm === 'outdent') outdentBlock(pageId, blockId);
+      else if(bm === 'copy'){ S.selectedBlockId = blockId; copySelectedBlock(); }
+      else if(bm === 'dup'){ const dup = duplicateBlockById(pageId, blockId); if(dup) toast('블록 복제됨'); }
       else if(bm === 'delete'){ deleteBlock(pageId, blockId); toast('블록을 삭제했습니다'); }
       else if(bm === 'type') changeBlockType(pageId, blockId, el.dataset.type);
+      break;
+    }
+    case 'stbl-add-col': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id;
+      if(stblAddCol(pageId, id)){
+        const sloc = stblBlockLoc(pageId, id);
+        if(sloc) focusStblCell(pageId, id, 0, stblCols(sloc.block) - 1, 'end');
+      }
+      break;
+    }
+    case 'stbl-add-row': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id;
+      if(stblAddRow(pageId, id)){
+        const sloc = stblBlockLoc(pageId, id);
+        if(sloc) focusStblCell(pageId, id, sloc.block.rows.length - 1, 0, 'end');
+      }
+      break;
+    }
+    case 'stbl-menu': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id;
+      const r = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'stbl-menu' && S.popover.blockId === id;
+      closePopover();
+      if(wasOpen) break;
+      openPopover({kind:'stbl-menu', pageId, blockId: id, x: r.left, y: r.bottom + 4, w: 214, anchor: r});
+      break;
+    }
+    case 'stbl-act': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id;
+      const sa = el.dataset.stblAct;
+      closePopover();
+      if(sa === 'header'){ if(stblToggleHeader(pageId, id)) toast('헤더 행 스타일을 바꿨어요'); }
+      else if(sa === 'row-del'){ if(stblDeleteLastRow(pageId, id)) toast('맨 끝 행을 삭제했어요'); }
+      else if(sa === 'col-del'){ if(stblDeleteLastCol(pageId, id)) toast('맨 끝 열을 삭제했어요'); }
+      else if(sa === 'delete'){ if(deleteBlock(pageId, id)) toast('표를 삭제했어요'); }
+      break;
+    }
+    case 'stbl-exit': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      exitSimpleTable(pageId, el.dataset.id);
       break;
     }
     case 'pm-action': {
@@ -7163,6 +7652,7 @@ view.addEventListener('input', e => {
     if(cloc){ cloc.block.caption = String(t.innerText || '').replace(/\n+$/, ''); scheduleBlocksSave(cpage); }
     return;
   }
+  if(t.classList && t.classList.contains('stbl-cell')){ onStblCellInput(e); return; }
   if(t.classList && t.classList.contains('blk-text')){ onBlockInput(e); return; }
 });
 view.addEventListener('change', e => {
@@ -7186,7 +7676,17 @@ view.addEventListener('keydown', e => {
     return;
   }
   if(t.classList && t.classList.contains('edb-title')){
-    if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); try{ t.blur(); }catch(err){} }
+    if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){
+      e.preventDefault();
+      const pid = S.route.pageId;
+      const bid = t.dataset ? t.dataset.embTitle : '';
+      try{ t.blur(); }catch(err){}
+      if(pid && bid && !e.shiftKey){
+        flushBlockSaves();
+        histFlush();
+        focusBlockBelow(pid, bid, 'end');
+      }
+    }
     return;
   }
   if(t.classList && t.classList.contains('emb-quick')){
@@ -7216,6 +7716,7 @@ view.addEventListener('keydown', e => {
     }
     return;
   }
+  if(t.classList && t.classList.contains('stbl-cell')){ onStblCellKeydown(e, t); return; }
   if(t.classList && t.classList.contains('blk-text')){ onBlockKeydown(e); return; }
   if(e.key === 'Enter' && !e.isComposing){
     if(t.classList && t.classList.contains('emb-card')){
@@ -7230,7 +7731,7 @@ view.addEventListener('keydown', e => {
   }
 });
 view.addEventListener('focusout', e => {
-  if(e.target && e.target.classList && e.target.classList.contains('blk-text')){
+  if(e.target && e.target.classList && (e.target.classList.contains('blk-text') || e.target.classList.contains('stbl-cell') || e.target.classList.contains('edb-title'))){
     if(S.route.pageId) flushBlockSaves();
   }
 });
@@ -7316,7 +7817,8 @@ document.addEventListener('paste', function(e){
     return;
   }
   const t = e.target;
-  if(t && t.classList && t.classList.contains('blk-text') && cd && cd.getData){
+  const inCell = !!(t && t.classList && t.classList.contains('stbl-cell'));
+  if(t && t.classList && (t.classList.contains('blk-text') || inCell) && cd && cd.getData){
     const txt = cd.getData('text/plain');
     if(txt){
       e.preventDefault();
@@ -7334,7 +7836,10 @@ document.addEventListener('paste', function(e){
             sel.removeAllRanges(); sel.addRange(r);
           }
         }catch(err){}
-        rtCommitFromDOM(t);
+        if(inCell) onStblCellInput({target:t, isComposing:false});
+        else rtCommitFromDOM(t);
+      } else if(inCell){
+        onStblCellInput({target:t, isComposing:false});
       }
     }
   }
@@ -7534,6 +8039,29 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
+  /* Selected block shortcuts: ⌘C copy · ⌘V paste · ⌘D duplicate · Delete remove · Enter new text below */
+  if(S.selectedBlockId && S.route && S.route.type === 'page' && S.route.pageId && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
+    const t = e.target;
+    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const isEditable = !!(t && t.isContentEditable);
+    let hasTextSel = false;
+    try{ const gsel = window.getSelection ? window.getSelection() : null; hasTextSel = !!(gsel && gsel.rangeCount && !gsel.isCollapsed && String(gsel.toString() || '')); }catch(err){}
+    const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    const kl = String(e.key || '').toLowerCase();
+    if(mod && kl === 'c' && !e.shiftKey){
+      if(hasTextSel){ /* keep the browser's own text copy */ }
+      else if(!inField){ e.preventDefault(); copySelectedBlock(); return; }
+    } else if(mod && kl === 'v' && !e.shiftKey){
+      if(!inField && !isEditable && S.blockClipboard){ e.preventDefault(); pasteBlockClipboard(); return; }
+    } else if(mod && kl === 'd' && !e.shiftKey){
+      if(!inField){ e.preventDefault(); duplicateSelectedBlock(); return; }
+    } else if((e.key === 'Backspace' || e.key === 'Delete') && !mod && !e.altKey){
+      if(!inField && !isEditable){ e.preventDefault(); deleteSelectedBlock(); return; }
+    } else if(e.key === 'Enter' && !mod && !e.altKey && !e.isComposing && e.keyCode !== 229){
+      if(!inField && !isEditable){ e.preventDefault(); addTextBlockBelowSelected(); return; }
+    }
+  }
   if((e.metaKey || e.ctrlKey) && (k === 'k' || k === 'K')){
     e.preventDefault();
     if(S.search.open) closeSearch(); else openSearch();
@@ -7546,6 +8074,7 @@ document.addEventListener('keydown', e => {
     if(S.search.open){ closeSearch(); return; }
     if(modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){ closeModal(); return; }
     if(S.peek){ closePeek(); return; }
+    if(S.selectedBlockId){ clearBlockSelection(); return; }
   }
 });
 
@@ -7608,6 +8137,11 @@ window.__KW = {
   dataTransferHasImage, imageFilesFromDataTransfer, imageFilesFromClipboard, isQuotaError, compressImageDataURL, focusedBlockId,
   wsName, wsBadgeChar, saveWsName, startWsNameEdit, updateDocTitle, loadStore, seedData, WS_DEFAULT_NAME,
   createLinkedPageBlock, blockRowHTML, renderBlockList, makeBlock, getPage, saveBlocks, renderBlocks,
+  simpleTableHTML, stblNormalize, stblCols, stblBlockLoc, stblCellText, focusStblCell, stblToggleHeader, stblAddRow, stblAddCol,
+  stblDeleteLastRow, stblDeleteLastCol, onStblCellInput, onStblCellKeydown,
+  ensureTextBlockAfter, focusBlockBelow, exitSimpleTable,
+  selectBlock, clearBlockSelection, applyBlockSelection, selectedBlockLoc, cloneBlockWithNewIds,
+  copySelectedBlock, pasteBlockClipboard, duplicateBlockById, duplicateSelectedBlock, deleteSelectedBlock, addTextBlockBelowSelected,
   sanitizeRichHTML, rtBlockHTML, rtHasFormatting, rtStoreHTML, rtApplyFormat, rtShortcut, rtHideBar, rtCheckSelection, rtRootOf,
   histUndo, histRedo, histCanUndo, histCanRedo, histFlush, histReset, blockTextEl,
   mdMatchShortcut, mdKeyHint, mdCaretText, mdRunShortcut, mdApplyMatch, mdTryKeydown,
