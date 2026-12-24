@@ -506,7 +506,7 @@ body.img-resizing .blk-img-el{ cursor:ew-resize; }
 .stbl-main{ display:flex; align-items:stretch; max-width:100%; }
 .stbl-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; min-width:0; flex:0 1 auto; }
 .stbl-table{ border-collapse:collapse; font-size:14px; line-height:1.5; }
-.stbl-cell{ border:1px solid var(--line); padding:6px 10px; min-width:100px; max-width:min(380px, 72vw); vertical-align:top; outline:none; white-space:pre-wrap; overflow-wrap:anywhere; word-break:keep-all; cursor:text; color:var(--text); background:var(--bg); }
+.stbl-cell{ position:relative; border:1px solid var(--line); padding:6px 10px; min-width:100px; max-width:min(380px, 72vw); vertical-align:top; outline:none; white-space:pre-wrap; overflow-wrap:anywhere; word-break:keep-all; cursor:text; color:var(--text); background:var(--bg); }
 .stbl-cell:empty::before{ content:none; }
 .stbl-cell.stbl-head{ background:var(--callout-bg); font-weight:600; }
 .stbl-cell:focus{ box-shadow:inset 0 0 0 2px var(--blue); }
@@ -529,6 +529,74 @@ body.img-resizing .blk-img-el{ cursor:ew-resize; }
 @media (max-width:640px){
   .stbl-cell{ padding:5px 7px; min-width:88px; font-size:13.5px; }
   .stbl-more{ top:-8px; right:-6px; }
+}
+/* ---- simple_table: column width drag resize + Shift+Arrow range selection ---- */
+.stbl-col-resizer{ position:absolute; top:0; bottom:0; right:-3px; width:8px; cursor:col-resize; z-index:4; touch-action:none; }
+.stbl-col-resizer::after{ content:''; position:absolute; top:0; bottom:0; left:3px; width:2px; background:var(--blue); opacity:0; transition:opacity .1s; }
+.stbl-col-resizer:hover::after, .stbl-col-resizer.hot::after, .stbl-col-resizer.active::after{ opacity:1; }
+body.stbl-resizing{ user-select:none; -webkit-user-select:none; cursor:col-resize; }
+body.stbl-resizing .stbl-col-resizer::after{ opacity:.3; }
+.stbl-col-tip{ position:absolute; top:-26px; right:-18px; background:var(--text); color:var(--bg); font-size:11px; font-weight:700; line-height:1.4; padding:2px 6px; border-radius:5px; white-space:nowrap; pointer-events:none; z-index:6; }
+.stbl-fixed{ table-layout:fixed; }
+.stbl-fixed .stbl-cell{ min-width:0; max-width:none; }
+.stbl-cell.stbl-cell-selected{ background:rgba(35,131,226,.14); box-shadow:
+    inset 0 var(--sbt, 0px) 0 0 var(--blue),
+    inset 0 calc(var(--sbb, 0px) * -1) 0 0 var(--blue),
+    inset var(--sbl, 0px) 0 0 0 var(--blue),
+    inset calc(var(--sbr, 0px) * -1) 0 0 0 var(--blue); }
+.stbl-cell.stbl-sel-top{ --sbt:2px; }
+.stbl-cell.stbl-sel-bottom{ --sbb:2px; }
+.stbl-cell.stbl-sel-left{ --sbl:2px; }
+.stbl-cell.stbl-sel-right{ --sbr:2px; }
+@media (hover:none){ .stbl-col-resizer{ width:12px; right:-5px; } .stbl-col-resizer::after{ left:5px; } }
+
+/* ============================================================
+   Columns block (columns) — Notion-style 2~4 column layout
+   ============================================================ */
+.blk[data-type="columns"]{ margin:10px 0 2px; }
+.kw-cols-wrap{ position:relative; }
+.kw-cols{ display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0, 1fr)); gap:22px; align-items:start; }
+.kw-col{ position:relative; min-width:0; }
+.kw-col::after{ content:''; position:absolute; top:2px; bottom:2px; right:-11px; width:1px; background:var(--line); opacity:0; transition:opacity .15s; pointer-events:none; }
+.kw-cols:hover > .kw-col:not(:last-child)::after, .kw-cols:focus-within > .kw-col:not(:last-child)::after{ opacity:1; }
+.kw-col-blocks{ display:flex; flex-direction:column; min-width:0; }
+.kw-col .blk-row > .blk-gutter{ position:absolute; left:-30px; top:2px; width:30px; height:26px; margin-top:0; flex:none; }
+.kw-col .blk-btn{ width:15px; height:24px; flex:0 0 15px; }
+.kw-col .blk-btn .glyph{ width:13px; height:13px; }
+.kw-col .handle-dots{ width:10px; height:14px; background-size:5px 4.6px; }
+.kw-col .blk-children{ margin-left:14px; }
+.kw-col .blk[data-type="h1"]{ margin-top:14px; }
+.kw-col .blk[data-type="h2"]{ margin-top:14px; }
+.kw-col .blk[data-type="h3"]{ margin-top:10px; }
+.kw-col .bt-h1{ font-size:22px; }
+.kw-col .bt-h2{ font-size:18px; }
+.kw-col .bt-h3{ font-size:15.5px; }
+.kw-col .stbl-cell{ min-width:70px; }
+.kw-col-add{ display:inline-flex; align-items:center; gap:3px; height:24px; padding:0 6px; margin-top:2px; border-radius:4px; font-size:12px; color:var(--muted); opacity:0; transition:opacity .12s, background .12s; }
+.kw-col-add .glyph{ width:13px; height:13px; }
+.kw-col:hover > .kw-col-add, .kw-col:focus-within > .kw-col-add{ opacity:.8; }
+.kw-col-add:hover{ opacity:1; background:var(--hover); color:var(--text); }
+.kw-col-ctl{ position:absolute; top:-11px; right:0; display:flex; align-items:center; gap:2px; padding:2px; border-radius:7px; background:var(--bg); border:1px solid var(--line); box-shadow:var(--shadow-sm); opacity:0; pointer-events:none; transition:opacity .12s; z-index:3; }
+.kw-cols-wrap:hover > .kw-col-ctl, .kw-cols-wrap:focus-within > .kw-col-ctl{ opacity:1; pointer-events:auto; }
+.kw-cb{ display:inline-flex; align-items:center; gap:2px; height:22px; padding:0 5px; border-radius:4px; font-size:11px; font-weight:600; color:var(--muted); }
+.kw-cb .glyph{ width:12px; height:12px; }
+.kw-cb:hover{ background:var(--hover); color:var(--text); }
+.kw-cb.danger:hover{ color:var(--c-red-fg); background:var(--c-red-bg); }
+.kw-cb:disabled{ opacity:.35; cursor:default; }
+.kw-cb:disabled:hover{ background:none; color:var(--muted); }
+@media (hover:none){ .kw-col-add{ opacity:.55; } .kw-col-ctl{ opacity:.9; pointer-events:auto; } }
+@media (max-width:720px){
+  .kw-cols{ grid-template-columns:1fr; gap:10px; }
+  .kw-col::after{ display:none; }
+  .kw-col + .kw-col{ padding-top:10px; border-top:1px dashed var(--line); }
+  .kw-col .blk-row > .blk-gutter{ left:-40px; width:40px; height:32px; }
+  .kw-col .blk-btn{ width:20px; flex:0 0 20px; height:30px; }
+  .kw-col .blk-btn .glyph{ width:13px; height:13px; }
+  .kw-col .handle-dots{ width:11px; height:15px; background-size:6px 5.2px; }
+  .kw-col .blk-children{ margin-left:16px; }
+  .kw-col .bt-h1{ font-size:24px; }
+  .kw-col .bt-h2{ font-size:19px; }
+  .kw-col-ctl{ top:-12px; }
 }
 
 /* Page sections */
@@ -1253,6 +1321,7 @@ body.img-resizing .blk-img-el{ cursor:ew-resize; }
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
   <symbol id="glyph-kw-kanban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
   <symbol id="glyph-kw-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9.5 4v16"/></symbol>
+  <symbol id="glyph-kw-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
   <symbol id="glyph-kw-gantt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8 12h11M12 18h8"/></symbol>
   <symbol id="glyph-kw-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M20 20H3"/></symbol>
   <symbol id="glyph-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
@@ -1336,6 +1405,9 @@ const DB_VIEWS = [
 ];
 const BLOCK_TYPES = [
   {type:'simple_table', label:'표', icon:'kw-table', hint:'노션처럼 깔끔한 단순 표 · 셀에 바로 입력'},
+  {type:'columns2', label:'2단', icon:'kw-columns', hint:'노션처럼 2열 나란히 배치'},
+  {type:'columns3', label:'3단', icon:'kw-columns', hint:'노션처럼 3열 나란히 배치'},
+  {type:'columns4', label:'4단', icon:'kw-columns', hint:'노션처럼 4열 나란히 배치'},
   {type:'text', label:'텍스트', icon:'list', hint:'본문 텍스트'},
   {type:'h1', label:'제목 1', icon:'flag', hint:'큰 제목'},
   {type:'h2', label:'제목 2', icon:'bookmark', hint:'중간 제목'},
@@ -1367,6 +1439,9 @@ const BLOCK_KEYWORDS = {
   embed_board: '보드 칸반 board kanban 컬럼',
   embed_calendar: '캘린더 달력 calendar 칼렌더',
   simple_table: '표 심플표 심플 표 단순표 단순 표 table simple table 테이블 격자 grid',
+  columns2: '2단 2열 2칸 2블록 2단컬럼 컬럼 column columns 2col column2 2열배치 다단',
+  columns3: '3단 3열 3칸 3블록 3단컬럼 컬럼 column columns 3col column3 3열배치 다단',
+  columns4: '4단 4열 4칸 4블록 4단컬럼 컬럼 column columns 4col column4 4열배치 다단',
   embed_table: '데이터베이스 데이터 db 표 db 표 db표 database db',
   embed_timeline: '타임라인 간트 timeline gantt',
   embed_chart: '도표 차트 통계 그래프 chart graph',
@@ -1399,7 +1474,7 @@ const EMBED_TYPE_TO_VIEW = {
 };
 const EMBED_VIEW_TO_TYPE = {};
 Object.keys(EMBED_TYPE_TO_VIEW).forEach(k => { EMBED_VIEW_TO_TYPE[EMBED_TYPE_TO_VIEW[k]] = k; });
-const blockTypeLabel = (type) => { if(type === 'embed_db') return '데이터베이스'; const t = BLOCK_TYPES.find(x => x.type === type); return t ? t.label : type; };
+const blockTypeLabel = (type) => { if(type === 'embed_db') return '데이터베이스'; if(type === 'columns') return '다단'; const t = BLOCK_TYPES.find(x => x.type === type); return t ? t.label : type; };
 const WEEKDAYS = ['일','월','화','수','목','금','토'];
 
 /* ============================================================
@@ -1891,6 +1966,7 @@ const S = {
   boardCol: 'doing',
   selectedBlockId: null,
   blockClipboard: null,
+  stblSel: null,
   peek: null,
   popover: null,
   slash: null,
@@ -1992,7 +2068,13 @@ function linkedTasks(pageId, includeDesc){
     return ad.localeCompare(bd) || PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
   });
 }
-function countBlocks(arr){ return (arr || []).reduce((n, b) => n + 1 + countBlocks(b.children), 0); }
+function countBlocks(arr){
+  return (arr || []).reduce((n, b) => {
+    let kids = countBlocks(b.children);
+    if(Array.isArray(b.columns)) b.columns.forEach(c => { if(c && Array.isArray(c.blocks)) kids += countBlocks(c.blocks); });
+    return n + 1 + kids;
+  }, 0);
+}
 function shiftMonth(cm, n){ const d = new Date(cm.y, cm.m + n, 1); return {y:d.getFullYear(), m:d.getMonth()}; }
 function hasActiveFilters(){ const f = S.filter; return f.status !== 'all' || f.priority !== 'all' || f.group !== 'all' || !!f.q.trim(); }
 function makeTask(preset){
@@ -2034,6 +2116,10 @@ function embNormalizeScope(s){ return (s === 'all' || s === 'local' || s === 'pa
 function embTypeKey(b){
   if(!b) return '';
   if(b.type === 'embed_db') return EMBED_VIEW_TO_TYPE[embNormalizeView(b.view)] || 'embed_board';
+  if(b.type === 'columns'){
+    const n = Array.isArray(b.columns) ? b.columns.length : 2;
+    return 'columns' + Math.max(2, Math.min(4, n));
+  }
   return b.type;
 }
 function makeLocalItem(preset){
@@ -2882,6 +2968,9 @@ function blockRowHTML(b, opts){
     case 'simple_table':
       inner = simpleTableHTML(b);
       break;
+    case 'columns':
+      inner = columnsHTML(b);
+      break;
     case 'embed_db':
       inner = embedHTML(b, (S.route && S.route.type === 'page') ? S.route.pageId : null);
       break;
@@ -2903,6 +2992,7 @@ function renderBlocks(pageId){
   rtHideBar();
   el.innerHTML = renderBlockList(getBlocks(pageId));
   applyBlockSelection();
+  applyStblSelection();
   embAfterRender();
 }
 
@@ -4957,6 +5047,14 @@ function findBlock(arr, id, parent){
   for(let i = 0; i < arr.length; i++){
     const b = arr[i];
     if(b.id === id) return {arr, index:i, block:b, parent: parent || null};
+    if(Array.isArray(b.columns) && b.columns.length){
+      for(let ci = 0; ci < b.columns.length; ci++){
+        const col = b.columns[ci];
+        if(!col || !Array.isArray(col.blocks)) continue;
+        const r = findBlock(col.blocks, id, b);
+        if(r){ if(!r.column){ r.column = col; r.colIndex = ci; r.columnsBlock = b; } return r; }
+      }
+    }
     if(b.children && b.children.length){
       const r = findBlock(b.children, id, b);
       if(r) return r;
@@ -4965,6 +5063,13 @@ function findBlock(arr, id, parent){
   return null;
 }
 function isDescendantBlock(block, id){
+  if(!block) return false;
+  if(Array.isArray(block.columns)){
+    for(const col of block.columns){
+      if(!col || !Array.isArray(col.blocks)) continue;
+      for(const c of col.blocks){ if(c.id === id || isDescendantBlock(c, id)) return true; }
+    }
+  }
   if(!block.children) return false;
   for(const c of block.children){
     if(c.id === id || isDescendantBlock(c, id)) return true;
@@ -5052,6 +5157,7 @@ function deleteBlock(pageId, id){
   if(!loc || loc.index < 0 || loc.index >= loc.arr.length) return false;
   histFlush();
   loc.arr.splice(loc.index, 1);
+  if(S.stblSel && S.stblSel.blockId === id) S.stblSel = null;
   saveBlocks(pageId); renderBlocks(pageId);
   return true;
 }
@@ -5061,6 +5167,13 @@ function changeBlockType(pageId, id, type){
   if(!loc) return;
   histFlush();
   const b = loc.block;
+  const colN = /^columns([234])$/.exec(String(type || ''));
+  if(colN){
+    const cb = convertToColumns(pageId, id, parseInt(colN[1], 10));
+    if(cb){ colFocusBlock(pageId, id, 0, 'end'); toast(parseInt(colN[1], 10) + '단으로 바꿨어요'); }
+    return;
+  }
+  if(b.type === 'columns'){ delete b.columns; b.text = ''; delete b.html; b.type = 'text'; }
   if(type === 'simple_table'){
     const wasST = b.type === 'simple_table';
     if(!wasST){
@@ -5154,6 +5267,13 @@ function toggleToggleBlock(pageId, id){
 /* ============================================================
    Simple table block (simple_table) — Notion-style clean grid
    ============================================================ */
+const STBL_MIN_W = 60, STBL_MAX_W = 800, STBL_DEF_W = 140;
+function stblClampW(w){
+  if(w == null || w === '') return null;
+  let n = Math.round(Number(w));
+  if(!isFinite(n)) return null;
+  return Math.max(STBL_MIN_W, Math.min(STBL_MAX_W, n));
+}
 function stblNormalize(b){
   if(!b) return b;
   if(b.headerRow == null) b.headerRow = true;
@@ -5162,9 +5282,15 @@ function stblNormalize(b){
   let cols = 1;
   b.rows.forEach(r => { if(r.length > cols) cols = r.length; });
   b.rows.forEach(r => { while(r.length < cols) r.push(''); });
+  const cw = Array.isArray(b.colWidths) ? b.colWidths : [];
+  const next = [];
+  for(let c = 0; c < cols; c++) next.push(stblClampW(cw[c]));
+  b.colWidths = next;
   return b;
 }
 function stblCols(b){ stblNormalize(b); return b.rows[0] ? b.rows[0].length : 1; }
+function stblWidths(b){ stblNormalize(b); return b.colWidths; }
+function stblHasWidths(b){ return stblWidths(b).some(w => typeof w === 'number' && isFinite(w)); }
 function stblBlockLoc(pageId, blockId){
   if(!pageId || !blockId) return null;
   const loc = findBlock(getBlocks(pageId), blockId);
@@ -5182,15 +5308,20 @@ function simpleTableHTML(b){
   stblNormalize(b);
   const head = !!b.headerRow;
   const rows = b.rows;
+  const widths = b.colWidths;
+  const fixed = widths.some(w => typeof w === 'number');
+  const eff = widths.map(w => (typeof w === 'number' ? w : STBL_DEF_W));
+  const totalW = eff.reduce((a, w) => a + w, 0);
+  const colgroup = fixed ? '<colgroup>' + eff.map(w => `<col style="width:${w}px">`).join('') + '</colgroup>' : '';
   let body = '';
   for(let r = 0; r < rows.length; r++){
     body += '<tr>' + rows[r].map((cell, c) =>
-      `<td class="stbl-cell${head && r === 0 ? ' stbl-head' : ''}" contenteditable="true" spellcheck="false" data-stbl-cell="${escA(b.id)}" data-r="${r}" data-c="${c}">${esc(cell)}</td>`
+      `<td class="stbl-cell${head && r === 0 ? ' stbl-head' : ''}" contenteditable="true" spellcheck="false" data-stbl-cell="${escA(b.id)}" data-r="${r}" data-c="${c}">${esc(cell)}<span class="stbl-col-resizer" contenteditable="false" data-act="stbl-col-resize" data-stbl="${escA(b.id)}" data-c="${c}" title="드래그해서 열 너비 조절" aria-label="열 너비 조절"></span></td>`
     ).join('') + '</tr>';
   }
   return `<div class="stbl-wrap" data-stbl="${escA(b.id)}">
     <div class="stbl-main">
-      <div class="stbl-scroll"><table class="stbl-table" role="grid" aria-label="표"><tbody>${body}</tbody></table></div>
+      <div class="stbl-scroll"><table class="stbl-table${fixed ? ' stbl-fixed' : ''}"${fixed ? ` style="width:${totalW}px"` : ''} role="grid" aria-label="표">${colgroup}<tbody>${body}</tbody></table></div>
       <button type="button" class="stbl-addcol" data-act="stbl-add-col" data-id="${escA(b.id)}" title="열 추가" aria-label="열 추가">${G('plus')}</button>
     </div>
     <button type="button" class="stbl-more" data-act="stbl-menu" data-id="${escA(b.id)}" title="표 옵션" aria-label="표 옵션">${G('ellipsis')}</button>
@@ -5240,7 +5371,9 @@ function stblAddRow(pageId, blockId){
 function stblAddCol(pageId, blockId){
   const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
   histFlush();
+  stblNormalize(loc.block);
   loc.block.rows.forEach(r => r.push(''));
+  loc.block.colWidths.push(null);
   saveBlocks(pageId); renderBlocks(pageId);
   return true;
 }
@@ -5257,6 +5390,7 @@ function stblDeleteLastCol(pageId, blockId){
   if(stblCols(loc.block) <= 1){ toast('열이 하나뿐이라 지울 수 없어요'); return false; }
   histFlush();
   loc.block.rows.forEach(r => r.pop());
+  if(Array.isArray(loc.block.colWidths)) loc.block.colWidths.pop();
   saveBlocks(pageId); renderBlocks(pageId);
   return true;
 }
@@ -5265,15 +5399,22 @@ function onStblCellInput(e){
   if(!el || !el.isConnected) return;
   const blkEl = el.closest ? el.closest('.blk') : null;
   if(!blkEl) return;
+  const blockId = blkEl.dataset.id;
   const pageId = S.route.pageId; if(!pageId) return;
-  const loc = stblBlockLoc(pageId, blkEl.dataset.id);
+  const loc = stblBlockLoc(pageId, blockId);
   if(!loc) return;
   const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
   const row = loc.block.rows[r];
   if(!row || c < 0 || c >= row.length) return;
   row[c] = stblCellText(el);
   scheduleBlocksSave(pageId);
-  if(!e.isComposing && row[c] === '' && el.innerHTML !== '') el.innerHTML = '';
+  if(S.stblSel && S.stblSel.blockId === blockId) clearStblSel();
+  if(!e.isComposing && row[c] === '' && el.innerHTML !== ''){
+    /* keep the column resizer span even when the cell's text is cleared */
+    const rz = el.querySelector ? el.querySelector('.stbl-col-resizer') : null;
+    if(rz){ el.innerHTML = ''; if(el.appendChild) el.appendChild(rz); }
+    else el.innerHTML = '';
+  }
 }
 function onStblCellKeydown(e, el){
   if(e.isComposing || e.keyCode === 229) return;
@@ -5286,6 +5427,56 @@ function onStblCellKeydown(e, el){
   const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
   const cols = stblCols(b), rowCount = b.rows.length;
   const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
+  const selHere = !!(S.stblSel && S.stblSel.blockId === blockId);
+  if(e.key === 'Escape'){
+    if(selHere){ e.preventDefault(); clearStblSel(); return; }
+    return;
+  }
+  if((e.key === 'Backspace' || e.key === 'Delete') && selHere && !mod){
+    e.preventDefault();
+    stblClearRangeCells(pageId, blockId);
+    return;
+  }
+  if(!mod && !e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
+    const dr = e.key === 'ArrowUp' ? -1 : (e.key === 'ArrowDown' ? 1 : 0);
+    const dc = e.key === 'ArrowLeft' ? -1 : (e.key === 'ArrowRight' ? 1 : 0);
+    if(e.shiftKey){
+      if(selHere){
+        e.preventDefault();
+        stblSelExtend(blockId, dr, dc, rowCount, cols);
+        return;
+      }
+      /* start a cell range unless a partial text selection is active inside the cell */
+      let partialTextSel = false;
+      try{
+        const gs = window.getSelection ? window.getSelection() : null;
+        if(gs && gs.rangeCount && !gs.isCollapsed){
+          const txt = String(gs.toString() || '');
+          const cellTxt = stblCellText(el);
+          if(txt && txt !== cellTxt) partialTextSel = true;
+        }
+      }catch(err){}
+      if(partialTextSel) return;
+      e.preventDefault();
+      stblSelStart(blockId, r, c);
+      stblSelExtend(blockId, dr, dc, rowCount, cols);
+      return;
+    }
+    /* plain arrows: leave range mode first, then hop to a neighbour cell at a cell edge */
+    if(S.stblSel) clearStblSel();
+    const atEdge = (dr < 0 || dc < 0) ? isCaretAtStart(el) : isCaretAtEnd(el);
+    if(atEdge){
+      const nr = Math.max(0, Math.min(rowCount - 1, r + dr));
+      const nc = Math.max(0, Math.min(cols - 1, c + dc));
+      if(nr !== r || nc !== c){
+        e.preventDefault();
+        stblCommitCell(pageId, blockId, el);
+        focusStblCell(pageId, blockId, nr, nc, (dr < 0 || dc < 0) ? 'end' : 'start');
+        return;
+      }
+    }
+    return;
+  }
   if(e.key === 'Enter' && mod){
     e.preventDefault();
     stblCommitCell(pageId, blockId, el);
@@ -5352,7 +5543,332 @@ function onStblCellKeydown(e, el){
   }
 }
 
-/* ---- empty text block right below a block (embed_db / simple_table) ---- */
+/* ---- simple_table: column width drag resize (Pointer Events) ---- */
+let stblResize = null;
+let stblResizeSuppressClick = false;
+function stblResizerDown(e){
+  if(stblResize) return;
+  const h = e.target && e.target.closest ? e.target.closest('.stbl-col-resizer') : null;
+  if(!h) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const pageId = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  if(!pageId) return;
+  const blkEl = h.closest('.blk');
+  if(!blkEl) return;
+  const loc = stblBlockLoc(pageId, blkEl.dataset.id);
+  if(!loc) return;
+  const b = loc.block;
+  stblNormalize(b);
+  const table = h.closest('.stbl-table');
+  if(!table) return;
+  const c = parseInt(h.dataset.c, 10);
+  if(!(c >= 0)) return;
+  const cellEls = table.querySelectorAll('tr:first-child .stbl-cell');
+  const cur = [];
+  for(let i = 0; i < cellEls.length; i++){
+    const w = Math.round(cellEls[i].getBoundingClientRect().width || 0);
+    cur.push(w > 0 ? w : STBL_DEF_W);
+  }
+  const cols = stblCols(b);
+  while(cur.length < cols) cur.push(STBL_DEF_W);
+  if(cur.length > cols) cur.length = cols;
+  if(e.cancelable) e.preventDefault();
+  try{ e.stopPropagation(); }catch(err){}
+  try{ h.setPointerCapture(e.pointerId); }catch(err){}
+  stblResize = {pointerId:e.pointerId, handle:h, table, pageId, blockId:b.id, col:c,
+    startX:e.clientX, startW:cur.slice(), widths:cur.slice(), moved:false,
+    width:cur[c] || STBL_DEF_W, tip:null};
+  try{
+    let cg = table.querySelector('colgroup');
+    if(!cg){ cg = document.createElement('colgroup'); table.insertBefore(cg, table.firstChild); }
+    cg.innerHTML = cur.map(w => '<col style="width:' + w + 'px">').join('');
+    table.classList.add('stbl-fixed');
+    table.style.width = cur.reduce((a, w) => a + w, 0) + 'px';
+    document.body.classList.add('stbl-resizing');
+    h.classList.add('active');
+    const tip = document.createElement('span');
+    tip.className = 'stbl-col-tip';
+    tip.textContent = (cur[c] || STBL_DEF_W) + 'px';
+    h.appendChild(tip);
+    stblResize.tip = tip;
+  }catch(err){}
+}
+function stblResizeMove(e){
+  const st = stblResize;
+  if(!st || e.pointerId !== st.pointerId) return;
+  if(e.cancelable) e.preventDefault();
+  const dx = e.clientX - st.startX;
+  if(!st.moved && Math.abs(dx) < 2) return;
+  st.moved = true;
+  let w = st.startW[st.col] + dx;
+  w = Math.max(STBL_MIN_W, Math.min(STBL_MAX_W, Math.round(w)));
+  st.width = w;
+  st.widths[st.col] = w;
+  try{
+    const cols = st.table.querySelectorAll('colgroup col');
+    if(cols && cols[st.col]) cols[st.col].style.width = w + 'px';
+    st.table.style.width = st.widths.reduce((a, x) => a + x, 0) + 'px';
+    if(st.tip) st.tip.textContent = w + 'px';
+  }catch(err){}
+}
+function stblResizeEnd(e, commit){
+  const st = stblResize;
+  if(!st) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  stblResize = null;
+  try{
+    if(st.handle.releasePointerCapture && st.handle.hasPointerCapture && st.handle.hasPointerCapture(st.pointerId)) st.handle.releasePointerCapture(st.pointerId);
+  }catch(err){}
+  try{ document.body.classList.remove('stbl-resizing'); }catch(err){}
+  try{ st.handle.classList.remove('active'); if(st.tip && st.tip.parentNode) st.tip.parentNode.removeChild(st.tip); }catch(err){}
+  if(!st.moved) return;
+  stblResizeSuppressClick = true;
+  setTimeout(() => { stblResizeSuppressClick = false; }, 450);
+  const loc = stblBlockLoc(st.pageId, st.blockId);
+  if(commit && loc){
+    histFlush();
+    stblNormalize(loc.block);
+    loc.block.colWidths = st.widths.map(w => stblClampW(w));
+    saveBlocks(st.pageId);
+    renderBlocks(st.pageId);
+    toast('열 너비 ' + st.width + 'px로 조절했어요');
+  } else {
+    renderBlocks(st.pageId);
+  }
+}
+function stblSetColHot(h, on){
+  if(!h || !h.closest) return;
+  const tbl = h.closest('.stbl-table');
+  if(!tbl || !tbl.querySelectorAll) return;
+  const list = tbl.querySelectorAll('.stbl-col-resizer[data-c="' + h.dataset.c + '"]');
+  if(list && list.forEach) list.forEach(x => x.classList.toggle('hot', !!on));
+}
+
+/* ---- simple_table: Shift+Arrow range selection + bulk actions ---- */
+function stblSelBounds(sel){
+  const s = sel || S.stblSel;
+  if(!s) return null;
+  return {r0: Math.min(s.r0, s.r1), r1: Math.max(s.r0, s.r1), c0: Math.min(s.c0, s.c1), c1: Math.max(s.c0, s.c1)};
+}
+function stblSelCellCount(sel){
+  const bd = stblSelBounds(sel);
+  return bd ? (bd.r1 - bd.r0 + 1) * (bd.c1 - bd.c0 + 1) : 0;
+}
+function applyStblSelection(){
+  if(typeof document === 'undefined' || !document.querySelectorAll) return;
+  const old = document.querySelectorAll('#blocksList .stbl-cell.stbl-cell-selected');
+  if(old && old.forEach) old.forEach(el => el.classList.remove('stbl-cell-selected', 'stbl-sel-top', 'stbl-sel-bottom', 'stbl-sel-left', 'stbl-sel-right'));
+  const s = S.stblSel;
+  if(!s) return;
+  const blk = document.querySelector('#blocksList .blk[data-id="' + s.blockId + '"]');
+  if(!blk){ S.stblSel = null; return; }
+  const bd = stblSelBounds(s);
+  const cells = blk.querySelectorAll('.stbl-cell');
+  if(!cells || !cells.forEach) return;
+  cells.forEach(el => {
+    const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
+    if(r < bd.r0 || r > bd.r1 || c < bd.c0 || c > bd.c1) return;
+    el.classList.add('stbl-cell-selected');
+    if(r === bd.r0) el.classList.add('stbl-sel-top');
+    if(r === bd.r1) el.classList.add('stbl-sel-bottom');
+    if(c === bd.c0) el.classList.add('stbl-sel-left');
+    if(c === bd.c1) el.classList.add('stbl-sel-right');
+  });
+}
+function clearStblSel(){
+  if(!S.stblSel) return;
+  S.stblSel = null;
+  applyStblSelection();
+}
+function stblSelStart(blockId, r, c){
+  S.stblSel = {blockId:blockId, r0:r, c0:c, r1:r, c1:c};
+  applyStblSelection();
+}
+function stblSelExtend(blockId, dr, dc, rowCount, colCount){
+  const s = S.stblSel;
+  if(!s || s.blockId !== blockId) return false;
+  const nr = Math.max(0, Math.min(rowCount - 1, s.r1 + dr));
+  const nc = Math.max(0, Math.min(colCount - 1, s.c1 + dc));
+  if(nr === s.r1 && nc === s.c1) return false;
+  s.r1 = nr; s.c1 = nc;
+  applyStblSelection();
+  return true;
+}
+function stblRangeTSV(b, sel){
+  const bd = stblSelBounds(sel);
+  if(!b || !bd) return '';
+  stblNormalize(b);
+  const lines = [];
+  for(let r = bd.r0; r <= bd.r1; r++){
+    const row = b.rows[r] || [];
+    const cells = [];
+    for(let c = bd.c0; c <= bd.c1; c++) cells.push(row[c] == null ? '' : String(row[c]));
+    lines.push(cells.join('\t'));
+  }
+  return lines.join('\n');
+}
+function stblClearRangeCells(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return 0;
+  const s = S.stblSel; if(!s || s.blockId !== blockId) return 0;
+  const bd = stblSelBounds(s);
+  const b = loc.block;
+  stblNormalize(b);
+  let n = 0;
+  for(let r = bd.r0; r <= bd.r1; r++){
+    const row = b.rows[r]; if(!row) continue;
+    for(let c = bd.c0; c <= bd.c1; c++){ if(c < row.length){ if(row[c] !== '') n++; row[c] = ''; } }
+  }
+  flushBlockSaves();
+  histFlush();
+  saveBlocks(pageId);
+  renderBlocks(pageId);
+  if(n) toast('선택한 셀 ' + stblSelCellCount(s) + '칸을 비웠어요');
+  return n;
+}
+function stblCopyRange(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return '';
+  const s = S.stblSel; if(!s || s.blockId !== blockId) return '';
+  return stblRangeTSV(loc.block, s);
+}
+
+/* ============================================================
+   Columns block (columns) — Notion-style 2~4 column layout
+   ============================================================ */
+const COL_MIN = 2, COL_MAX = 4;
+function colMakeColumn(){
+  return { id: uid('col_'), blocks: [makeBlock('text')] };
+}
+function colNormalize(b){
+  if(!b || typeof b !== 'object') return b;
+  if(!Array.isArray(b.columns)) b.columns = [];
+  b.columns = b.columns.filter(c => c && typeof c === 'object');
+  b.columns.forEach(c => {
+    if(!c.id) c.id = uid('col_');
+    if(!Array.isArray(c.blocks)) c.blocks = [];
+  });
+  while(b.columns.length < COL_MIN) b.columns.push(colMakeColumn());
+  return b;
+}
+function colMakeColumns(n){
+  n = Math.max(COL_MIN, Math.min(COL_MAX, parseInt(n, 10) || 2));
+  const cols = [];
+  for(let i = 0; i < n; i++) cols.push(colMakeColumn());
+  return cols;
+}
+function colCount(b){ colNormalize(b); return b.columns.length; }
+function colBlockLoc(pageId, blockId){
+  if(!pageId || !blockId) return null;
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'columns') return null;
+  colNormalize(loc.block);
+  return loc;
+}
+function colFindCol(b, colId){
+  if(!b || !Array.isArray(b.columns)) return -1;
+  return b.columns.findIndex(c => c && c.id === colId);
+}
+function columnsHTML(b){
+  colNormalize(b);
+  const cols = b.columns;
+  const n = cols.length;
+  let inner = '';
+  for(let i = 0; i < n; i++){
+    const col = cols[i];
+    inner += `<div class="kw-col" data-col-id="${escA(col.id)}">
+      <div class="kw-col-blocks">${renderBlockList(col.blocks)}</div>
+      <button type="button" class="kw-col-add" data-act="col-add-block" data-id="${escA(b.id)}" data-col="${escA(col.id)}" title="이 칸에 블록 추가" aria-label="이 칸에 블록 추가">${G('plus')}<span>추가</span></button>
+    </div>`;
+  }
+  return `<div class="kw-cols-wrap" data-cols="${escA(b.id)}">
+    <div class="kw-cols" style="--cols:${n}" data-cols-grid="${escA(b.id)}" role="group" aria-label="${n}단">${inner}</div>
+    <div class="kw-col-ctl" role="toolbar" aria-label="다단 편집">
+      <button type="button" class="kw-cb" data-act="col-add" data-id="${escA(b.id)}" title="칸 추가 (최대 ${COL_MAX}열)" aria-label="칸 추가"${n >= COL_MAX ? ' disabled' : ''}>${G('plus')}<span>칸</span></button>
+      <button type="button" class="kw-cb" data-act="col-remove" data-id="${escA(b.id)}" title="마지막 칸 삭제 (최소 ${COL_MIN}열)" aria-label="칸 삭제"${n <= COL_MIN ? ' disabled' : ''}>${G('minus')}<span>칸</span></button>
+      <button type="button" class="kw-cb danger" data-act="col-delete" data-id="${escA(b.id)}" title="다단 블록 삭제" aria-label="다단 블록 삭제">${G('trash')}<span>삭제</span></button>
+    </div>
+  </div>`;
+}
+function colFocusBlock(pageId, blockId, colIndex, where){
+  const loc = colBlockLoc(pageId, blockId);
+  if(!loc) return null;
+  const cols = loc.block.columns;
+  if(!cols.length) return null;
+  const ci = Math.max(0, Math.min(cols.length - 1, colIndex || 0));
+  const list = cols[ci].blocks;
+  if(!list.length) list.push(makeBlock('text'));
+  let target = null;
+  for(const x of list){ if(x && x.type !== 'divider' && x.type !== 'columns'){ target = x; break; } }
+  if(!target) target = list[0];
+  if(!target) return null;
+  focusBlock(pageId, target.id, where || 'end');
+  return target.id;
+}
+function colAddBlock(pageId, blockId, colId){
+  const loc = colBlockLoc(pageId, blockId);
+  if(!loc) return null;
+  const ci = colFindCol(loc.block, colId);
+  if(ci < 0) return null;
+  const col = loc.block.columns[ci];
+  histFlush();
+  const nb = makeBlock('text');
+  col.blocks.push(nb);
+  saveBlocks(pageId); renderBlocks(pageId);
+  focusBlock(pageId, nb.id, 'end');
+  return nb;
+}
+function colAdd(pageId, blockId){
+  const loc = colBlockLoc(pageId, blockId);
+  if(!loc) return false;
+  const b = loc.block;
+  if(b.columns.length >= COL_MAX){ toast('최대 ' + COL_MAX + '열까지 나눌 수 있어요'); return false; }
+  histFlush();
+  b.columns.push(colMakeColumn());
+  saveBlocks(pageId); renderBlocks(pageId);
+  colFocusBlock(pageId, blockId, b.columns.length - 1, 'end');
+  return true;
+}
+function colRemove(pageId, blockId){
+  const loc = colBlockLoc(pageId, blockId);
+  if(!loc) return false;
+  const b = loc.block;
+  if(b.columns.length <= COL_MIN){ toast('최소 ' + COL_MIN + '열은 남겨야 해요'); return false; }
+  histFlush();
+  b.columns.pop();
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast('마지막 칸을 지웠어요 · ⌘Z로 되돌릴 수 있어요');
+  return true;
+}
+function colDelete(pageId, blockId){
+  const ok = deleteBlock(pageId, blockId);
+  if(ok) toast('다단 블록을 삭제했어요 · ⌘Z로 되돌릴 수 있어요');
+  return ok;
+}
+function convertToColumns(pageId, blockId, n){
+  const blocks = getBlocks(pageId);
+  const loc = findBlock(blocks, blockId);
+  if(!loc) return null;
+  const b = loc.block;
+  n = Math.max(COL_MIN, Math.min(COL_MAX, parseInt(n, 10) || 2));
+  histFlush();
+  if(b.type === 'columns'){
+    colNormalize(b);
+    while(b.columns.length < n) b.columns.push(colMakeColumn());
+    while(b.columns.length > n) b.columns.pop();
+    saveBlocks(pageId); renderBlocks(pageId);
+    return b;
+  }
+  b.type = 'columns';
+  b.columns = colMakeColumns(n);
+  b.text = '';
+  delete b.html; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.pageId;
+  delete b.rows; delete b.headerRow;
+  b.collapsed = false;
+  ensureTextBlockAfter(pageId, b.id);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return b;
+}
+
+/* ---- empty text block right below a block (embed_db / simple_table / columns) ---- */
 function ensureTextBlockAfter(pageId, blockId){
   const blocks = getBlocks(pageId);
   const loc = findBlock(blocks, blockId);
@@ -5416,6 +5932,11 @@ function cloneBlockWithNewIds(block){
     if(!b || typeof b !== 'object') return b;
     b.id = uid('b');
     if(b.type === 'embed_db' && Array.isArray(b.items)) b.items.forEach(it => { if(it && it.id) it.id = uid('ei_'); });
+    if(Array.isArray(b.columns)) b.columns.forEach(col => {
+      if(!col || typeof col !== 'object') return;
+      col.id = uid('col_');
+      if(Array.isArray(col.blocks)) col.blocks.forEach(walk);
+    });
     if(Array.isArray(b.children)) b.children.forEach(walk);
     return b;
   };
@@ -5432,15 +5953,16 @@ function pasteBlockClipboard(){
   const pageId = S.route && S.route.type === 'page' ? S.route.pageId : null;
   if(!pageId || !S.blockClipboard) return false;
   const blocks = getBlocks(pageId);
-  let insertAt = blocks.length;
+  histFlush();
+  const nb = cloneBlockWithNewIds(S.blockClipboard);
+  /* insert next to the selected/focused block — inside the same column when the base block lives in a columns block */
+  let host = blocks, at = blocks.length;
   const baseId = S.selectedBlockId || focusedBlockId();
   if(baseId){
     const loc = findBlock(blocks, baseId);
-    if(loc) insertAt = loc.index + 1;
+    if(loc){ host = loc.arr; at = loc.index + 1; }
   }
-  histFlush();
-  const nb = cloneBlockWithNewIds(S.blockClipboard);
-  blocks.splice(insertAt, 0, nb);
+  host.splice(at, 0, nb);
   S.selectedBlockId = nb.id;
   saveBlocks(pageId); renderBlocks(pageId);
   toast('블록 붙여넣기 완료');
@@ -5514,7 +6036,7 @@ function landOnBlockEl(blkEl, where){
   const type = blkEl.dataset ? (blkEl.dataset.type || '') : '';
   if(type === 'image') return selectImageBlock(blkEl);
   if(type === 'divider') return false;
-  if(type === 'embed_db' || type === 'simple_table') return false; /* skip over these (they have their own exit moves) */
+  if(type === 'embed_db' || type === 'simple_table' || type === 'columns') return false; /* skip over these (they have their own exit moves) */
   const row = blkEl.querySelector(':scope > .blk-row');
   if(!row) return false;
   const ed = row.querySelector('.blk-text[contenteditable="true"]');
@@ -5786,6 +6308,13 @@ function applySlashType(type){
   const b = loc.block;
   histFlush();
   if(sl.mode === 'typed'){ b.text = ''; delete b.html; }
+  const colN = /^columns([234])$/.exec(String(type || ''));
+  if(colN){
+    const n = parseInt(colN[1], 10);
+    const cb = convertToColumns(pageId, b.id, n);
+    if(cb){ colFocusBlock(pageId, cb.id, 0, 'end'); toast(n + '단으로 나뒘어요 · 각 칸을 클릭해 입력하세요'); }
+    return;
+  }
   if(type === 'simple_table'){
     b.type = 'simple_table';
     b.headerRow = true;
@@ -5896,6 +6425,13 @@ function focusFirstBlock(pageId){
   const blocks = getBlocks(pageId);
   const firstEditable = (arr) => {
     for(const b of arr){
+      if(b.type === 'columns' && Array.isArray(b.columns)){
+        for(const col of b.columns){
+          const r = firstEditable((col && col.blocks) || []);
+          if(r) return r;
+        }
+        continue;
+      }
       if(b.type !== 'divider') return b;
       if(b.children && b.children.length){ const r = firstEditable(b.children); if(r) return r; }
     }
@@ -6849,6 +7385,7 @@ function onBlockKeydown(e){
         }
         return;
       }
+      if(loc.column) return; /* 다단 칸의 첫 블록은 빈 줄이어도 칸을 유지 */
       if(loc.parent){ outdentBlock(pageId, blockId); return; }
       return;
     }
@@ -7599,6 +8136,7 @@ function navigate(route){
   }
   S.route = route;
   S.selectedBlockId = null;
+  S.stblSel = null;
   closeSlash(); closePopover();
   if(route.type === 'page') histEnsure(route.pageId); else { histCommitPending(); histUpdateUI(); }
   if(window.innerWidth < 900) document.body.classList.remove('sb-open');
@@ -7645,7 +8183,7 @@ function dropPosAt(x, y, blkEl){
   const contentEl = row.querySelector(':scope > .blk-content');
   const left = contentEl ? contentEl.getBoundingClientRect().left : (rr.left + 46);
   const type = blkEl.dataset ? (blkEl.dataset.type || '') : '';
-  const noNest = (type === 'embed_db' || type === 'simple_table' || type === 'image' || type === 'divider');
+  const noNest = (type === 'embed_db' || type === 'simple_table' || type === 'columns' || type === 'image' || type === 'divider');
   if(!noNest && x > left + 44) return 'inside';
   return y < rr.top + rr.height / 2 ? 'before' : 'after';
 }
@@ -7675,6 +8213,7 @@ function blkGhostLabel(blockId){
   if(b.type === 'image') return '이미지' + (txt ? ' · ' + txt.slice(0, 20) : '');
   if(b.type === 'simple_table') return '표';
   if(b.type === 'embed_db') return '데이터베이스' + (txt ? ' · ' + txt.slice(0, 20) : '');
+  if(b.type === 'columns') return '다단 ' + (Array.isArray(b.columns) ? b.columns.length : 2) + '열';
   if(b.type === 'divider') return '구분선';
   if(txt) return txt.slice(0, 26);
   return blockTypeLabel(b.type);
@@ -7852,9 +8391,12 @@ function imgResizeEnd(e, commit){
    Global click (delegated)
    ============================================================ */
 document.addEventListener('click', function(e){
-  /* ignore the trailing click that follows a pointer drag (block handle drag · image resize) */
+  /* ignore the trailing click that follows a pointer drag (block handle drag · image resize · table col resize) */
   if(typeof blkDragSuppressClick !== 'undefined' && blkDragSuppressClick){ blkDragSuppressClick = false; e.preventDefault(); return; }
   if(typeof imgResizeSuppressClick !== 'undefined' && imgResizeSuppressClick){ imgResizeSuppressClick = false; e.preventDefault(); return; }
+  if(typeof stblResizeSuppressClick !== 'undefined' && stblResizeSuppressClick){ stblResizeSuppressClick = false; e.preventDefault(); return; }
+  /* a plain click anywhere outside a column resizer leaves table range-selection mode */
+  if(S.stblSel && !(e.target && e.target.closest && e.target.closest('.stbl-col-resizer'))) clearStblSel();
   if(S.popover){
     const insidePop = e.target.closest && e.target.closest('.popover');
     const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"]');
@@ -8045,6 +8587,26 @@ document.addEventListener('click', function(e){
     case 'stbl-exit': {
       const pageId = S.route.pageId; if(!pageId) break;
       exitSimpleTable(pageId, el.dataset.id);
+      break;
+    }
+    case 'col-add-block': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      colAddBlock(pageId, el.dataset.id, el.dataset.col);
+      break;
+    }
+    case 'col-add': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      colAdd(pageId, el.dataset.id);
+      break;
+    }
+    case 'col-remove': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      colRemove(pageId, el.dataset.id);
+      break;
+    }
+    case 'col-delete': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      colDelete(pageId, el.dataset.id);
       break;
     }
     case 'pm-action': {
@@ -8630,13 +9192,39 @@ view.addEventListener('dragend', () => { clearDragUI(); S.drag = null; showPageD
 /* Block drag & image resize — Pointer Events (mouse · touch · pen) */
 view.addEventListener('pointerdown', blkDragDown);
 view.addEventListener('pointerdown', imgResizeDown);
+view.addEventListener('pointerdown', stblResizerDown);
 document.addEventListener('pointermove', blkDragMove, {passive:false});
 document.addEventListener('pointerup', e => blkDragEnd(e, true));
 document.addEventListener('pointercancel', e => blkDragEnd(e, false));
 document.addEventListener('pointermove', imgResizeMove, {passive:false});
 document.addEventListener('pointerup', e => imgResizeEnd(e, true));
 document.addEventListener('pointercancel', e => imgResizeEnd(e, false));
+document.addEventListener('pointermove', stblResizeMove, {passive:false});
+document.addEventListener('pointerup', e => stblResizeEnd(e, true));
+document.addEventListener('pointercancel', e => stblResizeEnd(e, false));
+document.addEventListener('pointerover', e => {
+  const h = e.target && e.target.closest ? e.target.closest('.stbl-col-resizer') : null;
+  if(h) stblSetColHot(h, true);
+});
+document.addEventListener('pointerout', e => {
+  const h = e.target && e.target.closest ? e.target.closest('.stbl-col-resizer') : null;
+  if(h) stblSetColHot(h, false);
+});
 view.addEventListener('dragleave', e => { if(!e.relatedTarget) showPageDropHint(false); });
+
+/* Copy table range as TSV (Excel · Google Sheets · Notion compatible) */
+document.addEventListener('copy', function(e){
+  const s = S.stblSel;
+  if(!s || !S.route || S.route.type !== 'page' || !S.route.pageId) return;
+  const loc = stblBlockLoc(S.route.pageId, s.blockId);
+  if(!loc) return;
+  const tsv = stblRangeTSV(loc.block, s);
+  if(e && e.clipboardData && e.clipboardData.setData){
+    e.clipboardData.setData('text/plain', tsv);
+    e.preventDefault();
+    toast('셀 ' + stblSelCellCount(s) + '개 복사됨');
+  }
+});
 
 /* Clipboard image paste (page view) + plain-text paste into blocks */
 document.addEventListener('paste', function(e){
@@ -8925,6 +9513,7 @@ document.addEventListener('keydown', e => {
     if(S.search.open){ closeSearch(); return; }
     if(modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){ closeModal(); return; }
     if(S.peek){ closePeek(); return; }
+    if(S.stblSel){ clearStblSel(); return; }
     if(S.selectedBlockId){ clearBlockSelection(); return; }
   }
 });
@@ -8976,7 +9565,7 @@ function init(){
 }
 
 window.__KW = {
-  S, store, getBlocks, findBlock, homeHTML, pageHTML, dbHTML, calendarHTML, boardHTML, tableHTML, timelineHTML, peekHTML,
+  S, store, getBlocks, findBlock, isDescendantBlock, countBlocks, homeHTML, pageHTML, dbHTML, calendarHTML, boardHTML, tableHTML, timelineHTML, peekHTML,
   renderView, renderTopbar, renderSidebar, renderDBBody, navigate, openPeek, openNewTask, closePeek, createPage, deleteTask,
   indentBlock, outdentBlock, moveBlock, moveBlockTo, deleteBlock, changeBlockType, toggleBlkCheck, toggleToggleBlock,
   updateTask, setTaskStatus, touchTask, searchResults, collectBackup, applyImport, resetData, filteredTasks, sortTasks,
@@ -9000,6 +9589,12 @@ window.__KW = {
   createLinkedPageBlock, blockRowHTML, renderBlockList, makeBlock, getPage, saveBlocks, renderBlocks,
   simpleTableHTML, stblNormalize, stblCols, stblBlockLoc, stblCellText, focusStblCell, stblToggleHeader, stblAddRow, stblAddCol,
   stblDeleteLastRow, stblDeleteLastCol, onStblCellInput, onStblCellKeydown,
+  STBL_MIN_W, STBL_MAX_W, STBL_DEF_W, stblClampW, stblWidths, stblHasWidths,
+  stblResizerDown, stblResizeMove, stblResizeEnd, stblSetColHot, stblGetResize: function(){ return stblResize; },
+  stblSelBounds, stblSelCellCount, applyStblSelection, clearStblSel, stblSelStart, stblSelExtend,
+  stblRangeTSV, stblClearRangeCells, stblCopyRange,
+  columnsHTML, colNormalize, colMakeColumn, colMakeColumns, colCount, colBlockLoc, colFindCol,
+  colFocusBlock, colAddBlock, colAdd, colRemove, colDelete, convertToColumns, COL_MIN, COL_MAX,
   ensureTextBlockAfter, focusBlockBelow, exitSimpleTable,
   selectBlock, clearBlockSelection, applyBlockSelection, selectedBlockLoc, cloneBlockWithNewIds,
   copySelectedBlock, pasteBlockClipboard, duplicateBlockById, duplicateSelectedBlock, deleteSelectedBlock, addTextBlockBelowSelected,
