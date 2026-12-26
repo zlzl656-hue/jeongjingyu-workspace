@@ -6756,7 +6756,7 @@ function applyMention(targetPageId){
     }catch(err){ done = false; }
   }
   if(done){
-    b.text = String(el.innerText || '').replace(/\n$/, '');
+    b.text = String(el.innerText || '').replace(/\n$/, '').replace(/\u200B/g, '');
     rtStoreHTML(b, el.innerHTML);
     saveBlocks(pageId);
     return true;
@@ -7860,7 +7860,7 @@ function mdRunShortcut(pageId, blockId, el, match, suffix){
   let rest = String(suffix == null ? '' : suffix).replace(/\u00a0/g, ' ');
   if(rest.charAt(0) === ' ') rest = rest.slice(1);
   if(match.type === 'divider' && rest.trim() !== '') return false;
-  const full = (el && typeof el.innerText === 'string') ? el.innerText.replace(/\n$/, '') : String(loc.block.text || '');
+  const full = (el && typeof el.innerText === 'string') ? el.innerText.replace(/\n$/, '').replace(/\u200B/g, '') : String(loc.block.text || '');
   return mdApplyMatch(pageId, blockId, match, rest, full);
 }
 function mdApplyMatch(pageId, blockId, match, rest, snapshotText){
@@ -8219,7 +8219,7 @@ function onBlockKeydown(e){
   if(!((e.metaKey || e.ctrlKey) && String(e.key || '').toLowerCase() === 'a')) S._cmdA = null;
   if(e.key === 'Tab' && b.type !== 'code'){
     e.preventDefault();
-    if(b.text !== el.innerText.replace(/\n$/, '')){ b.text = el.innerText.replace(/\n$/, ''); }
+    if(b.text !== el.innerText.replace(/\n$/, '').replace(/\u200B/g, '')){ b.text = el.innerText.replace(/\n$/, '').replace(/\u200B/g, ''); }
     if(e.shiftKey) outdentBlock(pageId, blockId); else indentBlock(pageId, blockId);
     return;
   }
@@ -8246,7 +8246,7 @@ function onBlockKeydown(e){
   if(b.type === 'code'){
     if(e.key === 'Enter' && e.shiftKey){
       e.preventDefault();
-      b.text = el.innerText.replace(/\n$/, '');
+      b.text = el.innerText.replace(/\n$/, '').replace(/\u200B/g, '');
       const nb = makeBlock('text');
       loc.arr.splice(loc.index + 1, 0, nb);
       saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
@@ -8284,7 +8284,7 @@ function onBlockKeydown(e){
   }
   if(e.key === 'Enter' && !e.shiftKey){
     e.preventDefault();
-    const text = el.innerText.replace(/\n$/, '');
+    const text = el.innerText.replace(/\n$/, '').replace(/\u200B/g, '');
     b.text = text;
     if(text.trim() === '' && b.type !== 'text' && b.type !== 'todo'){
       histFlush();
@@ -8308,7 +8308,7 @@ function onBlockKeydown(e){
   if(e.key === 'Backspace'){
     const sel = window.getSelection();
     if(!sel || !sel.isCollapsed) return;
-    const text = el.innerText.replace(/\n$/, '');
+    const text = el.innerText.replace(/\n$/, '').replace(/\u200B/g, '');
     if(text === ''){
       e.preventDefault();
       if(b.type !== 'text'){
