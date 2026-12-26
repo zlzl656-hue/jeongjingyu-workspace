@@ -7985,15 +7985,24 @@ function mdInlineApply(pageId, blockId, el, match){
           const wrap = document.createElement(match.tag);
           wrap.textContent = match.content;
           rng.insertNode(wrap);
-          /* keep the caret outside the inline element (a zero-width space prevents Chrome from typing inside <b> at block end) */
+          /* keep the caret outside the inline element: Chrome would otherwise type inside <b> at a block-end boundary.
+             A zero-width space *after* the element gives the caret a text node to sit in (stripped on save & on render). */
           let afterNode = wrap;
-          if(!wrap.nextSibling && wrap.parentNode){
+          let needZw = true;
+          let nx = wrap.nextSibling;
+          while(nx){
+            if(nx.nodeType === 3 && nx.nodeValue && nx.nodeValue.replace(/\u200B/g, '').length > 0){ needZw = false; break; }
+            if(nx.nodeType === 1 && String(nx.tagName || '').toUpperCase() !== 'BR'){ needZw = false; break; }
+            nx = nx.nextSibling;
+          }
+          if(needZw && wrap.parentNode){
             const zw = document.createTextNode('\u200B');
             wrap.parentNode.insertBefore(zw, wrap.nextSibling);
             afterNode = zw;
           }
           const nr = document.createRange();
-          nr.setStartAfter(afterNode); nr.collapse(true);
+          if(afterNode !== wrap) nr.setStart(afterNode, 1); else nr.setStartAfter(wrap);
+          nr.collapse(true);
           const sel = window.getSelection ? window.getSelection() : null;
           if(sel && sel.removeAllRanges){ sel.removeAllRanges(); sel.addRange(nr); }
           done = true;
