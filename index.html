@@ -11028,8 +11028,11 @@ function codeSetLang(pageId, blockId, langId){
   const loc = findBlock(getBlocks(pageId), blockId);
   if(!loc || !loc.block || loc.block.type !== 'code') return false;
   loc.block.lang = CODE_LANG_MAP[langId] ? langId : 'plain';
-  saveBlocks(pageId); renderBlocks(pageId);
-  if(S.codeEdit === blockId) focusBlock(pageId, blockId, 'end');
+  saveBlocks(pageId);
+  /* while editing, keep the focused contenteditable untouched (no re-render → cursor · IME · focus stay intact);
+     the highlight is applied when editing exits. */
+  if(S.codeEdit === blockId) return true;
+  renderBlocks(pageId);
   return true;
 }
 function codeToggleWrap(pageId, blockId){
@@ -11037,6 +11040,7 @@ function codeToggleWrap(pageId, blockId){
   if(!loc || !loc.block || loc.block.type !== 'code') return false;
   if(loc.block.wrap) delete loc.block.wrap; else loc.block.wrap = true;
   saveBlocks(pageId); renderBlocks(pageId);
+  if(S.codeEdit === blockId) focusBlock(pageId, blockId, 'end');
   return !!loc.block.wrap;
 }
 function legacyCopy(t){
