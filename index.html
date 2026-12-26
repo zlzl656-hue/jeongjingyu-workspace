@@ -2412,16 +2412,27 @@ function saveTask(t){
 function seedData(){
   const now = new Date().toISOString();
   const pg = (id, title, parentId, order, opts) => Object.assign({id, title, parentId: parentId || null, order, collapsed:false, createdAt: now}, opts || {});
-  const F = {font:'serif'};
   const pages = [
-    pg('p_b_home', '세컨드 브레인', null, 0, Object.assign({icon:'🧠'}, F)),
-    pg('p_b_inbox', '인박스', 'p_b_home', 0, Object.assign({icon:'📥'}, F)),
-    pg('p_b_projects', '프로젝트', 'p_b_home', 1, Object.assign({icon:'🎯'}, F)),
-    pg('p_b_proj1', '출시 준비', 'p_b_projects', 0, Object.assign({icon:'🚀'}, F)),
-    pg('p_b_proj2', '노트 정리', 'p_b_projects', 1, Object.assign({icon:'📖'}, F)),
-    pg('p_b_areas', '영역', 'p_b_home', 2, Object.assign({icon:'🌱'}, F)),
-    pg('p_b_resources', '자료', 'p_b_home', 3, Object.assign({icon:'📚'}, F)),
-    pg('p_b_archive', '아카이브', 'p_b_home', 4, Object.assign({icon:'🗄️'}, F))
+    pg('p_home', '홈', null, 0, {icon:'🏠', cover:{type:'gradient', value:'slate', posY:50}, fullWidth:true, smallText:true}),
+    pg('p_projects', '프로젝트', null, 1, {icon:'🚀'}),
+    pg('p_proj_web', '웹사이트 리뉴얼', 'p_projects', 0, {icon:'🌐'}),
+    pg('p_proj_app', '모바일 앱 베타', 'p_projects', 1, {icon:'📱'}),
+    pg('p_proj_launch', '런칭 캠페인', 'p_projects', 2, {icon:'📣'}),
+    pg('p_c_home', '크리에이터 스튜디오', 'p_projects', 3, {icon:'🎬', fullWidth:true}),
+    pg('p_c_ideas', '아이디어 뱅크', 'p_c_home', 0, {icon:'💡'}),
+    pg('p_c_calendar', '콘텐츠 캘린더', 'p_c_home', 1, {icon:'🎞️'}),
+    pg('p_c_metrics', '수익 · 지표', 'p_c_home', 2, {icon:'📊'}),
+    pg('p_c_auto', '제작 자동화', 'p_c_home', 3, {icon:'🤖'}),
+    pg('p_tasks', '태스크', null, 2, {icon:'✅'}),
+    pg('p_docs', '문서', null, 3, {icon:'📚'}),
+    pg('p_doc_meeting', '회의록', 'p_docs', 0, {icon:'🗒️'}),
+    pg('p_doc_sop', '운영 SOP', 'p_docs', 1, {icon:'📐'}),
+    pg('p_l_home', '라이프', null, 4, {icon:'🧭', cover:{type:'gradient', value:'forest', posY:50}, fullWidth:true}),
+    pg('p_l_goals', '목표', 'p_l_home', 0, {icon:'🎯'}),
+    pg('p_l_habits', '습관', 'p_l_home', 1, {icon:'🔄'}),
+    pg('p_l_week', '주간 플래너', 'p_l_home', 2, {icon:'🗓️'}),
+    pg('p_l_review', '독서 · 회고', 'p_l_home', 3, {icon:'📚'}),
+    pg('p_archive', '아카이브', null, 5, {icon:'🗄️'})
   ];
 
   const B = (type, text, opts) => Object.assign({id: uid('b'), type, text: text || '', checked:false, collapsed:false, children:[]}, opts || {});
@@ -2436,150 +2447,444 @@ function seedData(){
   const PL = (pageId) => B('page', '', {pageId});
   const cols = (ratios, colBlocks) => B('columns', '', {colRatios: ratios, columns: colBlocks.map(bs => ({id: uid('col_'), blocks: bs}))});
   const tbl = (rows, opts) => B('simple_table', '', Object.assign({rows, headerRow:true, headerCol:false}, opts || {}));
+  const board = (title, opts) => B('embed_db', '', Object.assign({title, view:'board', scope:'local', items:[], collapsed:false}, opts || {}));
+  const emb = (title, view, scope, opts) => B('embed_db', '', Object.assign({title, view, scope, items:[], collapsed:false}, opts || {}));
+  const it = (id, title, status, priority, startDate, endDate, progress) => ({id, title, status, priority, startDate, endDate, progress});
   const mn = (pid, title) => '<span class="rt-mention" data-page="' + pid + '" contenteditable="false">' + title + '</span>';
   const gray = (t) => '<span class="rt-fg-gray">' + t + '</span>';
 
+  /* V3(크리에이터 스튜디오) 독립 항목 — 블록마다 접두사를 달리해 ID 충돌을 막는다 */
+  const pipeItems = (pfx) => ([
+    it(pfx + '01', '2027 도구 추천 영상', 'backlog', 'medium', '2027-01-05', '2027-01-12', 0),
+    it(pfx + '02', '초보자 가이드 시리즈', 'backlog', 'high', '2027-01-12', '2027-01-20', 0),
+    it(pfx + '03', '뉴스레터 12호', 'doing', 'high', '2026-12-26', '2026-12-28', 60),
+    it(pfx + '04', '제품 리뷰 영상', 'doing', 'high', '2026-12-24', '2026-12-29', 45),
+    it(pfx + '05', '썸네일 A/B 테스트', 'review', 'medium', '2026-12-26', '2026-12-27', 80),
+    it(pfx + '06', '뉴스레터 12호 예약 발행', 'review', 'medium', '2026-12-28', '2026-12-28', 90),
+    it(pfx + '07', '뉴스레터 11호', 'done', 'medium', '2026-12-22', '2026-12-22', 100),
+    it(pfx + '08', '주간 Q&A 라이브', 'done', 'low', '2026-12-19', '2026-12-19', 100)
+  ]);
+
+  /* V4(라이프) 습관 트래커 표 — cellBg/cellFg를 행·열 수에 맞춰 생성 */
+  const habitRows = [
+    ['습관','월','화','수','목','금','토','일'],
+    ['물 2L 마시기','✓','✓','✓','✓','✓','✓',''],
+    ['운동 30분','✓','','✓','✓','✓','',''],
+    ['독서 20분','✓','✓','✓','✓','','✓',''],
+    ['일기 쓰기','✓','✓','','✓','✓','',''],
+    ['이번 주 달성률','100%','75%','75%','100%','75%','50%','0%']
+  ];
+  const habitBg = habitRows.map((r, ri) => r.map((c, ci) => {
+    if(ri === 0 || ci === 0) return '';
+    if(ri === habitRows.length - 1) return 'gray';
+    return c === '✓' ? 'green' : 'gray';
+  }));
+  const habitFg = habitRows.map((r, ri) => r.map((c, ci) => (ri === habitRows.length - 1 && ci > 0) ? 'blue' : ''));
+
   const blocks = {
-    p_b_home: [
-      CO('세컨드 브레인 사용법 — 떠오르는 생각은 전부 인박스에 먼저 적고, 주간 리뷰 때 프로젝트 · 영역 · 자료로 옮깁니다.',
-         {html:'<b>세컨드 브레인 사용법</b> — 떠오르는 생각은 전부 <b>인박스</b>에 먼저 적고, 주간 리뷰 때 <b>프로젝트 · 영역 · 자료</b>로 옮깁니다.'}),
-      cols([50, 50], [
+    /* ---------- V1: 미니멀 스타트업 HQ ---------- */
+    p_home: [
+      CO('오늘의 원칙 — 모든 일은 하나의 태스크 보드에서 관리합니다. 새 일정은 오른쪽 위 [새 일정] 버튼으로 바로 추가하세요.',
+         {html:'<b>오늘의 원칙</b> — 모든 일은 하나의 <b>태스크 보드</b>에서 관리합니다. 새 일정은 오른쪽 위 <b>새 일정</b> 버튼으로 바로 추가하세요.'}),
+      H('h2', '이번 주 스냅샷'),
+      tbl([
+        ['활성 프로젝트','4','진행 중 태스크','8'],
+        ['평균 진행률','25%','이번 주 마감','8']
+      ], {
+        headerRow:false,
+        colWidths:[330,140,330,140],
+        cellBg:[['gray','','gray',''],['gray','','gray','']],
+        cellFg:[['','blue','','blue'],['','green','','orange']]
+      }),
+      H('h2', '이번 주 태스크 보드'),
+      board('태스크 보드', {scope:'all'}),
+      H('h2', '목표 · 프로젝트'),
+      cols([56, 44], [
         [
-          H('h3', '📥 인박스 — 빠른 수집'),
-          TD('읽고 싶은 아티클 링크 붙여넣기'),
-          TD('회의에서 나온 아이디어 메모'),
-          TD('나중에 정리할 질문 3개', true),
-          TX('주간 리뷰 때 비웁니다 → 인박스', gray('주간 리뷰 때 비웁니다 → ') + mn('p_b_inbox', '인박스'),
-             {html: gray('주간 리뷰 때 비웁니다 → ') + mn('p_b_inbox', '인박스')})
+          H('h3', '🎯 이번 분기 목표'),
+          tbl([
+            ['목표','진행률','상태'],
+            ['베타 버전 출시','60%','순조로움'],
+            ['브랜드 리뉴얼','25%','주의'],
+            ['첫 유료 고객 10팀','40%','순조로움']
+          ], {colWidths:[200,110,120], cellBg:[['','',''],['','','green'],['','','yellow'],['','','green']]})
         ],
         [
-          H('h3', '🎯 진행 중 프로젝트'),
-          tbl([
-            ['프로젝트','다음 행동','마감'],
-            ['출시 준비','요구사항 정리','12. 31'],
-            ['노트 정리','태그 규칙 세우기','1. 5']
-          ], {colWidths:[104,164,70]}),
-          TX('프로젝트 페이지: 출시 준비 · 노트 정리',
-             '프로젝트 페이지: ' + mn('p_b_proj1', '출시 준비') + ' ' + mn('p_b_proj2', '노트 정리'),
-             {html:'프로젝트 페이지: ' + mn('p_b_proj1', '출시 준비') + ' ' + mn('p_b_proj2', '노트 정리')})
+          H('h3', '🗂️ 프로젝트 바로가기'),
+          PL('p_proj_web'), PL('p_proj_app'), PL('p_proj_launch'), PL('p_c_home'),
+          TX('이번 주 핵심: 베타 테스터 모집과 런칭 예산 확정입니다.',
+             '이번 주 핵심: <b>베타 테스터 모집</b>과 <b>런칭 예산 확정</b>입니다. → ' + mn('p_proj_app','모바일 앱 베타') + ' ' + mn('p_proj_launch','런칭 캠페인')),
+          TX('콘텐츠 제작은 크리에이터 스튜디오에서 관리합니다 → 크리에이터 스튜디오',
+             gray('콘텐츠 제작은 ') + mn('p_c_home','크리에이터 스튜디오') + gray('에서 관리합니다 → ') + '크리에이터 스튜디오',
+             {html: gray('콘텐츠 제작은 ') + mn('p_c_home','크리에이터 스튜디오') + gray('에서 관리합니다 → ') + '크리에이터 스튜디오'})
         ]
       ]),
       HR(),
-      H('h2', '주간 리뷰 체크리스트'),
-      TD('인박스 비우기 — 메모를 프로젝트 · 영역 · 자료로 분류'),
-      TD('프로젝트마다 다음 행동 하나씩 정하기'),
-      TD('자료 폴더에서 다시 꺼내 볼 만한 글 1개 고르기', true),
-      TD('끝난 프로젝트는 아카이브로 옮기기'),
-      H('h3', '최근 노트'),
-      LI('딥 워크 3장 메모 — 집중 시간을 지키는 규칙 4가지 ' + gray('· 12. 22'),
-         '<b>딥 워크 3장 메모</b> — 집중 시간을 지키는 규칙 4가지 ' + gray('· 12. 22')),
-      LI('습관 형성의 3요소 — 단서 · 루틴 · 보상 ' + gray('· 12. 19'),
-         '<b>습관 형성의 3요소</b> — 단서 · 루틴 · 보상 ' + gray('· 12. 19')),
-      LI('디자인 시스템 가이드 요약 — 간격과 색의 기준 ' + gray('· 12. 15'),
-         '<b>디자인 시스템 가이드 요약</b> — 간격과 색의 기준 ' + gray('· 12. 15'))
-    ],
-
-    p_b_inbox: [
-      CO('떠오른 순간 바로 여기에 적습니다. 분류는 주간 리뷰 때 합니다.'),
-      H('h3', '수집 항목'),
-      TD('아티클: 습관 형성의 3요소 (링크 붙여넣기)'),
-      TD('아이디어: 주간 회고 질문 10개 모으기'),
-      TD('질문: 태그는 몇 개까지 쓰는 게 좋을까'),
-      TD('책: 아주 작은 습관의 힘 4장 인용'),
-      TD('미팅 메모: 고객 인터뷰에서 나온 불편 3가지'),
+      H('h2', '바로 가는 곳'),
+      PL('p_l_home'),
+      TX('생활 · 목표 · 습관은 라이프 페이지에서 관리합니다.', '생활 · 목표 · 습관은 ' + mn('p_l_home','라이프') + ' 페이지에서 관리합니다.', {html: '생활 · 목표 · 습관은 ' + mn('p_l_home','라이프') + ' 페이지에서 관리합니다.'}),
       HR(),
-      H('h3', '분류 규칙'),
-      TG('언제 어디로 옮기나요?', [
-        LI('마감과 결과가 있으면 → 프로젝트'),
-        LI('계속 신경 쓰는 책임이면 → 영역'),
-        LI('나중에 참고할 지식이면 → 자료'),
-        LI('끝났거나 더 안 보면 → 아카이브')
+      TX('이 스타트업 HQ는 설정 → 기본 데이터 복원으로 언제든 다시 만들 수 있습니다.')
+    ],
+
+    p_projects: [
+      CO('진행 중인 프로젝트를 관리하는 허브입니다. 프로젝트를 열면 연결된 태스크와 문서가 한곳에 모입니다.'),
+      H('h2', '프로젝트 현황'),
+      tbl([
+        ['프로젝트','상태','마감','진행률'],
+        ['웹사이트 리뉴얼','진행 중','1. 10','40%'],
+        ['모바일 앱 베타','진행 중','12. 30','55%'],
+        ['런칭 캠페인','기획','1. 15','20%'],
+        ['크리에이터 스튜디오','운영 중','상시','—']
+      ], {colWidths:[240,120,100,100], cellBg:[['','','',''],['','blue','',''],['','blue','',''],['','gray','',''],['','green','','']], cellFg:[['','','',''],['','','',''],['','','',''],['','','','orange'],['','','','']]}),
+      H('h2', '프로젝트 페이지'),
+      PL('p_proj_web'),
+      PL('p_proj_app'),
+      PL('p_proj_launch'),
+      H('h2', '콘텐츠 프로젝트'),
+      CO('콘텐츠 제작은 크리에이터 스튜디오로 모아 관리합니다. → 크리에이터 스튜디오',
+         {html:'콘텐츠 제작은 ' + mn('p_c_home','크리에이터 스튜디오') + '로 모아 관리합니다. → ' + mn('p_c_home','크리에이터 스튜디오')}),
+      PL('p_c_home'),
+      H('h2', '프로젝트 템플릿'),
+      TG('킥오프 체크리스트', [
+        TD('목표와 범위를 한 줄로 정리'),
+        TD('담당자와 마감일 지정'),
+        TD('이번 주 첫 번째 행동 정하기')
       ]),
-      TX('정리 규칙 원본: 세컨드 브레인', '정리 규칙 원본: ' + mn('p_b_home', '세컨드 브레인'), {html:'정리 규칙 원본: ' + mn('p_b_home', '세컨드 브레인')})
+      TG('주간 업데이트 양식', [
+        LI('이번 주 완료'),
+        LI('다음 주 계획'),
+        LI('막힌 것 · 도움이 필요한 것')
+      ], true),
+      H('h2', '프로젝트 타임라인'),
+      board('로드맵 타임라인', {view:'timeline', scope:'all'})
     ],
 
-    p_b_projects: [
-      CO('끝이 정해진 일(마감과 결과가 있는 일)만 프로젝트로 둡니다. 진행 중 프로젝트는 5개를 넘기지 않습니다.'),
-      tbl([
-        ['프로젝트','영역','다음 행동','마감'],
-        ['출시 준비','일','요구사항 정리','12. 31'],
-        ['노트 정리','학습','태그 규칙 세우기','1. 5']
-      ], {colWidths:[150,80,220,90]}),
-      H('h3', '프로젝트 페이지'),
-      PL('p_b_proj1'),
-      PL('p_b_proj2'),
-      TG('새 프로젝트 시작 체크리스트', [
-        TD('결과를 한 문장으로 적기'),
-        TD('마감일 정하기'),
-        TD('첫 다음 행동 하나 정하기')
-      ], false, 'toggle_h3')
-    ],
-
-    p_b_proj1: [
-      CO('결과: 1월 둘째 주까지 출시 준비 완료'),
-      H('h3', '다음 행동'),
-      TD('요구사항 목록 정리'),
-      TD('우선순위 정하기'),
-      TD('이해관계자 인터뷰 질문 작성'),
-      H('h3', '참고 자료'),
-      LI('작년 출시 회고 노트'),
-      LI('고객 불편 3가지 (인박스 메모)'),
-      TX('영역: 영역', '영역: ' + mn('p_b_areas', '영역'), {html:'영역: ' + mn('p_b_areas', '영역')})
-    ],
-
-    p_b_proj2: [
-      CO('결과: 노트 30개를 태그 규칙에 맞게 정리'),
+    p_proj_web: [
+      CO('마감 2027년 1월 10일 · 목표: 방문자가 3초 안에 서비스를 이해하고 무료 체험을 신청하게 만든다.'),
       H('h3', '체크리스트'),
-      TD('현재 노트 목록 내보내기', true),
-      TD('태그 규칙 초안 만들기'),
-      TD('중복 노트 합치기'),
-      H('h3', '메모'),
-      TX('태그는 주제 · 형식 · 상태 세 가지 축으로만 나눈다.')
-    ],
-
-    p_b_areas: [
-      CO('마감이 없고 계속 관리하는 책임 영역입니다. 한 달에 한 번 상태를 점검합니다.'),
-      tbl([
-        ['영역','기준','이번 달 점검'],
-        ['일','출시 일정을 지킨다','잘 지키는 중'],
-        ['학습','매주 정리 노트 1개','조금 밀림'],
-        ['건강','주 3회 운동','잘 지키는 중']
-      ], {colWidths:[100,220,160], cellBg:[['','',''],['','','green'],['','','yellow'],['','','green']]}),
-      TG('영역 점검 질문', [
-        LI('이번 달에 이 영역은 잘 돌아갔나?'),
-        LI('지금 신경 쓰지 못하는 이유는 무엇인가?'),
-        LI('다음 달에 바꿀 한 가지는?')
+      TD('현재 페이지 구조 분석', true),
+      TD('히어로 카피 3안 작성', true),
+      TD('랜딩 시안 검토', true),
+      TD('성능 점검 및 배포'),
+      H('h3', '이번 주 메모'),
+      TG('카피 회의 메모', [
+        LI('헤드라인은 기능보다 결과 중심으로'),
+        LI('보조 문구는 12자 안으로 줄이기'),
+        LI('숫자 근거는 고객 사례에서 가져오기')
       ])
     ],
 
-    p_b_resources: [
-      CO('관심 주제의 자료 모음입니다. 나중에 다시 꺼내 쓸 수 있게 한 줄 요약을 꼭 붙입니다.'),
-      tbl([
-        ['자료','유형','핵심 메모'],
-        ['딥 워크 3장','책','집중 시간을 지키는 규칙 4가지'],
-        ['습관 형성의 3요소','아티클','단서 · 루틴 · 보상'],
-        ['디자인 시스템 가이드','문서','간격과 색의 기준을 먼저 정한다']
-      ], {colWidths:[180,90,330]}),
-      H('h3', '링크 모음'),
-      B('bookmark', '', {url:'https://www.notion.so/ko-kr/help/guides', title:'Notion 사용 가이드', desc:'노션 공식 도움말 — 데이터베이스와 관계형 속성 정리'}),
-      TG('자료 정리 규칙', [
-        LI('제목만 봐도 내용이 떠오르게'),
-        LI('한 줄 요약 + 출처 링크'),
-        LI('다시 안 볼 자료는 아카이브로')
+    p_proj_app: [
+      CO('마감 2026년 12월 30일 · 목표: 베타 테스터 50명 모집'),
+      H('h3', '체크리스트'),
+      TD('온보딩 화면 플로우 정리'),
+      TD('베타 테스터 모집 공고 작성', true),
+      TD('QA 체크리스트 작성'),
+      TD('피드백 수집 양식 만들기'),
+      H('h3', '위험 요소'),
+      TG('남은 리스크', [
+        LI('베타 빌드 배포 일정이 하루 밀림'),
+        LI('테스터 모집 채널이 아직 한 곳뿐'),
+        LI('온보딩 화면 문구 검수 필요')
       ])
     ],
 
-    p_b_archive: [
-      CO('완료했거나 더 이상 진행하지 않는 항목을 조용히 보관합니다.'),
+    p_proj_launch: [
+      CO('런칭 D-20 · 캠페인 예산안을 확정한 뒤 SNS 티저를 순서대로 공개합니다.'),
+      H('h3', '체크리스트'),
+      TD('런칭 캠페인 예산안 확정'),
+      TD('SNS 티저 콘텐츠 3종 기획'),
+      TD('런칭 페이지 오픈'),
+      H('h3', '캠페인 타임라인'),
       tbl([
-        ['항목','유형','완료일'],
-        ['가을 정리 프로젝트','프로젝트','2026. 11. 2'],
-        ['주말 독서 노트','자료','2026. 10. 19'],
-        ['앱 기능 조사','자료','2026. 9. 28']
-      ], {colWidths:[240,120,140]}),
-      TG('아카이브 규칙', [
-        LI('완료 후 회고를 한 줄 남긴다'),
-        LI('지금 쓰는 노트에서 링크를 끊지 않는다')
+        ['일정','날짜','상태'],
+        ['티저 1차 공개','12. 28','예정'],
+        ['티저 2차 공개','1. 4','예정'],
+        ['런칭 공개','1. 15','예정']
+      ], {colWidths:[200,120,110], cellBg:[['','',''],['','','gray'],['','','gray'],['','','gray']]})
+    ],
+
+    /* ---------- V3: 크리에이터 스튜디오 (프로젝트 하위) ---------- */
+    p_c_home: [
+      CO('스튜디오 규칙 — 아이디어는 아이디어 뱅크에 쌓고, 보드에서 기획 → 제작 → 발행 순서로 옮깁니다. (백로그=아이디어 · 진행 중=제작 · 대기·검토=검토·예약 · 완료=발행)',
+         {html:'<b>스튜디오 규칙</b> — 아이디어는 <b>아이디어 뱅크</b>에 쌓고, 보드에서 기획 → 제작 → 발행 순서로 옮깁니다. ' +
+               '<span class="rt-fg-gray">(백로그=아이디어 · 진행 중=제작 · 대기·검토=검토·예약 · 완료=발행)</span>'}),
+      H('h2', '🎛️ 콘텐츠 파이프라인'),
+      emb('콘텐츠 파이프라인', 'board', 'local', {items: pipeItems('epi')}),
+      cols([58, 42], [
+        [
+          H('h3', '📈 채널 지표 · 수익 요약'),
+          tbl([
+            ['채널','구독자','이번 달 조회','수익'],
+            ['유튜브','12.4K','48.2K','₩420,000'],
+            ['뉴스레터','2,180','—','₩180,000'],
+            ['블로그','1,050','9.4K','₩60,000']
+          ], {colWidths:[130,110,140,140], cellFg:[['','','',''],['','','','green'],['','','','green'],['','','','green']]})
+        ],
+        [
+          H('h3', '🔥 이번 주 발행'),
+          TD('12. 27 썸네일 A/B 테스트 시작', true),
+          TD('12. 28 뉴스레터 12호 예약 발행'),
+          TD('12. 29 제품 리뷰 영상 공개'),
+          TX('채널별 지표 자세히 보기 → 수익 · 지표', '채널별 지표 자세히 보기 → ' + mn('p_c_metrics', '수익 · 지표'), {html:'채널별 지표 자세히 보기 → ' + mn('p_c_metrics', '수익 · 지표')})
+        ]
+      ]),
+      HR(),
+      H('h2', '🧰 제작 워크플로'),
+      cols([34, 33, 33], [
+        [
+          H('h3', '이번 주 촬영 준비'),
+          TD('대본 최종 검수'),
+          TD('B롤 소스 5컷 모으기'),
+          TD('조명 · 마이크 세팅', true)
+        ],
+        [
+          H('h3', '자동화 파이프라인'),
+          OL('아이디어 뱅크에서 주제 고르기'),
+          OL('개요 · 대본 작성'),
+          OL('촬영 · 편집'),
+          OL('제목 · 썸네일 후보 만들기'),
+          OL('예약 발행 · 지표 기록')
+        ],
+        [
+          H('h3', '이번 주 메모'),
+          LI('뉴스레터는 일요일 저녁 발송'),
+          LI('영상은 화요일 저녁 7시 공개'),
+          LI('썸네일은 3안 중 1안만 남기기')
+        ]
+      ]),
+      HR(),
+      H('h2', '스튜디오 하위 페이지'),
+      PL('p_c_ideas'), PL('p_c_calendar'), PL('p_c_metrics'), PL('p_c_auto'),
+      TX('상위 프로젝트: 프로젝트', '상위 프로젝트: ' + mn('p_projects', '프로젝트'), {html:'상위 프로젝트: ' + mn('p_projects', '프로젝트')})
+    ],
+
+    p_c_ideas: [
+      CO('떠오른 아이디어를 먼저 다 적어 두고, 예상 반응 · 난이도 · 형식으로 점수를 매깁니다.'),
+      H('h3', '아이디어 목록'),
+      tbl([
+        ['아이디어','형식','예상 반응','난이도','상태'],
+        ['2027 도구 추천 영상','영상','높음','중','백로그'],
+        ['초보자 가이드 시리즈','시리즈','높음','높음','기획'],
+        ['썸네일 A/B 실험기','영상','보통','낮음','제작'],
+        ['뉴스레터 12호','글','보통','낮음','제작']
+      ], {colWidths:[220,90,100,90,100], cellBg:[['','','','',''],['','','green','','gray'],['','','green','','yellow'],['','','yellow','','blue'],['','','yellow','','blue']]}),
+      TG('아이디어 검증 질문', [
+        LI('제목만으로 클릭할 이유가 있는가?'),
+        LI('썸네일 한 장으로 설명되는가?'),
+        LI('나만의 사례나 데이터가 있는가?')
+      ])
+    ],
+
+    p_c_calendar: [
+      CO('발행 일정은 캘린더에서 한눈에 봅니다. 날짜 셀을 누르면 그날 항목이 아래에 표시됩니다.'),
+      H('h3', '발행 캘린더'),
+      emb('발행 캘린더', 'calendar', 'all'),
+      H('h3', '발행 타임라인'),
+      emb('발행 타임라인', 'timeline', 'all'),
+      H('h3', '발행 요일 규칙'),
+      LI('뉴스레터 — 일요일 저녁'),
+      LI('유튜브 — 화요일 저녁 7시'),
+      LI('블로그 — 격주 목요일')
+    ],
+
+    p_c_metrics: [
+      CO('매달 첫째 주에 지난달 지표를 기록합니다. 항목별 상태는 도표로 한눈에 봅니다.'),
+      H('h3', '콘텐츠 상태 도표'),
+      emb('콘텐츠 상태', 'chart', 'local', {items: pipeItems('ech')}),
+      H('h3', '수익 구조'),
+      tbl([
+        ['수익원','이번 달','지난달','증감'],
+        ['광고 수익','₩420,000','₩380,000','+11%'],
+        ['뉴스레터 스폰서','₩180,000','₩180,000','0%'],
+        ['제휴 링크','₩60,000','₩35,000','+71%']
+      ], {colWidths:[200,150,150,110], cellFg:[['','','',''],['','','','green'],['','','','gray'],['','','','green']]}),
+      H('h3', '다음 달 실험'),
+      TD('썸네일 A/B 테스트'),
+      TD('뉴스레터 광고 지면 1개 추가')
+    ],
+
+    p_c_auto: [
+      CO('반복 작업은 순서를 정해 두고, 가능한 것은 자동화합니다.'),
+      H('h3', '제작 파이프라인'),
+      OL('아이디어 뱅크에서 주제 고르기'),
+      OL('개요 · 대본 작성'),
+      OL('촬영 · 편집'),
+      OL('제목 · 썸네일 후보 만들기'),
+      OL('예약 발행 · 지표 기록'),
+      H('h3', '발행 전 자동 점검'),
+      B('code', "const checklist = {\n  title: '제목에 결과가 보이는가?',\n  thumbnail: '한 장으로 내용이 읽히는가?',\n  links: '모든 링크가 열리는가?',\n  schedule: '발행 시간이 예약되어 있는가?'\n};", {lang:'javascript', caption:'발행 전 체크리스트 예시 — 복사해서 써 보세요'}),
+      H('h3', '자동화 도구 메모'),
+      TG('도구 메모 보기', [
+        LI('예약 발행 — 뉴스레터 도구의 예약 기능 사용'),
+        LI('썸네일 — 템플릿 3종을 돌려 쓰기'),
+        LI('지표 — 매주 월요일 10분 동안 기록')
+      ]),
+      B('bookmark', '', {url:'https://www.youtube.com/creators/', title:'YouTube Creators', desc:'채널 운영 · 수익화 공식 안내'})
+    ],
+
+    p_tasks: [
+      CO('전체 태스크를 표로 봅니다. 상태를 누르면 바로 다음 단계로 바뀝니다.'),
+      board('전체 태스크', {view:'table', scope:'all'}),
+      H('h3', '태스크 관리 규칙'),
+      TG('3가지 규칙', [
+        OL('모든 태스크는 프로젝트에 연결한다'),
+        OL('마감일이 없으면 이번 주 안에 정한다'),
+        OL('진행 중 태스크는 하루 세 개를 넘기지 않는다')
+      ])
+    ],
+
+    p_docs: [
+      CO('팀이 함께 보는 문서를 모아 둔 곳입니다. 결정과 근거를 함께 남깁니다.'),
+      PL('p_doc_meeting'),
+      PL('p_doc_sop'),
+      H('h2', '문서 원칙'),
+      LI('결정과 근거를 함께 남긴다'),
+      LI('회의록은 24시간 안에 공유한다'),
+      LI('SOP는 최신 담당자가 직접 고친다')
+    ],
+
+    p_doc_meeting: [
+      CO('일시 12월 26일 토요일 · 참석 전원 · 주간 회의 기록'),
+      H('h3', '결정 사항'),
+      TD('런칭 캠페인 예산안은 1월 2일까지 확정', true),
+      TD('베타 테스터 모집 공고는 이번 주 공개', true),
+      H('h3', '액션 아이템'),
+      TD('랜딩 페이지 카피 검토 회신'),
+      TD('QA 체크리스트 초안 공유'),
+      TG('회의록 템플릿', [
+        LI('안건'),
+        LI('논의 내용'),
+        LI('결정 사항'),
+        LI('액션 아이템 (담당 · 마감)')
+      ])
+    ],
+
+    p_doc_sop: [
+      CO('반복 업무를 누가 해도 같은 결과가 나오도록 정리한 표준 절차입니다.'),
+      H('h3', '주간 배포 절차'),
+      OL('변경 사항 목록 정리'),
+      OL('QA 체크리스트 통과 확인'),
+      OL('배포 후 30분 모니터링'),
+      OL('주간 지표 기록'),
+      H('h3', '배포 점검 명령어'),
+      B('code', '# 주간 배포 점검\nnpm run build\nnpm run test\nnpm run deploy -- --env prod', {lang:'bash', caption:'배포 전에 실행하는 점검 명령어 예시'}),
+      H('h3', '문서 작성 규칙'),
+      TG('규칙 보기', [
+        LI('제목만 보고 내용을 알 수 있게 쓴다'),
+        LI('결정 사항에는 날짜와 담당자를 적는다'),
+        LI('오래된 문서는 아카이브로 옮긴다')
+      ])
+    ],
+
+    /* ---------- V4: 라이프 & 골 OS (최상위) ---------- */
+    p_l_home: [
+      CO('이번 주 한 줄 — 목표를 먼저 정하고, 습관은 매일 체크합니다. 나머지는 흐름에 맡깁니다.',
+         {html:'<b>이번 주 한 줄</b> — 목표를 먼저 정하고, <b>습관</b>은 매일 체크합니다. 나머지는 흐름에 맡깁니다.'}),
+      H('h3', '🔄 이번 주 습관 트래커'),
+      tbl(habitRows, {headerCol:true, colWidths:[220,100,100,100,100,100,100,100], cellBg: habitBg, cellFg: habitFg}),
+      H('h3', '🎯 이번 분기 목표'),
+      tbl([
+        ['목표','영역','진행률','상태'],
+        ['월 2권 독서','배움','70%','순조로움'],
+        ['주 3회 운동','건강','60%','순조로움'],
+        ['비상금 10% 늘리기','돈','80%','순조로움'],
+        ['포트폴리오 정리','일','25%','주의']
+      ], {colWidths:[240,140,130,130], cellBg:[['','','',''],['','','','green'],['','','','green'],['','','','green'],['','','','yellow']]}),
+      cols([50, 50], [
+        [
+          H('h3', '오늘 할 일'),
+          TD('분기 목표 리뷰 쓰기'),
+          TD('물 2L 마시기', true),
+          TD('운동 30분'),
+          TD('독서 20분', true),
+          TX('전체 일정은 주간 플래너에서 → 주간 플래너', '전체 일정은 ' + mn('p_l_week', '주간 플래너') + '에서 → 주간 플래너', {html:'전체 일정은 ' + mn('p_l_week', '주간 플래너') + '에서 → 주간 플래너'})
+        ],
+        [
+          H('h3', '📚 독서 · 회고'),
+          tbl([
+            ['책','진행','한 줄 메모'],
+            ['아주 작은 습관의 힘','4장 / 12장','습관은 정체성이 된다'],
+            ['딥 워크','완독','집중 시간을 지키는 규칙']
+          ], {colWidths:[150,100,190]})
+        ]
+      ]),
+      HR(),
+      H('h2', '라이프 하위 페이지'),
+      PL('p_l_goals'), PL('p_l_habits'), PL('p_l_week'), PL('p_l_review'),
+      B('quote', '우리가 반복해서 하는 행동이 우리를 만든다. — 아리스토텔레스')
+    ],
+
+    p_l_goals: [
+      CO('분기 목표는 3~4개만 둡니다. 목표마다 이번 주에 할 수 있는 행동 하나를 붙입니다.'),
+      H('h3', '분기 목표'),
+      tbl([
+        ['목표','영역','진행률','상태'],
+        ['월 2권 독서','배움','70%','순조로움'],
+        ['주 3회 운동','건강','60%','순조로움'],
+        ['비상금 10% 늘리기','돈','80%','순조로움'],
+        ['포트폴리오 정리','일','25%','주의']
+      ], {colWidths:[240,140,130,130], cellBg:[['','','',''],['','','','green'],['','','','green'],['','','','green'],['','','','yellow']]}),
+      TG('목표 리뷰 질문', [
+        LI('이 목표가 아직 중요한가?'),
+        LI('이번 주에 할 수 있는 가장 작은 한 걸음은?'),
+        LI('막고 있는 것은 무엇인가?')
+      ])
+    ],
+
+    p_l_habits: [
+      CO('✓ = 완료, 빈칸 = 아직. 매일 체크하고 일요일에 한 주를 돌아봅니다.'),
+      H('h3', '12월 4주차 습관 기록'),
+      tbl(habitRows, {headerCol:true, colWidths:[220,100,100,100,100,100,100,100], cellBg: habitBg, cellFg: habitFg}),
+      TG('습관 만드는 팁', [
+        LI('너무 작게 시작하기 — 2분이면 끝나는 버전으로'),
+        LI('이미 하는 행동 옆에 붙이기'),
+        LI('하루 빠져도 다음 날 다시 체크하기')
+      ])
+    ],
+
+    p_l_week: [
+      CO('이번 주 일정을 캘린더로 봅니다. 날짜 셀을 누르면 그날 일정이 아래에 표시됩니다.'),
+      H('h3', '이번 주 캘린더'),
+      emb('주간 캘린더', 'calendar', 'all'),
+      H('h3', '주간 규칙'),
+      LI('월요일 아침 15분 — 이번 주 세 가지 정하기'),
+      LI('금요일 저녁 15분 — 다음 주 미리 보기'),
+      LI('일요일 — 습관 채우기 · 한 주 회고')
+    ],
+
+    p_l_review: [
+      CO('읽은 것과 배운 것을 남기는 공간입니다. 한 달에 한 번 다시 읽습니다.'),
+      H('h3', '독서 목록'),
+      tbl([
+        ['책','분야','진행','한 줄 메모'],
+        ['아주 작은 습관의 힘','습관','4장 / 12장','정체성이 행동을 만든다'],
+        ['딥 워크','집중','완독','집중 시간을 지키는 규칙 4가지'],
+        ['린 스타트업','일','완독','작게 만들고 빨리 배운다']
+      ], {colWidths:[190,100,130,260]}),
+      H('h3', '주간 회고 템플릿'),
+      TG('회고 질문', [
+        TD('이번 주 잘한 일 3가지'),
+        TD('아쉬웠던 점 1가지'),
+        TD('다음 주에 바꿀 한 가지')
+      ]),
+      B('quote', '기록하지 않으면 기억나지 않는다.')
+    ],
+
+    p_archive: [
+      CO('완료되었거나 보류된 프로젝트와 문서를 보관합니다. 삭제하지 않고 여기로 옮깁니다.'),
+      H('h3', '보관 목록'),
+      tbl([
+        ['항목','유형','완료일','메모'],
+        ['브랜드 가이드 v1','문서','2026. 11. 14','v2 작업 전 참고용'],
+        ['사전 조사 설문','프로젝트','2026. 10. 30','응답 120건 정리'],
+        ['가격 실험 1차','프로젝트','2026. 9. 18','A/B 결과는 문서 참고']
+      ], {colWidths:[220,110,120,230]}),
+      TG('보관 규칙', [
+        LI('3개월 넘게 손대지 않은 항목'),
+        LI('완료 후 회고를 한 줄 남긴 항목'),
+        LI('참고용으로만 남겨 둘 문서')
       ])
     ]
   };
@@ -2592,13 +2897,39 @@ function seedData(){
     createdAt: now, updatedAt: now
   });
   const tasks = [
-    T({id:'t01', title:'인박스 메모 5개 분류하기', pageId:'p_b_inbox', status:'doing', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-27', tags:['리뷰']}),
-    T({id:'t02', title:'출시 준비 요구사항 정리', pageId:'p_b_proj1', status:'doing', priority:'high', startDate:'2026-12-24', endDate:'2026-12-31', tags:['출시'],
-      subtasks:[sub('s02a','기능 목록 뽑기', true), sub('s02b','우선순위 정하기', false)]}),
-    T({id:'t03', title:'이해관계자 인터뷰 질문 작성', pageId:'p_b_proj1', status:'backlog', priority:'medium', startDate:'2027-01-02', endDate:'2027-01-04', tags:['출시']}),
-    T({id:'t04', title:'태그 규칙 초안 만들기', pageId:'p_b_proj2', status:'review', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-29', tags:['노트']}),
-    T({id:'t05', title:'주간 리뷰 노트 쓰기', pageId:'p_b_home', status:'backlog', priority:'low', startDate:'2026-12-27', endDate:'2026-12-27', tags:['리뷰']}),
-    T({id:'t06', title:'읽은 글 3개 요약 정리', pageId:'p_b_resources', status:'done', priority:'low', startDate:'2026-12-21', endDate:'2026-12-24', tags:['자료']})
+    /* V1 */
+    T({id:'t01', title:'랜딩 페이지 카피 검토', pageId:'p_proj_web', status:'review', priority:'high', startDate:'2026-12-26', endDate:'2026-12-28', tags:['웹','검토'],
+      subtasks:[sub('s01a','디자인 시안 확인', true), sub('s01b','카피 수정 반영', false)], notes:'히어로 문구 3안 중 하나를 고릅니다.'}),
+    T({id:'t02', title:'베타 테스터 모집 공고 작성', pageId:'p_proj_app', status:'doing', priority:'high', startDate:'2026-12-22', endDate:'2026-12-26', tags:['앱','모집'],
+      subtasks:[sub('s02a','공고 초안 작성', true), sub('s02b','채널별 문구 다듬기', false)]}),
+    T({id:'t03', title:'온보딩 화면 플로우 정리', pageId:'p_proj_app', status:'doing', priority:'medium', startDate:'2026-12-24', endDate:'2026-12-30', tags:['앱','설계']}),
+    T({id:'t04', title:'런칭 캠페인 예산안 확정', pageId:'p_proj_launch', status:'review', priority:'high', startDate:'2026-12-23', endDate:'2026-12-27', tags:['캠페인']}),
+    T({id:'t05', title:'SNS 티저 콘텐츠 3종 기획', pageId:'p_proj_launch', status:'backlog', priority:'medium', startDate:'2026-12-29', endDate:'2026-12-31', tags:['캠페인','콘텐츠']}),
+    T({id:'t06', title:'주간 회의록 템플릿 정리', pageId:'p_doc_meeting', status:'done', priority:'low', startDate:'2026-12-21', endDate:'2026-12-23', tags:['문서']}),
+    T({id:'t07', title:'운영 SOP 초안 검토', pageId:'p_doc_sop', status:'review', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-27', tags:['문서']}),
+    T({id:'t08', title:'웹사이트 성능 점검', pageId:'p_proj_web', status:'backlog', priority:'low', startDate:'2027-01-04', endDate:'2027-01-06', tags:['웹']}),
+    T({id:'t09', title:'베타 버전 QA 체크리스트 작성', pageId:'p_proj_app', status:'doing', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-27', tags:['앱','QA']}),
+    /* V3 — 크리에이터 스튜디오 */
+    T({id:'c01', title:'뉴스레터 12호 원고 마무리', pageId:'p_c_home', status:'doing', priority:'high', startDate:'2026-12-26', endDate:'2026-12-28', tags:['뉴스레터'],
+      subtasks:[sub('cs01a','초안 작성', true), sub('cs01b','링크 정리', false), sub('cs01c','발송 예약', false)]}),
+    T({id:'c02', title:'제품 리뷰 영상 편집', pageId:'p_c_home', status:'doing', priority:'high', startDate:'2026-12-24', endDate:'2026-12-29', tags:['유튜브'],
+      subtasks:[sub('cs02a','컷 편집', true), sub('cs02b','자막 입히기', false)]}),
+    T({id:'c03', title:'썸네일 A/B 테스트', pageId:'p_c_home', status:'review', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-27', tags:['유튜브']}),
+    T({id:'c04', title:'초보자 가이드 시리즈 기획', pageId:'p_c_calendar', status:'backlog', priority:'medium', startDate:'2027-01-02', endDate:'2027-01-08', tags:['시리즈']}),
+    T({id:'c05', title:'12월 채널 지표 정리', pageId:'p_c_metrics', status:'review', priority:'medium', startDate:'2026-12-25', endDate:'2026-12-26', tags:['지표']}),
+    T({id:'c06', title:'스폰서 제안서 작성', pageId:'p_c_metrics', status:'backlog', priority:'high', startDate:'2026-12-29', endDate:'2026-12-31', tags:['수익']}),
+    T({id:'c07', title:'뉴스레터 11호 예약 발행', pageId:'p_c_calendar', status:'done', priority:'low', startDate:'2026-12-22', endDate:'2026-12-22', tags:['뉴스레터']}),
+    T({id:'c08', title:'콘텐츠 아이디어 10개 뽑기', pageId:'p_c_home', status:'done', priority:'low', startDate:'2026-12-21', endDate:'2026-12-23', tags:['기획']}),
+    /* V4 — 라이프 */
+    T({id:'l01', title:'분기 목표 리뷰 쓰기', pageId:'p_l_goals', status:'doing', priority:'high', startDate:'2026-12-26', endDate:'2026-12-27', tags:['목표']}),
+    T({id:'l02', title:'12월 가계부 마감', pageId:'p_l_home', status:'review', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-30', tags:['돈']}),
+    T({id:'l03', title:'주간 플래너 채우기', pageId:'p_l_week', status:'review', priority:'medium', startDate:'2026-12-27', endDate:'2026-12-27', tags:['일정']}),
+    T({id:'l04', title:'운동 시간표 정하기', pageId:'p_l_habits', status:'doing', priority:'medium', startDate:'2026-12-24', endDate:'2026-12-28', tags:['습관'],
+      subtasks:[sub('ls04a','주 3회 시간대 정하기', true), sub('ls04b','운동복 챙기기', false)]}),
+    T({id:'l05', title:'아주 작은 습관의 힘 4장 읽기', pageId:'p_l_review', status:'doing', priority:'medium', startDate:'2026-12-23', endDate:'2026-12-29', tags:['독서']}),
+    T({id:'l06', title:'독서 노트 1편 정리', pageId:'p_l_review', status:'backlog', priority:'low', startDate:'2027-01-03', endDate:'2027-01-05', tags:['독서']}),
+    T({id:'l07', title:'비상금 계좌 이체', pageId:'p_l_goals', status:'done', priority:'high', startDate:'2026-12-22', endDate:'2026-12-22', tags:['돈']}),
+    T({id:'l08', title:'연말 회고 질문 5개 적기', pageId:'p_l_home', status:'backlog', priority:'medium', startDate:'2026-12-29', endDate:'2026-12-31', tags:['회고']})
   ];
   const taskIndex = tasks.map(t => t.id);
   const taskMap = {};
