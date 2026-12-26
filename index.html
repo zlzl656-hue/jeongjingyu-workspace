@@ -4846,7 +4846,7 @@ function openSettings(){
       </div>
       <div class="modal-sec">
         <h4>초기화</h4>
-        <div class="set-row"><div><strong>기본 데이터 복원</strong><p>모든 변경을 지우고 처음 시드 데이터로 되돌립니다.</p></div><button class="btn" data-act="reset-ask">${G('rotate-ccw')} 복원</button></div>
+        <div class="set-row"><div><strong>기본 데이터 복원</strong><p>지금 워크스페이스에 기본 템플릿(V1 스타트업 HQ + V3 크리에이터 스튜디오 + V4 라이프)을 다시 채웁니다. 다른 워크스페이스는 그대로 유지됩니다.</p></div><button class="btn" data-act="reset-ask">${G('rotate-ccw')} 복원</button></div>
       </div>
       <div class="modal-sec about muted">
         <p>${esc(wsName())} · 페이지 · 블록 · 일정은 이 기기의 로컬 저장소(localStorage)에 저장되고, 저장소 파일을 연결하면 내 PC의 JSON 파일에도 실시간으로 자동 저장됩니다. 외부 서버로 전송되지 않습니다.</p>
@@ -5027,30 +5027,51 @@ function askReset(){
   openModal(`<div class="modal" role="alertdialog" aria-modal="true">
     <div class="modal-head"><h3>기본 데이터 복원</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
     <div class="modal-body">
-      <p>모든 페이지 · 블록 · 일정 변경 사항을 지우고 처음 시드 데이터로 되돌립니다.</p>
-      <p>되돌릴 수 없습니다. 필요하면 먼저 JSON 내보내기로 백업하세요.</p>
+      <p>지금 워크스페이스 「${esc(wsName())}」의 페이지 · 블록 · 일정을 지우고 <strong>기본 템플릿(V1 스타트업 HQ + V3 크리에이터 스튜디오 + V4 라이프)</strong>으로 다시 채웁니다.</p>
+      <p>다른 워크스페이스는 그대로 유지됩니다. 지금 워크스페이스의 변경 사항은 되돌릴 수 없으니 필요하면 먼저 JSON 내보내기로 백업하세요.</p>
     </div>
     <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn danger-solid" data-act="confirm-ok">초기화</button></div>
   </div>`);
 }
+function clearWsDataKeys(wsId){
+  const id = wsId || wsActiveId();
+  if(id === WS_DEFAULT_ID){
+    for(const k of LS.keys()){
+      if(k === 'kw:pages' || k === 'kw:taskIndex' || k.indexOf('kw:blocks:') === 0 || k.indexOf('kw:tasks:') === 0) LS.del(k);
+    }
+    return;
+  }
+  const prefix = 'kw:ws:' + id + ':';
+  for(const k of LS.keys()){
+    if(k.indexOf(prefix) === 0) LS.del(k);
+  }
+}
 function resetData(){
+  /* Apply the built-in V1+V3+V4 template to the CURRENT workspace only.
+     The workspace list, its name, and every other workspace stay untouched. */
+  const curId = wsActiveId();
   let keepName = WS_DEFAULT_NAME;
   try{
     const list = wsList();
-    const d = list.find(w => w.id === WS_DEFAULT_ID);
+    const d = list.find(w => w.id === curId);
     if(d && d.name) keepName = d.name;
   }catch(err){}
-  clearDataKeys();
+  flushPagesSave();
+  flushBlockSaves();
   histReset();
-  LS.set(WS_KEY, [{id: WS_DEFAULT_ID, name: keepName, createdAt: new Date().toISOString()}]);
-  LS.set(WS_ACTIVE_KEY, WS_DEFAULT_ID);
-  if(keepName && keepName !== WS_DEFAULT_NAME) LS.set(WS_NAME_KEY, keepName); else LS.del(WS_NAME_KEY);
+  clearWsDataKeys(curId);
+  if(curId === WS_DEFAULT_ID){
+    if(keepName && keepName !== WS_DEFAULT_NAME) LS.set(WS_NAME_KEY, keepName); else LS.del(WS_NAME_KEY);
+  }
   seedData();
   loadStore();
   S.filter = {q:'', status:'all', priority:'all', group:'all'};
   S.sort = {key:'endDate', dir:'asc'};
   clearBlockSelectionState();
   if(S.mention) closeMention();
+  if(S.slash) closeSlash();
+  if(S.emojiPicker) closeEmojiPicker();
+  if(S.coverPicker) closeCoverPicker();
   S.popover = null;
   S.slash = null;
   S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
@@ -5063,7 +5084,7 @@ function resetData(){
   saveSession();
   updateDocTitle();
   renderTopbar(); renderSidebar(); renderView();
-  toast('기본 데이터로 복원했습니다');
+  toast('기본 템플릿(V1+V3+V4)을 적용했습니다');
 }
 
 
@@ -13142,7 +13163,6 @@ function renderPopover(){
       <div class="pop-swatches">${stblColorSwatchRow('fg', '', sw)}</div>
     </div>`;
   } else if(st.kind === 'ws-switcher'){
-  } else if(st.kind === 'ws-switcher'){
     html = `<div class="popover ws-pop" style="left:${st.x}px;top:${st.y}px;width:${st.w || 304}px" role="menu" aria-label="워크스페이스">${wsSwitcherHTML()}</div>`;
   } else if(st.kind === 'img-size'){
     const loc = findBlock(getBlocks(st.pageId), st.blockId);
@@ -13418,7 +13438,7 @@ function openWsCreateModal(){
   openModal(`<div class="modal" role="dialog" aria-modal="true" aria-label="새 워크스페이스">
     <div class="modal-head"><h3>새 워크스페이스</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
     <div class="modal-body">
-      <p>빈 워크스페이스를 만듭니다. 페이지 · 일정 · 검색이 워크스페이스마다 완전히 분리돼요.</p>
+      <p><strong>완전히 빈 워크스페이스</strong>를 만듭니다(페이지 0개 · 일정 0개). 페이지 · 일정 · 검색이 워크스페이스마다 완전히 분리돼요.</p>
       <div class="field"><label for="wsCreateInput">이름</label><input type="text" id="wsCreateInput" class="inp" maxlength="40" placeholder="예: 사업, 개인, 콘텐츠" autocomplete="off" enterkeyhint="done"></div>
     </div>
     <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn primary" data-act="ws-create-ok">만들기</button></div>
