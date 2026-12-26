@@ -2411,38 +2411,175 @@ function saveTask(t){
    ============================================================ */
 function seedData(){
   const now = new Date().toISOString();
-  const pg = (id, title, parentId, order) => ({id, title, parentId: parentId || null, order, collapsed:false, createdAt: now});
+  const pg = (id, title, parentId, order, opts) => Object.assign({id, title, parentId: parentId || null, order, collapsed:false, createdAt: now}, opts || {});
+  const F = {font:'serif'};
   const pages = [
-    pg('p_start', '시작하기', null, 0),
-    pg('p_weekly', '이번 주 할 일', null, 1)
+    pg('p_b_home', '세컨드 브레인', null, 0, Object.assign({icon:'🧠'}, F)),
+    pg('p_b_inbox', '인박스', 'p_b_home', 0, Object.assign({icon:'📥'}, F)),
+    pg('p_b_projects', '프로젝트', 'p_b_home', 1, Object.assign({icon:'🎯'}, F)),
+    pg('p_b_proj1', '출시 준비', 'p_b_projects', 0, Object.assign({icon:'🚀'}, F)),
+    pg('p_b_proj2', '노트 정리', 'p_b_projects', 1, Object.assign({icon:'📖'}, F)),
+    pg('p_b_areas', '영역', 'p_b_home', 2, Object.assign({icon:'🌱'}, F)),
+    pg('p_b_resources', '자료', 'p_b_home', 3, Object.assign({icon:'📚'}, F)),
+    pg('p_b_archive', '아카이브', 'p_b_home', 4, Object.assign({icon:'🗄️'}, F))
   ];
 
   const B = (type, text, opts) => Object.assign({id: uid('b'), type, text: text || '', checked:false, collapsed:false, children:[]}, opts || {});
-  const TD = (text, done) => B('todo', text, {checked: !!done});
-  const TG = (text, kids, collapsed) => B('toggle', text, {collapsed: !!collapsed, children: kids || []});
-  const CO = (text) => B('callout', text);
+  const TD = (text, done, opts) => B('todo', text, Object.assign({checked: !!done}, opts || {}));
+  const TG = (text, kids, collapsed, type) => B(type || 'toggle', text, {collapsed: !!collapsed, children: kids || []});
+  const CO = (text, opts) => B('callout', text, opts || {});
   const HR = () => B('divider', '');
+  const TX = (text, html, opts) => B('text', text, Object.assign({html: html || ''}, opts || {}));
+  const H = (level, text, opts) => B(level, text, opts || {});
+  const LI = (text, html) => B('bullet', text, html ? {html} : {});
+  const OL = (text) => B('number', text);
+  const PL = (pageId) => B('page', '', {pageId});
+  const cols = (ratios, colBlocks) => B('columns', '', {colRatios: ratios, columns: colBlocks.map(bs => ({id: uid('col_'), blocks: bs}))});
+  const tbl = (rows, opts) => B('simple_table', '', Object.assign({rows, headerRow:true, headerCol:false}, opts || {}));
+  const mn = (pid, title) => '<span class="rt-mention" data-page="' + pid + '" contenteditable="false">' + title + '</span>';
+  const gray = (t) => '<span class="rt-fg-gray">' + t + '</span>';
 
   const blocks = {
-    p_start: [
-      CO('Kalec 워크스페이스 기본 샘플입니다. 페이지와 블록을 자유롭게 고치거나 지우고, 내 데이터로 시작하세요.'),
-      B('h2', '사용 팁'),
-      TD('왼쪽 사이드바에서 페이지를 추가하고 이름을 바꿀 수 있어요'),
-      TD('일정은 표 · 보드 · 캘린더 · 타임라인 보기로 전환할 수 있어요'),
-      TD('설정 → JSON 내보내기로 현재 데이터를 백업할 수 있어요'),
-      TD('설정 → 저장소 파일 연결로 내 PC의 JSON 파일에 자동 저장할 수 있어요'),
+    p_b_home: [
+      CO('세컨드 브레인 사용법 — 떠오르는 생각은 전부 인박스에 먼저 적고, 주간 리뷰 때 프로젝트 · 영역 · 자료로 옮깁니다.',
+         {html:'<b>세컨드 브레인 사용법</b> — 떠오르는 생각은 전부 <b>인박스</b>에 먼저 적고, 주간 리뷰 때 <b>프로젝트 · 영역 · 자료</b>로 옮깁니다.'}),
+      cols([50, 50], [
+        [
+          H('h3', '📥 인박스 — 빠른 수집'),
+          TD('읽고 싶은 아티클 링크 붙여넣기'),
+          TD('회의에서 나온 아이디어 메모'),
+          TD('나중에 정리할 질문 3개', true),
+          TX('주간 리뷰 때 비웁니다 → 인박스', gray('주간 리뷰 때 비웁니다 → ') + mn('p_b_inbox', '인박스'),
+             {html: gray('주간 리뷰 때 비웁니다 → ') + mn('p_b_inbox', '인박스')})
+        ],
+        [
+          H('h3', '🎯 진행 중 프로젝트'),
+          tbl([
+            ['프로젝트','다음 행동','마감'],
+            ['출시 준비','요구사항 정리','12. 31'],
+            ['노트 정리','태그 규칙 세우기','1. 5']
+          ], {colWidths:[104,164,70]}),
+          TX('프로젝트 페이지: 출시 준비 · 노트 정리',
+             '프로젝트 페이지: ' + mn('p_b_proj1', '출시 준비') + ' ' + mn('p_b_proj2', '노트 정리'),
+             {html:'프로젝트 페이지: ' + mn('p_b_proj1', '출시 준비') + ' ' + mn('p_b_proj2', '노트 정리')})
+        ]
+      ]),
       HR(),
-      B('text', '이 샘플은 설정 → 기본 데이터 복원으로 언제든 다시 만들 수 있습니다.')
+      H('h2', '주간 리뷰 체크리스트'),
+      TD('인박스 비우기 — 메모를 프로젝트 · 영역 · 자료로 분류'),
+      TD('프로젝트마다 다음 행동 하나씩 정하기'),
+      TD('자료 폴더에서 다시 꺼내 볼 만한 글 1개 고르기', true),
+      TD('끝난 프로젝트는 아카이브로 옮기기'),
+      H('h3', '최근 노트'),
+      LI('딥 워크 3장 메모 — 집중 시간을 지키는 규칙 4가지 ' + gray('· 12. 22'),
+         '<b>딥 워크 3장 메모</b> — 집중 시간을 지키는 규칙 4가지 ' + gray('· 12. 22')),
+      LI('습관 형성의 3요소 — 단서 · 루틴 · 보상 ' + gray('· 12. 19'),
+         '<b>습관 형성의 3요소</b> — 단서 · 루틴 · 보상 ' + gray('· 12. 19')),
+      LI('디자인 시스템 가이드 요약 — 간격과 색의 기준 ' + gray('· 12. 15'),
+         '<b>디자인 시스템 가이드 요약</b> — 간격과 색의 기준 ' + gray('· 12. 15'))
     ],
 
-    p_weekly: [
-      CO('이번 주에 해야 할 일을 적어 보세요.'),
-      B('h2', '할 일'),
-      TD('워크스페이스 둘러보기'),
-      TD('페이지 하나 새로 만들기'),
-      TG('예시 하위 항목', [
-        TD('세부 작업 1'),
-        TD('세부 작업 2')
+    p_b_inbox: [
+      CO('떠오른 순간 바로 여기에 적습니다. 분류는 주간 리뷰 때 합니다.'),
+      H('h3', '수집 항목'),
+      TD('아티클: 습관 형성의 3요소 (링크 붙여넣기)'),
+      TD('아이디어: 주간 회고 질문 10개 모으기'),
+      TD('질문: 태그는 몇 개까지 쓰는 게 좋을까'),
+      TD('책: 아주 작은 습관의 힘 4장 인용'),
+      TD('미팅 메모: 고객 인터뷰에서 나온 불편 3가지'),
+      HR(),
+      H('h3', '분류 규칙'),
+      TG('언제 어디로 옮기나요?', [
+        LI('마감과 결과가 있으면 → 프로젝트'),
+        LI('계속 신경 쓰는 책임이면 → 영역'),
+        LI('나중에 참고할 지식이면 → 자료'),
+        LI('끝났거나 더 안 보면 → 아카이브')
+      ]),
+      TX('정리 규칙 원본: 세컨드 브레인', '정리 규칙 원본: ' + mn('p_b_home', '세컨드 브레인'), {html:'정리 규칙 원본: ' + mn('p_b_home', '세컨드 브레인')})
+    ],
+
+    p_b_projects: [
+      CO('끝이 정해진 일(마감과 결과가 있는 일)만 프로젝트로 둡니다. 진행 중 프로젝트는 5개를 넘기지 않습니다.'),
+      tbl([
+        ['프로젝트','영역','다음 행동','마감'],
+        ['출시 준비','일','요구사항 정리','12. 31'],
+        ['노트 정리','학습','태그 규칙 세우기','1. 5']
+      ], {colWidths:[150,80,220,90]}),
+      H('h3', '프로젝트 페이지'),
+      PL('p_b_proj1'),
+      PL('p_b_proj2'),
+      TG('새 프로젝트 시작 체크리스트', [
+        TD('결과를 한 문장으로 적기'),
+        TD('마감일 정하기'),
+        TD('첫 다음 행동 하나 정하기')
+      ], false, 'toggle_h3')
+    ],
+
+    p_b_proj1: [
+      CO('결과: 1월 둘째 주까지 출시 준비 완료'),
+      H('h3', '다음 행동'),
+      TD('요구사항 목록 정리'),
+      TD('우선순위 정하기'),
+      TD('이해관계자 인터뷰 질문 작성'),
+      H('h3', '참고 자료'),
+      LI('작년 출시 회고 노트'),
+      LI('고객 불편 3가지 (인박스 메모)'),
+      TX('영역: 영역', '영역: ' + mn('p_b_areas', '영역'), {html:'영역: ' + mn('p_b_areas', '영역')})
+    ],
+
+    p_b_proj2: [
+      CO('결과: 노트 30개를 태그 규칙에 맞게 정리'),
+      H('h3', '체크리스트'),
+      TD('현재 노트 목록 내보내기', true),
+      TD('태그 규칙 초안 만들기'),
+      TD('중복 노트 합치기'),
+      H('h3', '메모'),
+      TX('태그는 주제 · 형식 · 상태 세 가지 축으로만 나눈다.')
+    ],
+
+    p_b_areas: [
+      CO('마감이 없고 계속 관리하는 책임 영역입니다. 한 달에 한 번 상태를 점검합니다.'),
+      tbl([
+        ['영역','기준','이번 달 점검'],
+        ['일','출시 일정을 지킨다','잘 지키는 중'],
+        ['학습','매주 정리 노트 1개','조금 밀림'],
+        ['건강','주 3회 운동','잘 지키는 중']
+      ], {colWidths:[100,220,160], cellBg:[['','',''],['','','green'],['','','yellow'],['','','green']]}),
+      TG('영역 점검 질문', [
+        LI('이번 달에 이 영역은 잘 돌아갔나?'),
+        LI('지금 신경 쓰지 못하는 이유는 무엇인가?'),
+        LI('다음 달에 바꿀 한 가지는?')
+      ])
+    ],
+
+    p_b_resources: [
+      CO('관심 주제의 자료 모음입니다. 나중에 다시 꺼내 쓸 수 있게 한 줄 요약을 꼭 붙입니다.'),
+      tbl([
+        ['자료','유형','핵심 메모'],
+        ['딥 워크 3장','책','집중 시간을 지키는 규칙 4가지'],
+        ['습관 형성의 3요소','아티클','단서 · 루틴 · 보상'],
+        ['디자인 시스템 가이드','문서','간격과 색의 기준을 먼저 정한다']
+      ], {colWidths:[180,90,330]}),
+      H('h3', '링크 모음'),
+      B('bookmark', '', {url:'https://www.notion.so/ko-kr/help/guides', title:'Notion 사용 가이드', desc:'노션 공식 도움말 — 데이터베이스와 관계형 속성 정리'}),
+      TG('자료 정리 규칙', [
+        LI('제목만 봐도 내용이 떠오르게'),
+        LI('한 줄 요약 + 출처 링크'),
+        LI('다시 안 볼 자료는 아카이브로')
+      ])
+    ],
+
+    p_b_archive: [
+      CO('완료했거나 더 이상 진행하지 않는 항목을 조용히 보관합니다.'),
+      tbl([
+        ['항목','유형','완료일'],
+        ['가을 정리 프로젝트','프로젝트','2026. 11. 2'],
+        ['주말 독서 노트','자료','2026. 10. 19'],
+        ['앱 기능 조사','자료','2026. 9. 28']
+      ], {colWidths:[240,120,140]}),
+      TG('아카이브 규칙', [
+        LI('완료 후 회고를 한 줄 남긴다'),
+        LI('지금 쓰는 노트에서 링크를 끊지 않는다')
       ])
     ]
   };
@@ -2455,13 +2592,13 @@ function seedData(){
     createdAt: now, updatedAt: now
   });
   const tasks = [
-    T({id:'t01', title:'워크스페이스 둘러보기', pageId:'p_start', status:'doing', priority:'medium', startDate:'2026-12-24', tags:['시작'],
-      subtasks:[sub('s01a','시작하기 페이지 읽기', true), sub('s01b','일정 보기 전환해 보기', false)],
-      notes:'표 · 보드 · 캘린더 · 타임라인 보기를 한 번씩 눌러 보세요.'}),
-    T({id:'t02', title:'새 페이지 만들기', pageId:'p_weekly', status:'backlog', priority:'medium', startDate:'2026-12-26', tags:['시작'],
-      notes:'사이드바의 + 버튼으로 페이지를 추가할 수 있어요.'}),
-    T({id:'t03', title:'JSON으로 백업해 보기', pageId:'p_start', status:'backlog', priority:'low', startDate:'2026-12-28', tags:['백업'],
-      notes:'설정 → JSON 내보내기.'})
+    T({id:'t01', title:'인박스 메모 5개 분류하기', pageId:'p_b_inbox', status:'doing', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-27', tags:['리뷰']}),
+    T({id:'t02', title:'출시 준비 요구사항 정리', pageId:'p_b_proj1', status:'doing', priority:'high', startDate:'2026-12-24', endDate:'2026-12-31', tags:['출시'],
+      subtasks:[sub('s02a','기능 목록 뽑기', true), sub('s02b','우선순위 정하기', false)]}),
+    T({id:'t03', title:'이해관계자 인터뷰 질문 작성', pageId:'p_b_proj1', status:'backlog', priority:'medium', startDate:'2027-01-02', endDate:'2027-01-04', tags:['출시']}),
+    T({id:'t04', title:'태그 규칙 초안 만들기', pageId:'p_b_proj2', status:'review', priority:'medium', startDate:'2026-12-26', endDate:'2026-12-29', tags:['노트']}),
+    T({id:'t05', title:'주간 리뷰 노트 쓰기', pageId:'p_b_home', status:'backlog', priority:'low', startDate:'2026-12-27', endDate:'2026-12-27', tags:['리뷰']}),
+    T({id:'t06', title:'읽은 글 3개 요약 정리', pageId:'p_b_resources', status:'done', priority:'low', startDate:'2026-12-21', endDate:'2026-12-24', tags:['자료']})
   ];
   const taskIndex = tasks.map(t => t.id);
   const taskMap = {};
