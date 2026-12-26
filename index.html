@@ -1392,6 +1392,63 @@ body.stbl-resizing .stbl-col-resizer::after{ opacity:.3; }
 .fs-notice p{ margin:0 !important; color:inherit !important; font-size:12.5px !important; }
 .fs-drive-row{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
 .fs-chip{ display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--blue-soft); color:var(--blue-text); font-size:11.5px; font-weight:700; }
+
+/* ============================================================
+   Page icons (Notion-style emoji) — header, sidebar, crumbs, picker
+   ============================================================ */
+.pg-ico{ display:inline-block; line-height:1; font-style:normal; font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',var(--font); }
+.page-icon-bar{ display:flex; align-items:center; min-height:28px; margin:0 0 2px -6px; }
+.page-icon-add{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 8px; border-radius:6px; color:var(--muted); font-size:12.5px; opacity:0; transition:opacity .12s, background .12s, color .12s; }
+.page-icon-add .glyph{ width:15px; height:15px; }
+.page-head:hover .page-icon-add, .page-head:focus-within .page-icon-add, .page-icon-add:focus-visible{ opacity:1; }
+.page-icon-add:hover{ background:var(--hover); color:var(--text); }
+.page-icon-big{ display:inline-flex; align-items:center; justify-content:center; min-width:64px; height:64px; padding:4px 8px; margin:0 0 2px -6px; border-radius:10px; font-size:52px; line-height:1; cursor:pointer; transition:background .12s; }
+.page-icon-big:hover{ background:var(--hover); }
+@media (hover:none){ .page-icon-add{ opacity:.6; } }
+@media (max-width:899px){ .page-icon-big{ height:54px; min-width:54px; font-size:44px; } }
+.sb-page-ico{ width:18px; height:18px; flex:0 0 18px; display:grid; place-items:center; color:var(--muted); font-size:13px; line-height:1; }
+.sb-page-ico .glyph{ width:13px; height:13px; opacity:.8; }
+.sb-page-ico.emoji{ font-size:14.5px; }
+.crumb .pg-ico{ margin-right:4px; font-size:13px; vertical-align:-1px; }
+.blk-page-link .pg-ico{ width:18px; text-align:center; font-size:15px; flex:0 0 18px; }
+.rt-mention[data-icon]::before{ content:attr(data-icon); font-size:1em; line-height:1; }
+.pg-card-title .pg-ico{ margin-right:6px; }
+.ec-picker{ display:flex; flex-direction:column; width:352px; max-width:calc(100vw - 16px); padding:0; overflow:hidden; max-height:min(440px, calc(100dvh - 16px)); border-radius:10px; }
+.ec-top{ display:flex; align-items:center; gap:6px; padding:8px 8px 6px; border-bottom:1px solid var(--line); flex:0 0 auto; }
+.ec-search-inp{ flex:1; min-width:0; height:34px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--text); font-size:13px; outline:none; }
+.ec-search-inp:focus{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.ec-kbd{ font-family:var(--mono); font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:1px 4px; }
+.ec-body{ display:flex; flex-direction:column; min-height:0; flex:1 1 auto; overflow:hidden; }
+.ec-tabs{ display:flex; align-items:center; gap:2px; padding:6px 6px 2px; flex:0 0 auto; overflow-x:auto; }
+.ec-tab{ width:36px; height:32px; flex:0 0 36px; display:grid; place-items:center; border-radius:6px; font-size:16px; line-height:1; opacity:.7; transition:background .12s, opacity .12s; }
+.ec-tab:hover{ background:var(--hover); opacity:1; }
+.ec-tab.on{ background:var(--blue-soft); opacity:1; }
+.ec-sec-label{ font-size:11px; font-weight:600; color:var(--muted); padding:6px 12px 4px; flex:0 0 auto; }
+.ec-grid{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(36px, 1fr)); gap:2px; padding:0 8px 8px; overflow-y:auto; -webkit-overflow-scrolling:touch; align-content:start; }
+.ec-btn{ width:100%; aspect-ratio:1 / 1; min-height:34px; display:grid; place-items:center; border-radius:6px; font-size:22px; line-height:1; font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',var(--font); transition:background .1s; }
+.ec-btn:hover{ background:var(--hover); }
+.ec-btn.on{ background:var(--blue-soft); box-shadow:inset 0 0 0 1.5px var(--blue); }
+.ec-empty{ padding:26px 14px; text-align:center; font-size:12.5px; color:var(--muted); line-height:1.6; }
+.ec-empty span{ font-size:11.5px; opacity:.85; }
+.ec-direct-row{ padding:8px 8px 2px; flex:0 0 auto; }
+.ec-direct-btn{ display:flex; align-items:center; gap:8px; width:100%; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--sidebar); text-align:left; }
+.ec-direct-btn:hover{ background:var(--hover); }
+.ec-direct-e{ font-size:22px; line-height:1; }
+.ec-direct-t{ flex:1; min-width:0; font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ec-direct-btn kbd{ font-family:var(--mono); font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:1px 4px; }
+.ec-foot{ display:flex; align-items:center; gap:6px; padding:6px 8px 8px; border-top:1px solid var(--line); flex:0 0 auto; }
+.ec-foot-btn{ display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 9px; border-radius:6px; font-size:12.5px; color:var(--text); border:1px solid var(--line); background:var(--bg); }
+.ec-foot-btn:hover{ background:var(--hover); }
+.ec-foot-btn[disabled]{ opacity:.4; pointer-events:none; }
+
+/* ---- simple_table: drag the + buttons to add/remove columns · rows ---- */
+.stbl-addcol, .stbl-addrow{ touch-action:none; }
+.stbl-addcol.dragging, .stbl-addrow.dragging{ background:var(--blue-soft); color:var(--blue); opacity:1; }
+body.stbl-add-dragging{ user-select:none; -webkit-user-select:none; }
+body.stbl-add-dragging.stbl-add-dragging-x{ cursor:ew-resize; }
+body.stbl-add-dragging.stbl-add-dragging-y{ cursor:ns-resize; }
+body.stbl-add-dragging *{ cursor:inherit !important; }
+.stbl-add-badge{ position:fixed; z-index:90; pointer-events:none; background:var(--text); color:var(--bg); font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; box-shadow:var(--shadow-sm); transform:translate(10px, 10px); }
 </style>
 </head>
 <body>
@@ -1403,6 +1460,7 @@ body.stbl-resizing .stbl-col-resizer::after{ opacity:.3; }
   <symbol id="glyph-kw-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M20 20H3"/></symbol>
   <symbol id="glyph-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
   <symbol id="glyph-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="glyph-kw-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.3 14.3c1 1.2 2.2 1.8 3.7 1.8s2.7-.6 3.7-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
   <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
   <symbol id="glyph-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-8M12 20V6M18 20v-5"/><path d="M3 20h18"/></symbol>
@@ -1895,6 +1953,7 @@ function flushBlockSaves(){
 const HIST_MAX = 50;
 const HIST_DEBOUNCE = 400;
 const H = { pageId:null, undo:[], redo:[], shadow:null, pendingBase:null, pendingTimer:0 };
+let histHold = 0;
 const HIST_ICO = {
   undo: '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   redo: '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>'
@@ -1934,8 +1993,36 @@ function histOnBlocksSaved(pageId, arr){
   if(cur === H.shadow) return;
   if(H.pendingBase == null) H.pendingBase = H.shadow;
   H.shadow = cur;
-  clearTimeout(H.pendingTimer);
+  clearTimeout(H.pendingTimer); H.pendingTimer = 0;
+  if(histHold > 0) return; /* a pointer drag session is in progress — merge it into one undo step */
   H.pendingTimer = setTimeout(() => { H.pendingTimer = 0; histCommitPending(); }, HIST_DEBOUNCE);
+}
+function histHoldBegin(){ if(histHold === 0) histFlush(); histHold++; }
+function histHoldEnd(){
+  histHold = Math.max(0, histHold - 1);
+  if(histHold === 0 && H.pendingBase != null && H.pendingTimer === 0){
+    H.pendingTimer = setTimeout(() => { H.pendingTimer = 0; histCommitPending(); }, HIST_DEBOUNCE);
+  }
+}
+function histIsIconEntry(entry){
+  if(typeof entry !== 'string' || entry.indexOf('__pageIcon') < 0) return false;
+  try{ const o = JSON.parse(entry); return !!(o && o.__pageIcon === true && typeof o.pageId === 'string'); }catch(err){ return false; }
+}
+function histPushIconEntry(pageId, prev, next){
+  if(H.pageId !== pageId) histEnsure(pageId);
+  H.undo.push(JSON.stringify({__pageIcon:true, pageId, prev: prev || '', next: next || ''}));
+  if(H.undo.length > HIST_MAX) H.undo.shift();
+  H.redo = [];
+  histUpdateUI();
+}
+function histApplyIconEntry(o, dir){
+  const p = getPage(o.pageId); if(!p) return false;
+  const val = (dir < 0 ? o.prev : o.next) || '';
+  if(val) p.icon = val; else delete p.icon;
+  savePages();
+  renderSidebar(); renderTopbar();
+  if(S.route && S.route.type === 'page' && S.route.pageId === o.pageId) renderView();
+  return true;
 }
 function histApply(pageId, json){
   let arr;
@@ -1957,6 +2044,15 @@ function histUndo(){
   histEnsure(pageId);
   histCommitPending();
   if(!H.undo.length) return false;
+  if(histIsIconEntry(H.undo[H.undo.length - 1])){
+    const ic = H.undo.pop();
+    H.redo.push(ic);
+    if(H.redo.length > HIST_MAX) H.redo.shift();
+    if(!histApplyIconEntry(JSON.parse(ic), -1)) return false;
+    histUpdateUI();
+    toast('실행 취소됨');
+    return true;
+  }
   const target = H.undo.pop();
   let cur = '[]';
   try{ cur = JSON.stringify(getBlocks(pageId)); }catch(err){}
@@ -1972,6 +2068,15 @@ function histRedo(){
   histEnsure(pageId);
   histCommitPending();
   if(!H.redo.length) return false;
+  if(histIsIconEntry(H.redo[H.redo.length - 1])){
+    const ic = H.redo.pop();
+    H.undo.push(ic);
+    if(H.undo.length > HIST_MAX) H.undo.shift();
+    if(!histApplyIconEntry(JSON.parse(ic), 1)) return false;
+    histUpdateUI();
+    toast('다시 실행됨');
+    return true;
+  }
   const target = H.redo.pop();
   let cur = '[]';
   try{ cur = JSON.stringify(getBlocks(pageId)); }catch(err){}
@@ -2094,6 +2199,7 @@ const S = {
   popover: null,
   slash: null,
   search: {open:false, q:'', idx:0, flat:[]},
+  emojiPicker: null,
   modalAction: null,
   drag: null,
   emb: {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}},
@@ -2108,6 +2214,41 @@ function childrenOf(pid){ return store.pages.filter(p => (p.parentId || null) ==
 function ancestorsOf(id){ const out = []; let p = getPage(id); let guard = 0; while(p && guard++ < 50){ out.unshift(p); p = p.parentId ? getPage(p.parentId) : null; } return out; }
 function descendantsOf(id){ const out = []; const walk = (pid) => { for(const c of store.pages.filter(p => p.parentId === pid)){ out.push(c); walk(c.id); } }; walk(id); return out; }
 function pageTitle(id){ const p = getPage(id); return p ? (p.title || '제목 없음') : ''; }
+/* ---- Page icon model (optional p.icon emoji string, fully optional/backward compatible) ---- */
+function normalizePageIcon(v){
+  if(typeof v !== 'string') return '';
+  const s = v.replace(/<[^>]*>/g, '').replace(/[<>"'`\u0000-\u001F\u007F]/g, '').trim();
+  if(!s) return '';
+  return Array.from(s).slice(0, 8).join('');
+}
+function pageIconOf(p){
+  if(!p) return '';
+  return normalizePageIcon(p.icon);
+}
+function pageIconHTML(p, cls){
+  const ic = pageIconOf(p);
+  if(!ic) return '';
+  return `<span class="pg-ico${cls ? ' ' + cls : ''}" aria-hidden="true">${esc(ic)}</span>`;
+}
+function setMentionChipIcon(el, page){
+  if(!el || !el.setAttribute) return;
+  const ic = pageIconOf(page);
+  if(ic) el.setAttribute('data-icon', ic);
+  else if(el.removeAttribute) el.removeAttribute('data-icon');
+}
+function syncMentionIcons(root){
+  if(!root || !root.querySelectorAll) return;
+  let list = [];
+  try{ list = root.querySelectorAll('.rt-mention[data-page]'); }catch(err){ list = []; }
+  if(!list || !list.length) return;
+  for(let i = 0; i < list.length; i++){
+    const el = list[i];
+    const pid = el.getAttribute ? (el.getAttribute('data-page') || '') : ((el.dataset && el.dataset.page) || '');
+    const ic = pageIconOf(pid ? getPage(pid) : null);
+    if(ic){ if(el.setAttribute) el.setAttribute('data-icon', ic); }
+    else if(el.removeAttribute) el.removeAttribute('data-icon');
+  }
+}
 function allTasks(){ return store.taskIds.map(id => store.tasks[id]).filter(Boolean); }
 function subStats(t){
   const subs = (t && t.subtasks) || [];
@@ -2871,7 +3012,7 @@ function renderTopbar(){
   const crumbs = buildCrumbs();
   tb.innerHTML = `
     <button class="icon-btn" data-act="toggle-sidebar" aria-label="사이드바 열기/접기" title="사이드바">${G('list')}</button>
-    <nav class="crumbs" aria-label="경로">${crumbs.map((c, i) => `${i ? '<span class="crumb-sep">/</span>' : ''}<button class="crumb${i === crumbs.length - 1 ? ' cur' : ''}" data-act="crumb" data-kind="${c.kind}" data-page="${c.pageId || ''}" data-view="${c.view || ''}">${esc(c.label)}</button>`).join('')}</nav>
+    <nav class="crumbs" aria-label="경로">${crumbs.map((c, i) => `${i ? '<span class="crumb-sep">/</span>' : ''}<button class="crumb${i === crumbs.length - 1 ? ' cur' : ''}" data-act="crumb" data-kind="${c.kind}" data-page="${c.pageId || ''}" data-view="${c.view || ''}">${c.kind === 'page' ? pageIconHTML(getPage(c.pageId)) : ''}${esc(c.label)}</button>`).join('')}</nav>
     <div class="top-actions">
       <button class="icon-btn tb-hist" data-act="undo" aria-label="실행 취소" title="실행 취소 (⌘Z / Ctrl+Z)"${histCanUndo() ? '' : ' disabled'}>${HIST_ICO.undo}</button>
       <button class="icon-btn tb-hist" data-act="redo" aria-label="다시 실행" title="다시 실행 (⌘⇧Z / Ctrl+Y)"${histCanRedo() ? '' : ' disabled'}>${HIST_ICO.redo}</button>
@@ -2893,6 +3034,7 @@ function renderSidebar(){
       const active = route.type === 'page' && route.pageId === p.id;
       tree += `<div class="sb-page-row" data-page="${p.id}" draggable="false" style="--d:${depth}">
         <button class="sb-caret${kids.length ? '' : ' none'}" data-act="toggle-page" data-page="${p.id}" aria-label="하위 페이지 접기/펼치기" ${kids.length ? '' : 'tabindex="-1"'} draggable="false">${G(p.collapsed ? 'chevron-right' : 'chevron-down')}</button>
+        ${pageIconOf(p) ? `<span class="sb-page-ico emoji pg-ico" aria-hidden="true">${esc(pageIconOf(p))}</span>` : `<span class="sb-page-ico" aria-hidden="true">${G('bookmark')}</span>`}
         <button class="sb-page-title${active ? ' on' : ''}" data-act="open-page" data-page="${p.id}" draggable="false" title="${escA(p.title || '제목 없음')}">${esc(p.title || '제목 없음')}</button>
         <button class="sb-row-act" data-act="add-subpage" data-page="${p.id}" aria-label="하위 페이지 추가" title="하위 페이지 추가">${G('plus')}</button>
         <button class="sb-row-act" data-act="page-menu" data-page="${p.id}" aria-label="페이지 메뉴" title="페이지 메뉴">${G('ellipsis')}</button>
@@ -2935,7 +3077,7 @@ function renderView(){
   const r = S.route;
   if(r.type === 'page'){
     const p = getPage(r.pageId);
-    if(p){ histEnsure(r.pageId); v.innerHTML = pageHTML(p); applyBlockSelection(); embAfterRender(); histUpdateUI(); return; }
+    if(p){ histEnsure(r.pageId); v.innerHTML = pageHTML(p); syncMentionIcons(v); applyBlockSelection(); embAfterRender(); histUpdateUI(); return; }
     S.route = {type:'home'}; saveSession(); renderTopbar(); renderSidebar();
   }
   if(S.route.type === 'view'){ v.innerHTML = dbHTML(); return; }
@@ -2987,7 +3129,7 @@ function homeHTML(){
           const kt = linkedTasks(p.id);
           const kc = descendantsOf(p.id).length;
           return `<button class="pg-card" data-act="open-page" data-page="${p.id}">
-            <span class="pg-card-title">${esc(p.title || '제목 없음')}</span>
+            <span class="pg-card-title">${pageIconHTML(p)}${esc(p.title || '제목 없음')}</span>
             <span class="pg-card-meta">${kc ? '하위 ' + kc + ' · ' : ''}일정 ${kt.length}${kt.length ? ' · 평균 ' + Math.round(kt.reduce((a, t) => a + progressPct(t), 0) / kt.length) + '%' : ''}</span>
           </button>`;
         }).join('')}
@@ -3059,7 +3201,7 @@ function blockRowHTML(b, opts){
       break;
     case 'page':
       if(b.pageId && getPage(b.pageId)){
-        inner = `<button class="blk-page-link" data-act="open-page" data-page="${escA(b.pageId)}" title="페이지 열기">${G('bookmark')}<span class="blk-page-link-title">${esc(pageTitle(b.pageId) || '제목 없음')}</span>${G('arrow-right')}</button>`;
+        inner = `<button class="blk-page-link" data-act="open-page" data-page="${escA(b.pageId)}" title="페이지 열기">${pageIconHTML(getPage(b.pageId)) || G('bookmark')}<span class="blk-page-link-title">${esc(pageTitle(b.pageId) || '제목 없음')}</span>${G('arrow-right')}</button>`;
       } else {
         inner = `<span class="blk-page-link missing">${G('bookmark')}<span class="blk-page-link-title">삭제된 페이지</span></span>`;
       }
@@ -3120,6 +3262,7 @@ function renderBlocks(pageId){
   if(!el) return;
   rtHideBar();
   el.innerHTML = renderBlockList(getBlocks(pageId));
+  syncMentionIcons(el);
   applyBlockSelection();
   applyStblSelection();
   embAfterRender();
@@ -3127,6 +3270,7 @@ function renderBlocks(pageId){
 
 function pageHTML(p){
   const pageId = p.id;
+  const ic = pageIconOf(p);
   const blocks = getBlocks(pageId);
   const kids = childrenOf(pageId);
   const parent = p.parentId ? getPage(p.parentId) : null;
@@ -3136,6 +3280,9 @@ function pageHTML(p){
   return `<div class="page-wrap">
     ${parent ? `<button class="page-parent" data-act="crumb" data-kind="page" data-page="${parent.id}">${G('arrow-left')}<span>${esc(parent.title || '제목 없음')}</span></button>` : ''}
     <header class="page-head">
+      <div class="page-icon-bar">${ic
+        ? `<button type="button" class="page-icon-big" data-act="page-icon-open" data-page="${p.id}" title="아이콘 변경" aria-label="페이지 아이콘 변경">${esc(ic)}</button>`
+        : `<button type="button" class="page-icon-add" data-act="page-icon-add" data-page="${p.id}" title="페이지 아이콘 추가">${G('kw-smile')}<span>아이콘 추가</span></button>`}</div>
       <div class="page-title-row">
         <h1 class="page-title" contenteditable="true" spellcheck="false" data-ph="제목 없음" id="pageTitle">${esc(p.title)}</h1>
         <button class="icon-btn page-menu-btn" data-act="page-menu" data-page="${p.id}" aria-label="페이지 메뉴" title="페이지 메뉴">${G('ellipsis')}</button>
@@ -3156,7 +3303,7 @@ function pageHTML(p){
           const kt = linkedTasks(k.id);
           const kc = childrenOf(k.id).length;
           return `<button class="pg-card" data-act="open-page" data-page="${k.id}">
-            <span class="pg-card-title">${esc(k.title || '제목 없음')}</span>
+            <span class="pg-card-title">${pageIconHTML(k)}${esc(k.title || '제목 없음')}</span>
             <span class="pg-card-meta">${kc ? '하위 ' + kc + ' · ' : ''}일정 ${kt.length}${kt.length ? ' · 평균 ' + Math.round(kt.reduce((a, t) => a + progressPct(t), 0) / kt.length) + '%' : ''}</span>
           </button>`;
         }).join('')}
@@ -3212,7 +3359,7 @@ function backlinksHTML(pageId){
     <summary>${G('arrow-left')} 백링크 <span class="muted">${links.length}</span></summary>
     <div class="bl-list">
       ${links.map(l => `<button class="bl-item" type="button" data-act="open-page" data-page="${escA(l.pageId)}">
-        <span class="bl-item-title">${G('bookmark')}${esc(l.title)}</span>
+        <span class="bl-item-title">${pageIconHTML(getPage(l.pageId)) || G('bookmark')}${esc(l.title)}</span>
         ${l.snippet ? `<span class="bl-item-snippet">${esc(l.snippet)}</span>` : ''}
       </button>`).join('')}
     </div>
@@ -3797,7 +3944,7 @@ function renderSearchResults(){
     <span class="sr-ico">${ico}</span><span class="sr-main"><span class="sr-title">${titleH}</span><span class="sr-sub">${esc(sub)}</span></span><span class="sr-kind">${kindLabel}</span></button>`;
   if(res.pages.length){
     html += `<div class="sr-group">페이지 · ${res.pages.length}</div>`;
-    res.pages.slice(0, 8).forEach(p => { const i = flat.length; flat.push({kind:'page', pageId:p.pageId}); html += item(i, G('bookmark'), highlight(p.title, q), p.sub, '페이지'); });
+    res.pages.slice(0, 8).forEach(p => { const i = flat.length; flat.push({kind:'page', pageId:p.pageId}); html += item(i, pageIconHTML(getPage(p.pageId)) || G('bookmark'), highlight(p.title, q), p.sub, '페이지'); });
   }
   if(res.tasks.length){
     html += `<div class="sr-group">일정 · ${res.tasks.length}</div>`;
@@ -3805,7 +3952,7 @@ function renderSearchResults(){
   }
   if(res.blocks.length){
     html += `<div class="sr-group">블록 · ${res.blocks.length}</div>`;
-    res.blocks.slice(0, 10).forEach(b => { const i = flat.length; flat.push({kind:'block', pageId:b.pageId, blockId:b.blockId}); html += item(i, G('list'), highlight(b.title, q), b.sub, '블록'); });
+    res.blocks.slice(0, 10).forEach(b => { const i = flat.length; flat.push({kind:'block', pageId:b.pageId, blockId:b.blockId}); html += item(i, pageIconHTML(getPage(b.pageId)) || G('list'), highlight(b.title, q), b.sub, '블록'); });
   }
   if(!flat.length) html = `<div class="sr-empty">${G('search')}<span>「${esc(q)}」에 대한 결과가 없습니다.</span></div>`;
   box.innerHTML = html;
@@ -5840,6 +5987,207 @@ function stblSetColHot(h, on){
   if(list && list.forEach) list.forEach(x => x.classList.toggle('hot', !!on));
 }
 
+/* ---- simple_table: drag the + buttons to add/remove columns · rows continuously (Pointer Events) ---- */
+const STBL_ADD_DRAG_THRESHOLD = 6;
+const STBL_ADD_DRAG_MAX_COLS = 30;
+const STBL_ADD_DRAG_MAX_ROWS = 200;
+let stblAddDrag = null;
+let stblAddDragSuppressClick = false;
+
+function stblAddDragUnit(pageId, blockId, kind){
+  const blkEl = document.querySelector('#blocksList .blk[data-id="' + blockId + '"]');
+  if(kind === 'col'){
+    if(blkEl && blkEl.querySelectorAll){
+      let cells = null;
+      try{ cells = blkEl.querySelectorAll('.stbl-table tr:first-child .stbl-cell'); }catch(err){ cells = null; }
+      const last = cells && cells.length ? cells[cells.length - 1] : null;
+      if(last && last.getBoundingClientRect){ const w = Math.round(last.getBoundingClientRect().width || 0); if(w >= 40) return w; }
+    }
+    const loc = stblBlockLoc(pageId, blockId);
+    if(loc && Array.isArray(loc.block.colWidths)){
+      for(let i = loc.block.colWidths.length - 1; i >= 0; i--){
+        const w = loc.block.colWidths[i];
+        if(typeof w === 'number' && isFinite(w)){ const cw = stblClampW(w); if(cw) return cw; }
+      }
+    }
+    return STBL_DEF_W;
+  }
+  if(blkEl && blkEl.querySelector){
+    let tr = null;
+    try{ tr = blkEl.querySelector('.stbl-table tr'); }catch(err){ tr = null; }
+    if(tr && tr.getBoundingClientRect){ const h = Math.round(tr.getBoundingClientRect().height || 0); if(h >= 24) return Math.max(30, Math.min(60, h)); }
+  }
+  return 36;
+}
+function stblTrailColEmpty(rows, ci){
+  if(!rows || !rows.length || ci < 0) return false;
+  for(let r = 0; r < rows.length; r++){
+    const row = rows[r];
+    if(!row || ci >= row.length) return false;
+    if(String(row[ci] == null ? '' : row[ci]).trim() !== '') return false;
+  }
+  return true;
+}
+function stblTrailRowEmpty(rows, ri){
+  if(!rows || ri < 0 || ri >= rows.length || !rows[ri]) return false;
+  const row = rows[ri];
+  for(let c = 0; c < row.length; c++){ if(String(row[c] == null ? '' : row[c]).trim() !== '') return false; }
+  return true;
+}
+function stblAddDragNextState(kind, base, delta, unit){
+  const rows = base.rows.map(r => r.slice());
+  const widths = base.colWidths.slice();
+  let added = 0, removed = 0;
+  const steps = Math.trunc((delta || 0) / (unit || 1));
+  if(steps > 0){
+    if(kind === 'col'){
+      const cur = rows.length ? rows[0].length : 1;
+      added = Math.min(steps, Math.max(0, STBL_ADD_DRAG_MAX_COLS - cur));
+      for(let i = 0; i < added; i++){ rows.forEach(r => r.push('')); widths.push(null); }
+    } else {
+      added = Math.min(steps, Math.max(0, STBL_ADD_DRAG_MAX_ROWS - rows.length));
+      const cols = rows.length ? rows[0].length : 1;
+      for(let i = 0; i < added; i++) rows.push(new Array(cols).fill(''));
+    }
+  } else if(steps < 0){
+    let k = -steps;
+    if(kind === 'col'){
+      while(k > 0){
+        const cols = rows.length ? rows[0].length : 1;
+        if(cols <= 1) break;
+        if(!stblTrailColEmpty(rows, cols - 1)) break;
+        rows.forEach(r => r.pop());
+        widths.pop();
+        removed++; k--;
+      }
+    } else {
+      while(k > 0){
+        if(rows.length <= 1) break;
+        if(!stblTrailRowEmpty(rows, rows.length - 1)) break;
+        rows.pop();
+        removed++; k--;
+      }
+    }
+  }
+  return {rows, colWidths: widths, added, removed, steps};
+}
+function stblAddDragApply(st, delta){
+  const loc = stblBlockLoc(st.pageId, st.blockId);
+  if(!loc) return false;
+  const b = loc.block;
+  stblNormalize(b);
+  const next = stblAddDragNextState(st.kind, st.base, delta, st.unit);
+  st.added = next.added; st.removed = next.removed; st.steps = next.steps;
+  const same = JSON.stringify(next.rows) === JSON.stringify(b.rows) && JSON.stringify(next.colWidths) === JSON.stringify(b.colWidths);
+  if(same) return false;
+  b.rows = next.rows;
+  b.colWidths = next.colWidths;
+  saveBlocks(st.pageId);
+  renderBlocks(st.pageId);
+  const sel = st.kind === 'col' ? '.stbl-addcol' : '.stbl-addrow';
+  let nb = null;
+  try{ nb = document.querySelector('#blocksList .blk[data-id="' + st.blockId + '"] ' + sel); }catch(err){ nb = null; }
+  if(nb){
+    st.btn = nb;
+    try{ nb.classList.add('dragging'); }catch(err){}
+    try{ nb.setPointerCapture(st.pointerId); }catch(err){}
+  }
+  return true;
+}
+function stblAddDragBadge(st, x, y){
+  if(!st) return;
+  const unitLabel = st.kind === 'col' ? '열' : '행';
+  let txt = '';
+  if(st.added > 0) txt = '+' + st.added + unitLabel;
+  else if(st.removed > 0) txt = '−' + st.removed + unitLabel;
+  if(st.badge){
+    if(!txt){ try{ if(st.badge.parentNode) st.badge.parentNode.removeChild(st.badge); }catch(err){} st.badge = null; }
+    else { st.badge.textContent = txt; st.badge.style.left = x + 'px'; st.badge.style.top = y + 'px'; }
+    return;
+  }
+  if(!txt) return;
+  try{
+    const el = document.createElement('div');
+    el.className = 'stbl-add-badge';
+    el.textContent = txt;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    st.badge = el;
+  }catch(err){ st.badge = null; }
+}
+function stblAddDragDown(e){
+  if(stblAddDrag) return;
+  const btn = e.target && e.target.closest ? e.target.closest('.stbl-addcol, .stbl-addrow') : null;
+  if(!btn) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const pageId = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  if(!pageId) return;
+  const blkEl = btn.closest('.blk');
+  if(!blkEl) return;
+  const blockId = (btn.dataset && btn.dataset.id) || (blkEl.dataset && blkEl.dataset.id) || '';
+  if(!blockId) return;
+  const loc = stblBlockLoc(pageId, blockId);
+  if(!loc) return;
+  const kind = (btn.classList && btn.classList.contains('stbl-addrow')) ? 'row' : 'col';
+  const b = loc.block;
+  stblNormalize(b);
+  stblAddDrag = {pointerId:e.pointerId, pageId, blockId, kind, btn,
+    startX:e.clientX || 0, startY:e.clientY || 0, unit: stblAddDragUnit(pageId, blockId, kind),
+    base:{rows: b.rows.map(r => r.slice()), colWidths: (b.colWidths || []).slice()},
+    active:false, steps:0, added:0, removed:0, badge:null};
+}
+function stblAddDragMove(e){
+  const st = stblAddDrag;
+  if(!st || e.pointerId !== st.pointerId) return;
+  const dx = (e.clientX || 0) - st.startX;
+  const dy = (e.clientY || 0) - st.startY;
+  const delta = st.kind === 'col' ? dx : dy;
+  if(!st.active){
+    if(Math.abs(delta) < STBL_ADD_DRAG_THRESHOLD) return;
+    st.active = true;
+    if(H.pageId !== st.pageId) histEnsure(st.pageId);
+    histHoldBegin();
+    try{ document.body.classList.add('stbl-add-dragging'); document.body.classList.add(st.kind === 'col' ? 'stbl-add-dragging-x' : 'stbl-add-dragging-y'); }catch(err){}
+    try{ if(st.btn && st.btn.classList) st.btn.classList.add('dragging'); }catch(err){}
+  }
+  if(e.cancelable) e.preventDefault();
+  stblAddDragApply(st, delta);
+  stblAddDragBadge(st, e.clientX || 0, e.clientY || 0);
+}
+function stblAddDragCleanup(st){
+  try{ document.body.classList.remove('stbl-add-dragging'); document.body.classList.remove('stbl-add-dragging-x'); document.body.classList.remove('stbl-add-dragging-y'); }catch(err){}
+  try{ if(st.badge && st.badge.parentNode) st.badge.parentNode.removeChild(st.badge); }catch(err){}
+  try{ if(st.btn && st.btn.releasePointerCapture && st.btn.hasPointerCapture && st.btn.hasPointerCapture(st.pointerId)) st.btn.releasePointerCapture(st.pointerId); }catch(err){}
+  try{ if(st.btn && st.btn.classList) st.btn.classList.remove('dragging'); }catch(err){}
+}
+function stblAddDragEnd(e, commit){
+  const st = stblAddDrag;
+  if(!st) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  stblAddDrag = null;
+  if(!st.active){
+    stblAddDragCleanup(st);
+    return; /* plain click — the delegated click handler adds exactly one column/row */
+  }
+  stblAddDragSuppressClick = true;
+  setTimeout(() => { stblAddDragSuppressClick = false; }, 450);
+  if(!commit){
+    const loc = stblBlockLoc(st.pageId, st.blockId);
+    if(loc){ loc.block.rows = st.base.rows.map(r => r.slice()); loc.block.colWidths = st.base.colWidths.slice(); saveBlocks(st.pageId); renderBlocks(st.pageId); }
+    stblAddDragCleanup(st);
+    histHoldEnd();
+    return;
+  }
+  stblAddDragCleanup(st);
+  histHoldEnd();
+  if(st.added || st.removed){
+    const unitLabel = st.kind === 'col' ? '열' : '행';
+    if(st.added) toast(unitLabel + ' ' + st.added + '개를 추가했어요');
+    else if(st.removed) toast(unitLabel + ' ' + st.removed + '개를 줄였어요');
+  }
+}
+
 /* ---- simple_table: Shift+Arrow range selection + bulk actions ---- */
 function stblSelBounds(sel){
   const s = sel || S.stblSel;
@@ -6781,7 +7129,7 @@ function renderMention(){
   root.insertAdjacentHTML('beforeend', `<div class="slash-menu mention-menu" style="left:${left}px;top:${top}px" role="listbox" aria-label="페이지 멘션">
     <div class="slash-head">페이지 멘션${mt.query ? ' · “' + esc(mt.query) + '”' : ''}</div>
     ${items.length ? items.map((p, i) => `<button class="slash-item${i === mt.index ? ' on' : ''}" data-act="mention-pick" data-page="${escA(p.id)}" role="option">
-      <span class="si-ico">${G('bookmark')}</span>
+      <span class="si-ico">${pageIconHTML(p) || G('bookmark')}</span>
       <span class="si-txt"><strong>${esc(p.title || '제목 없음')}</strong><small>@${esc(p.title || '제목 없음')}</small></span>
     </button>`).join('') : '<div class="mention-empty">일치하는 페이지가 없습니다.</div>'}
   </div>`);
@@ -6817,6 +7165,7 @@ function applyMention(targetPageId){
             chip.setAttribute('data-page', target.id);
             chip.setAttribute('contenteditable', 'false');
             chip.textContent = title;
+            setMentionChipIcon(chip, target);
             rng.insertNode(chip);
             const sp = document.createTextNode(' ');
             const after = document.createRange();
@@ -8468,6 +8817,295 @@ function onBlockKeydown(e){
 }
 
 /* ============================================================
+   Page icons — emoji set, recents, Notion-style picker
+   ============================================================ */
+const EMOJI_RECENT_KEY = 'kw:recentEmoji';
+const EMOJI_RECENT_MAX = 18;
+const EMOJI_CATS = [
+  {id:'recent', label:'최근 사용', icon:'🕘'},
+  {id:'smile', label:'표정·제스처', icon:'😊'},
+  {id:'work', label:'업무·아이디어', icon:'💡'},
+  {id:'doc', label:'문서·기호', icon:'📄'},
+  {id:'life', label:'사물·여행', icon:'✈️'},
+  {id:'nature', label:'자연·음식', icon:'🌿'},
+  {id:'fun', label:'스포츠·취미', icon:'🎮'}
+];
+const EMOJI_SETS = {
+  smile: [
+    ['😀','웃음 smile grin 웃는 얼굴 행복'], ['😃','웃음 smile happy'], ['😄','웃음 smile happy 눈웃음'], ['😁','웃음 grin 활짝 이빨'],
+    ['😆','웃음 laugh 꿀꺽'], ['😅','웃음 sweat 땀 웃픈'], ['🤣','웃음 laugh roll 웃겨 뒹굴'], ['😂','웃음 laugh 눈물 웃겨'],
+    ['🙂','미소 slight smile'], ['😉','윙크 wink'], ['😊','미소 웃음 smile blush 수줍'], ['😇','천사 angel halo'],
+    ['🥰','사랑 하트 love smile'], ['😍','사랑 하트 love eyes'], ['🤩','별 눈 star eye 반짝'], ['😘','키스 뽀뽀 kiss'],
+    ['😋','맛있다 yum 냠냠'], ['😎','쿨 선글라스 cool'], ['🤔','생각 고민 thinking'], ['🤨','의문 눈썹 raised'],
+    ['😐','무표정 neutral'], ['😴','잠 졸림 sleep zzz'], ['🤯','충격 폭발 mind blown'], ['🥳','파티 축하 party celebrate'],
+    ['😭','울음 눈물 cry sad'], ['😢','슬픔 눈물 sad'], ['😡','화남 분노 angry'], ['🤬','욕 화남 curse'],
+    ['😱','공포 놀람 scream'], ['😳','당황 blush'], ['🤗','포옹 안아 hug'], ['🤝','악수 약속 handshake'],
+    ['👍','좋아요 엄지 up 최고'], ['👎','싫어요 down'], ['👏','박수 clap'], ['🙏','부탁 감사 기도 please thanks'],
+    ['💪','힘 화이팅 muscle'], ['👀','눈 eye 보기'], ['🙌','만세 축하'], ['✌️','브이 승리 victory'],
+    ['🤞','행운 luck'], ['🫡','경례 salute'], ['😌','평온 편안 relieved'], ['🥹','감동 눈물'], ['😜','놀림 윙크']
+  ],
+  work: [
+    ['💡','아이디어 전구 idea'], ['🔥','불 fire 뜨거움 핫 인기'], ['✨','반짝 별 sparkle 빛'], ['⭐','별 star 즐겨찾기'],
+    ['🌟','별 star 반짝'], ['🎯','목표 타겟 target'], ['🚀','로켓 출발 시작 launch'], ['📌','핀 고정 pin'],
+    ['📎','클립 첨부 paperclip'], ['📅','캘린더 달력 calendar 날짜'], ['📆','달력 calendar'], ['🗓️','달력 일정 calendar'],
+    ['⏰','알람 시계 alarm 시간'], ['⏱️','스톱워치 시간 timer'], ['⏳','모래시계 시간 wait'], ['⌛','모래시계'],
+    ['✅','체크 완료 check done 확인'], ['☑️','체크 확인 check box'], ['✔️','체크 확인 check'], ['❌','엑스 취소 no x'],
+    ['❗','느낌표 중요'], ['❓','물음표 질문'], ['⚠️','경고 주의 warning'], ['📝','메모 노트 필기 memo note'],
+    ['🗒️','메모 노트 note'], ['📋','클립보드 목록 clipboard list'], ['📑','책갈피 문서 tabs'], ['📚','책 book 도서 공부'], ['📖','책 읽기 book 독서'], ['📊','차트 통계 graph chart'],
+    ['📈','차트 상승 성장 chart up'], ['📉','차트 하락 down'], ['🗂️','폴더 정리 파일 divider'], ['📁','폴더 folder'],
+    ['📂','폴더 열기 folder open'], ['🗃️','보관함 파일 box'], ['💰','돈 money 금 돈주머니'], ['💵','돈 달러 현금 money cash'],
+    ['💸','돈 날림 지출 money'], ['🪙','동전 돈 coin'], ['💳','카드 결제 card'], ['🧾','영수증 계산서 receipt'],
+    ['🏷️','태그 라벨 tag'], ['🔖','북마크 책갈피 bookmark'], ['📣','확성기 공지 announce'], ['📢','확성기 공지 announce'],
+    ['📮','우체통 메일 mail'], ['📬','메일 mail'], ['✉️','메일 편지 mail'], ['📧','이메일 메일 email'],
+    ['🔔','알림 종 bell'], ['🔕','알림 끄기 mute'], ['🔍','검색 돋보기 search'], ['🔎','검색 search'],
+    ['🔗','링크 연결 link'], ['🧩','퍼즐 조각 puzzle'], ['🧠','뇌 생각 idea brain'], ['⚙️','설정 톱니 setting gear'],
+    ['🛠️','도구 수리 tools'], ['🔧','렌치 도구 tool'], ['🔨','망치 도구 hammer'], ['🧪','실험 연구 lab'],
+    ['🔬','현미경 연구 lab'], ['🏆','트로피 우승 trophy'], ['🥇','금메달 1등 medal'], ['🎖️','훈장 메달 medal'],
+    ['📦','박스 택배 package box'], ['🛒','장바구니 쇼핑 cart'], ['🛍️','쇼핑백 쇼핑 shopping'], ['💼','서류가방 업무 회사 briefcase']
+  ],
+  doc: [
+    ['📄','문서 파일 doc page'], ['📃','문서 파일 page'], ['🧮','주판 계산 abacus'], ['🔢','숫자 number'],
+    ['#️⃣','샵 번호 hash'], ['*️⃣','별표 asterisk'], ['▶️','재생 play'], ['⏸️','일시정지 pause'],
+    ['⏹️','정지 stop'], ['⏭️','다음 next'], ['🔄','반복 새로고침 repeat refresh'], ['🔁','반복 repeat'],
+    ['🔀','섞기 shuffle'], ['↩️','되돌리기 undo'], ['↪️','앞으로 redo'], ['⬅️','왼쪽 화살표 arrow left'],
+    ['➡️','오른쪽 arrow right'], ['⬆️','위 arrow up'], ['⬇️','아래 arrow down'], ['➕','더하기 plus'],
+    ['➖','빼기 minus'], ['✖️','곱하기 x'], ['➗','나누기 divide'], ['♾️','무한 infinity'],
+    ['💬','말풍선 댓글 메모 chat comment'], ['💭','생각 풍선 thought'], ['🗯️','화난 말풍선'], ['📍','위치 핀 장소 pin location'],
+    ['🔴','빨강 원 red'], ['🟠','주황 원 orange'], ['🟡','노랑 원 yellow'], ['🟢','초록 원 green'],
+    ['🔵','파랑 원 blue'], ['🟣','보라 원 purple'], ['⚫','검정 원 black'], ['⚪','흰 원 white'],
+    ['🟥','빨간 네모 red'], ['🟦','파란 네모 blue'], ['🟩','초록 네모 green'], ['🟨','노란 네모 yellow'],
+    ['🔶','주황 다이아 diamond'], ['🔷','파랑 다이아 diamond'], ['❤️','하트 사랑 heart'], ['🧡','주황 하트 heart'],
+    ['💛','노랑 하트 heart'], ['💚','초록 하트 heart'], ['💙','파랑 하트 heart'], ['💜','보라 하트 heart'],
+    ['🖤','검정 하트 heart'], ['🤍','흰 하트 heart'], ['💕','하트 사랑 heart'], ['💖','반짝 하트 heart'],
+    ['💗','하트 heart'], ['💔','이별 하트 broken'], ['💯','백점 만점 100'], ['⭕','동그라미 circle'],
+    ['❎','엑스 x'], ['🆕','새것 new'], ['🆗','확인 ok'], ['🆘','구조 도움 sos'],
+    ['ℹ️','정보 info'], ['♻️','재활용 recycle'], ['🔒','잠금 자물쇠 lock'], ['🔓','열림 unlock'],
+    ['🔑','열쇠 키 key'], ['🗝️','오래된 열쇠 key']
+  ],
+  life: [
+    ['🏠','집 house home'], ['🏡','집 정원 house'], ['🏢','빌딩 회사 office'], ['🏫','학교 school'],
+    ['🏥','병원 hospital'], ['🏦','은행 bank'], ['🏪','편의점 가게 store'], ['🏬','백화점 쇼핑몰 mall'],
+    ['🏭','공장 factory'], ['🏨','호텔 hotel'], ['🛏️','침대 bed 잠'], ['🪑','의자 chair'],
+    ['🚪','문 door'], ['🪟','창문 window'], ['🖥️','컴퓨터 데스크탑 pc'], ['💻','노트북 랩탑 컴퓨터 laptop'],
+    ['⌨️','키보드 keyboard'], ['🖱️','마우스 mouse'], ['📱','휴대폰 스마트폰 phone'], ['☎️','전화 phone'],
+    ['📞','전화 수화기 phone'], ['📷','카메라 사진 camera'], ['🎥','비디오 영상 video'], ['🎬','클랩보드 영화 영상 movie'],
+    ['🎤','마이크 노래 mic'], ['🎧','헤드폰 음악 headphones'], ['🖨️','프린터 인쇄 printer'], ['💾','디스크 저장 save'],
+    ['💿','시디 cd'], ['📀','디브이디 dvd'], ['🧳','여행 가방 캐리어 luggage travel'], ['🎒','배낭 가방 backpack'],
+    ['👝','가방 pouch'], ['👜','가방 bag'], ['✈️','비행기 여행 airplane travel'], ['🚗','자동차 차 car'],
+    ['🚕','택시 taxi'], ['🚌','버스 bus'], ['🚆','기차 train'], ['🚇','지하철 subway'],
+    ['🚲','자전거 bike'], ['🛵','스쿠터 scooter'], ['🚢','배 선박 ship'], ['⛵','요트 sailboat'],
+    ['🏝️','섬 휴양지 island'], ['🏖️','해변 휴양지 beach'], ['🗺️','지도 여행 map'], ['🧭','나침반 compass'],
+    ['⛺','텐트 캠핑 tent'], ['🏕️','캠핑 camping'], ['🌉','다리 bridge'], ['🗼','타워 tower'],
+    ['🏰','성 castle'], ['🎡','놀이공원 ferris'], ['🎁','선물 gift'], ['🎈','풍선 balloon']
+  ],
+  nature: [
+    ['🌿','식물 허브 leaf plant'], ['🌱','새싹 싹 seed'], ['🌳','나무 tree'], ['🌲','소나무 tree'],
+    ['🌴','야자수 tree'], ['🍀','클로버 행운 clover'], ['🌸','벚꽃 꽃 flower'], ['🌷','튤립 꽃 flower'],
+    ['🌹','장미 꽃 flower rose'], ['🌺','히비스커스 꽃'], ['🌻','해바라기 꽃 flower'], ['🌼','꽃 flower'],
+    ['🌵','선인장 cactus'], ['🍁','단풍잎 maple'], ['🍂','가을잎 autumn'], ['🌈','무지개 rainbow'],
+    ['☀️','해 햇님 sun'], ['🌞','해 sun'], ['⛅','구름 해 cloudy'], ['☁️','구름 cloud'],
+    ['🌧️','비 rain'], ['⛈️','천둥 폭풍 storm'], ['❄️','눈 겨울 snow'], ['⛄','눈사람 snowman'],
+    ['🌊','파도 바다 wave'], ['💧','물방울 water'], ['🌙','달 moon'], ['🌕','보름달 moon'],
+    ['🌚','달 moon'], ['🪐','행성 planet'], ['🌍','지구 earth'], ['🌎','지구 earth'],
+    ['🌏','지구 earth'], ['🗻','산 mountain'], ['🏔️','산 snow mountain'], ['🌋','화산 volcano'],
+    ['🏞️','국립공원 공원 park'], ['☕','커피 커피숍 coffee'], ['🍵','녹차 차 tea'], ['🍺','맥주 beer'],
+    ['🍷','와인 wine'], ['🍶','사케 sake'], ['🧃','주스 juice'], ['🥤','음료 soda drink'],
+    ['🍎','사과 apple'], ['🍊','귤 오렌지 orange'], ['🍋','레몬 lemon'], ['🍌','바나나 banana'],
+    ['🍉','수박 watermelon'], ['🍇','포도 grape'], ['🍓','딸기 strawberry'], ['🍑','복숭아 peach'],
+    ['🍒','체리 cherry'], ['🥑','아보카도 avocado'], ['🍞','빵 bread'], ['🥐','크루아상 croissant'],
+    ['🍕','피자 pizza'], ['🍔','버거 햄버거 burger'], ['🍜','라면 국수 noodle'], ['🍣','초밥 스시 sushi'],
+    ['🍱','도시락 bento'], ['🍚','밥 rice'], ['🍰','케이크 cake'], ['🍩','도넛 donut'],
+    ['🍪','쿠키 cookie'], ['🍫','초콜릿 chocolate'], ['🍿','팝콘 popcorn'], ['🍯','꿀 honey']
+  ],
+  fun: [
+    ['⚽','축구 soccer'], ['🏀','농구 basketball'], ['⚾','야구 baseball'], ['🎾','테니스 tennis'],
+    ['🏐','배구 volleyball'], ['🏓','탁구 pingpong'], ['🎱','당구 billiard'], ['🎮','게임 패드 game'],
+    ['🕹️','조이스틱 게임 game'], ['🎲','주사위 랜덤 dice random'], ['🎰','슬롯머신 slot'], ['🎨','팔레트 그림 취미 art'],
+    ['🖌️','붓 그림 paint'], ['✏️','연필 필기 pencil'], ['🖊️','펜 필기 pen'], ['🖍️','크레용 crayon'],
+    ['🎵','음표 음악 music'], ['🎶','음표 음악 music'], ['🎼','악보 음악 score'], ['🎸','기타 음악 guitar'],
+    ['🎹','피아노 piano'], ['🎻','바이올린 violin'], ['🥁','드럼 drum'], ['🎭','연극 공연 theater'],
+    ['🎪','서커스 circus'], ['🎢','롤러코스터 coaster'], ['🎠','회전목마 carousel'], ['🧘','명상 요가 yoga'],
+    ['🏃','달리기 run'], ['🚴','자전거 타기 cycling'], ['🏊','수영 swim'], ['⛳','골프 golf'],
+    ['🎣','낚시 fish'], ['♟️','체스 chess'], ['🎳','볼링 bowling'], ['🥋','유도 무술 martial'],
+    ['🏋️','헬스 운동 gym'], ['🤸','체조 cartwheel'], ['🛹','스케이트보드 skate'], ['🛼','롤러스케이트'],
+    ['🧗','등반 climbing'], ['🐶','강아지 개 dog'], ['🐱','고양이 야옹 cat'], ['🐰','토끼 rabbit'],
+    ['🐻','곰 bear'], ['🐼','판다 panda'], ['🦊','여우 fox'], ['🐯','호랑이 tiger'],
+    ['🦁','사자 lion'], ['🐨','코알라 koala'], ['🐷','돼지 pig'], ['🐸','개구리 frog'],
+    ['🐵','원숭이 monkey'], ['🦄','유니콘 unicorn'], ['🐝','벌 bee'], ['🦋','나비 butterfly'],
+    ['🐢','거북이 turtle'], ['🐟','물고기 fish'], ['🐬','돌고래 dolphin'], ['🐳','고래 whale'],
+    ['🦅','독수리 eagle'], ['🦜','앵무새 parrot'], ['🐾','발자국 paw']
+  ]
+};
+const EMOJI_ALL = [];
+const EMOJI_KW = {};
+Object.keys(EMOJI_SETS).forEach(cid => {
+  EMOJI_SETS[cid].forEach(x => {
+    if(!EMOJI_KW[x[0]]){ EMOJI_KW[x[0]] = x[1]; EMOJI_ALL.push({e:x[0], k:x[1], c:cid}); }
+  });
+});
+function emojiKeywords(e){ return EMOJI_KW[e] || ''; }
+function getRecentEmojis(){
+  let arr = LS.get(EMOJI_RECENT_KEY, []);
+  if(!Array.isArray(arr)) return [];
+  const out = [];
+  for(const x of arr){
+    const v = normalizePageIcon(x);
+    if(v && out.indexOf(v) < 0) out.push(v);
+    if(out.length >= EMOJI_RECENT_MAX) break;
+  }
+  return out;
+}
+function pushRecentEmoji(e){
+  const v = normalizePageIcon(e); if(!v) return;
+  const cur = getRecentEmojis().filter(x => x !== v);
+  cur.unshift(v);
+  LS.set(EMOJI_RECENT_KEY, cur.slice(0, EMOJI_RECENT_MAX));
+}
+function isEmojiLikeText(s){
+  const t = String(s == null ? '' : s).trim();
+  if(!t) return false;
+  if(/[\u2190-\u2BFF\u2600-\u27BF]|[\uD800-\uDBFF]/.test(t)) return true;
+  return false;
+}
+function emojiSearchResults(q){
+  const ql = String(q || '').trim().toLowerCase();
+  if(!ql) return [];
+  return EMOJI_ALL.filter(x => x.e === ql || x.k.toLowerCase().indexOf(ql) >= 0);
+}
+function emojiPickerList(st){
+  const q = String(st.q || '').trim();
+  if(q) return {label:'검색 결과', items: emojiSearchResults(q)};
+  const cat = EMOJI_CATS.find(c => c.id === st.tab) || EMOJI_CATS[1];
+  if(cat.id === 'recent') return {label: cat.label, items: getRecentEmojis().map(e => ({e:e, k:emojiKeywords(e), c:'recent'}))};
+  return {label: cat.label, items: (EMOJI_SETS[cat.id] || []).map(x => ({e:x[0], k:x[1], c:cat.id}))};
+}
+function emojiPickerGridHTML(st){
+  const cur = pageIconOf(getPage(st.pageId));
+  const q = String(st.q || '').trim();
+  const list = emojiPickerList(st);
+  const direct = isEmojiLikeText(q);
+  let html = '';
+  if(direct){
+    const em = normalizePageIcon(q);
+    html += `<div class="ec-direct-row"><button type="button" class="ec-direct-btn" data-act="ec-direct" data-emoji="${escA(em)}"><span class="ec-direct-e">${esc(em)}</span><span class="ec-direct-t">입력한 이모지 바로 적용</span><kbd>Enter</kbd></button></div>`;
+  }
+  if(!direct && q && !list.items.length){
+    html += `<div class="ec-empty">「${esc(q)}」에 맞는 이모지가 없어요.<br><span>검색창에 이모지를 붙여넣고 Enter를 누르면 그대로 적용됩니다.</span></div>`;
+    return html;
+  }
+  if(list.items.length){
+    html += `<div class="ec-sec-label">${esc(list.label)}${q ? ' · ' + list.items.length : ''}</div>`;
+    html += `<div class="ec-grid">` + list.items.map(x => `<button type="button" class="ec-btn${cur === x.e ? ' on' : ''}" data-act="ec-pick" data-emoji="${escA(x.e)}" title="${escA(x.k)}" aria-label="${escA(x.k)}">${esc(x.e)}</button>`).join('') + `</div>`;
+  }
+  return html;
+}
+function emojiPickerBodyHTML(st){
+  const q = String(st.q || '').trim();
+  const tabs = EMOJI_CATS.map(c => `<button type="button" class="ec-tab${(!q && st.tab === c.id) ? ' on' : ''}" data-act="ec-tab" data-tab="${c.id}" role="tab" aria-selected="${(!q && st.tab === c.id) ? 'true' : 'false'}" title="${escA(c.label)}" aria-label="${escA(c.label)}">${c.icon}</button>`).join('');
+  return `<div class="ec-tabs" role="tablist" aria-label="이모지 분류">${tabs}</div>${emojiPickerGridHTML(st)}`;
+}
+function emojiPickerHTML(st){
+  const cur = pageIconOf(getPage(st.pageId));
+  return `<div class="ec-top">
+      <input id="ecSearch" class="ec-search-inp" placeholder="이모지 검색 (별·책·돈·하트…) 또는 붙여넣기" aria-label="이모지 검색" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${escA(st.q || '')}">
+      <kbd class="ec-kbd">Esc</kbd>
+    </div>
+    <div class="ec-body" id="ecBody">${emojiPickerBodyHTML(st)}</div>
+    <div class="ec-foot">
+      <button type="button" class="ec-foot-btn" data-act="ec-random" title="랜덤 이모지 적용">🎲 랜덤</button>
+      <button type="button" class="ec-foot-btn" data-act="ec-remove" title="아이콘 제거"${cur ? '' : ' disabled'}>🗑 제거</button>
+    </div>`;
+}
+function closeEmojiPicker(){
+  if(!S.emojiPicker) return;
+  S.emojiPicker = null;
+  const root = document.getElementById('overlayRoot');
+  const el = root && root.querySelector ? root.querySelector('.ec-picker') : null;
+  if(el && el.remove) el.remove();
+}
+function positionEmojiPicker(anchorRect){
+  const pop = document.querySelector('.ec-picker');
+  if(!pop || !anchorRect || !pop.getBoundingClientRect) return;
+  const pr = pop.getBoundingClientRect();
+  const w = pr.width || 352, h = pr.height || 420;
+  let left = anchorRect.left || 0, top = (anchorRect.bottom || 0) + 6;
+  if(left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
+  if(left < 8) left = 8;
+  if(top + h > window.innerHeight - 8) top = Math.max(8, (anchorRect.top || 0) - h - 6);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+function openEmojiPicker(pageId, anchorEl){
+  if(!getPage(pageId)) return false;
+  if(S.emojiPicker && S.emojiPicker.pageId === pageId){ closeEmojiPicker(); return false; }
+  closeEmojiPicker();
+  if(S.popover) closePopover();
+  const rec = getRecentEmojis();
+  S.emojiPicker = {pageId, q:'', tab: rec.length ? 'recent' : 'smile'};
+  const root = document.getElementById('overlayRoot');
+  const r = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl.getBoundingClientRect() : {left:120, top:160, bottom:190};
+  root.insertAdjacentHTML('beforeend', `<div class="popover ec-picker" role="dialog" aria-label="페이지 아이콘 선택" style="left:${Math.max(8, Math.round(r.left || 0))}px;top:${Math.round((r.bottom || 0) + 6)}px">${emojiPickerHTML(S.emojiPicker)}</div>`);
+  positionEmojiPicker(r);
+  setTimeout(() => { const inp = document.getElementById('ecSearch'); if(inp && inp.focus){ try{ inp.focus(); }catch(err){} } }, 30);
+  return true;
+}
+function renderEmojiPickerBody(){
+  const st = S.emojiPicker; if(!st) return;
+  const body = document.getElementById('ecBody');
+  if(!body) return;
+  body.innerHTML = emojiPickerBodyHTML(st);
+  const rm = document.querySelector('.ec-picker [data-act="ec-remove"]');
+  if(rm){ const has = !!pageIconOf(getPage(st.pageId)); rm.disabled = !has; if(rm.setAttribute) rm.setAttribute('aria-disabled', has ? 'false' : 'true'); }
+}
+function applyPageIconFromPicker(emoji, closeAfter){
+  const st = S.emojiPicker; if(!st) return false;
+  const pageId = st.pageId;
+  const val = normalizePageIcon(emoji);
+  const ok = setPageIcon(pageId, val);
+  if(val) pushRecentEmoji(val);
+  if(closeAfter) closeEmojiPicker();
+  else if(ok) renderEmojiPickerBody();
+  return ok;
+}
+function emojiPickerEnter(){
+  const st = S.emojiPicker; if(!st) return false;
+  const q = String(st.q || '').trim();
+  if(!q) return false;
+  if(isEmojiLikeText(q)) return applyPageIconFromPicker(q, true);
+  const first = emojiSearchResults(q)[0];
+  if(first) return applyPageIconFromPicker(first.e, true);
+  return false;
+}
+function emojiPickerRandom(){
+  const st = S.emojiPicker; if(!st) return '';
+  const cur = pageIconOf(getPage(st.pageId));
+  let pick = '';
+  for(let i = 0; i < 16; i++){
+    const cand = EMOJI_ALL[Math.floor(Math.random() * EMOJI_ALL.length)].e;
+    if(cand !== cur){ pick = cand; break; }
+  }
+  if(!pick) pick = EMOJI_ALL[0].e;
+  applyPageIconFromPicker(pick, false);
+  return pick;
+}
+function setPageIcon(pageId, icon){
+  const p = getPage(pageId); if(!p) return false;
+  const prev = pageIconOf(p);
+  const next = normalizePageIcon(icon);
+  if(next === prev) return false;
+  if(H.pageId !== pageId) histEnsure(pageId);
+  histFlush();
+  if(next) p.icon = next; else delete p.icon;
+  savePages();
+  histPushIconEntry(pageId, prev, next);
+  renderSidebar();
+  renderTopbar();
+  if(S.route && S.route.type === 'page' && S.route.pageId === pageId) renderView();
+  else if(S.route && S.route.type === 'home') renderView();
+  return true;
+}
+
+/* ============================================================
    Popover (page menu / block menu)
    ============================================================ */
 function openPopover(st){ S.popover = st; renderPopover(); }
@@ -9237,7 +9875,7 @@ function navigate(route){
   S.route = route;
   clearBlockSelectionState();
   S.stblSel = null;
-  closeSlash(); closePopover(); closeMention(); rtCloseLinkPop();
+  closeSlash(); closePopover(); closeEmojiPicker(); closeMention(); rtCloseLinkPop();
   if(route.type === 'page') histEnsure(route.pageId); else { histCommitPending(); histUpdateUI(); }
   if(window.innerWidth < 900) document.body.classList.remove('sb-open');
   saveSession();
@@ -9500,6 +10138,7 @@ document.addEventListener('click', function(e){
   if(typeof blkDragSuppressClick !== 'undefined' && blkDragSuppressClick){ blkDragSuppressClick = false; e.preventDefault(); return; }
   if(typeof imgResizeSuppressClick !== 'undefined' && imgResizeSuppressClick){ imgResizeSuppressClick = false; e.preventDefault(); return; }
   if(typeof stblResizeSuppressClick !== 'undefined' && stblResizeSuppressClick){ stblResizeSuppressClick = false; e.preventDefault(); return; }
+  if(typeof stblAddDragSuppressClick !== 'undefined' && stblAddDragSuppressClick){ stblAddDragSuppressClick = false; e.preventDefault(); return; }
   /* a plain click anywhere outside a column resizer leaves table range-selection mode */
   if(S.stblSel && !(e.target && e.target.closest && e.target.closest('.stbl-col-resizer'))) clearStblSel();
   /* inline link click: ⌘/Ctrl+click opens · plain click shows link editor / open popover */
@@ -9532,6 +10171,11 @@ document.addEventListener('click', function(e){
     const insidePop = e.target.closest && e.target.closest('.popover');
     const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"], [data-act="mb-color-open"]');
     if(!insidePop && !isTrigger) closePopover();
+  }
+  if(S.emojiPicker){
+    const inEc = e.target.closest && e.target.closest('.ec-picker');
+    const ecTrig = e.target.closest && e.target.closest('[data-act="page-icon-add"], [data-act="page-icon-open"]');
+    if(!inEc && !ecTrig) closeEmojiPicker();
   }
   if(S.slash){
     const inSlash = e.target.closest && e.target.closest('.slash-menu');
@@ -9616,6 +10260,43 @@ document.addEventListener('click', function(e){
     }
     case 'open-settings': openSettings(); break;
     case 'search': openSearch(); break;
+    case 'page-icon-add':
+    case 'page-icon-open': {
+      const pid = el.dataset.page || (S.route.type === 'page' ? S.route.pageId : null);
+      if(pid) openEmojiPicker(pid, el);
+      break;
+    }
+    case 'ec-pick': {
+      const em = el.dataset.emoji || '';
+      if(S.emojiPicker && em) applyPageIconFromPicker(em, true);
+      break;
+    }
+    case 'ec-direct': {
+      const em = el.dataset.emoji || (S.emojiPicker ? S.emojiPicker.q : '');
+      if(S.emojiPicker && em) applyPageIconFromPicker(em, true);
+      break;
+    }
+    case 'ec-tab': {
+      const st = S.emojiPicker; if(!st) break;
+      st.tab = el.dataset.tab || 'smile';
+      st.q = '';
+      const inp = document.getElementById('ecSearch'); if(inp) inp.value = '';
+      renderEmojiPickerBody();
+      break;
+    }
+    case 'ec-random': {
+      if(S.emojiPicker) emojiPickerRandom();
+      break;
+    }
+    case 'ec-remove': {
+      const st = S.emojiPicker; if(!st) break;
+      const pid = st.pageId;
+      setPageIcon(pid, '');
+      closeEmojiPicker();
+      toast('페이지 아이콘을 제거했어요');
+      break;
+    }
+    case 'ec-close': closeEmojiPicker(); break;
     case 'theme': toggleTheme(); break;
     case 'new-task': {
       const preset = {};
@@ -10368,6 +11049,7 @@ view.addEventListener('dragend', () => { clearDragUI(); S.drag = null; showPageD
 view.addEventListener('pointerdown', blkDragDown);
 view.addEventListener('pointerdown', imgResizeDown);
 view.addEventListener('pointerdown', stblResizerDown);
+view.addEventListener('pointerdown', stblAddDragDown);
 document.addEventListener('pointermove', blkDragMove, {passive:false});
 document.addEventListener('pointerup', e => blkDragEnd(e, true));
 document.addEventListener('pointercancel', e => blkDragEnd(e, false));
@@ -10377,6 +11059,9 @@ document.addEventListener('pointercancel', e => imgResizeEnd(e, false));
 document.addEventListener('pointermove', stblResizeMove, {passive:false});
 document.addEventListener('pointerup', e => stblResizeEnd(e, true));
 document.addEventListener('pointercancel', e => stblResizeEnd(e, false));
+document.addEventListener('pointermove', stblAddDragMove, {passive:false});
+document.addEventListener('pointerup', e => stblAddDragEnd(e, true));
+document.addEventListener('pointercancel', e => stblAddDragEnd(e, false));
 document.addEventListener('pointerover', e => {
   const h = e.target && e.target.closest ? e.target.closest('.stbl-col-resizer') : null;
   if(h) stblSetColHot(h, true);
@@ -10665,11 +11350,25 @@ document.addEventListener('beforeinput', function(e){
   if(e.inputType === 'historyUndo') histUndo(); else histRedo();
 }, true);
 
+/* Emoji picker search box (page icon) */
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id === 'ecSearch' && S.emojiPicker){
+    S.emojiPicker.q = e.target.value || '';
+    renderEmojiPickerBody();
+  }
+});
+
 /* ============================================================
    Global keyboard
    ============================================================ */
 document.addEventListener('keydown', e => {
   const k = e.key;
+  if(e.target && e.target.id === 'ecSearch' && S.emojiPicker){
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter'){ e.preventDefault(); emojiPickerEnter(); return; }
+    if(e.key === 'Escape'){ e.preventDefault(); closeEmojiPicker(); return; }
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); return; }
+  }
   if((e.metaKey || e.ctrlKey) && !e.altKey && (k === 'z' || k === 'Z' || k === 'y' || k === 'Y')){
     const t = e.target;
     const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
@@ -10756,6 +11455,7 @@ document.addEventListener('keydown', e => {
     if(fmtState.popOpen){ rtClosePop(); return; }
     if(S.mention){ closeMention(); return; }
     if(S.slash){ closeSlash(); return; }
+    if(S.emojiPicker){ closeEmojiPicker(); return; }
     if(S.popover){ closePopover(); return; }
     if(S.search.open){ closeSearch(); return; }
     if(modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){ closeModal(); return; }
@@ -10874,7 +11574,14 @@ window.__KW = {
   gdStatusView, gdBadgeHTML, syncBadgeHTML, gdModalStatusHTML, gdSetStatus, gdCancelPending,
   gdScheduleSave, gdFlush, gdHandleError, gdSaveNow, gdErrFromRes, gdFetch, gdFindFile, gdDownloadFile,
   gdCreateFile, gdAfterLogin, gdLoadGis, gdRequestToken, gdLogin, gdReconnect, gdPullLatest, gdDisconnect,
-  gdVaultPaneHTML, openDriveModal, gdDefaultTab, gdParkForLocal, fsParkForDrive
+  gdVaultPaneHTML, openDriveModal, gdDefaultTab, gdParkForLocal, fsParkForDrive,
+  pageIconOf, normalizePageIcon, pageIconHTML, setPageIcon, syncMentionIcons, setMentionChipIcon,
+  EMOJI_CATS, EMOJI_ALL, EMOJI_SETS, emojiSearchResults, emojiPickerHTML, emojiPickerBodyHTML, emojiPickerGridHTML,
+  getRecentEmojis, pushRecentEmoji, isEmojiLikeText, openEmojiPicker, closeEmojiPicker, renderEmojiPickerBody,
+  applyPageIconFromPicker, emojiPickerEnter, emojiPickerRandom,
+  histPushIconEntry, histIsIconEntry, histHoldBegin, histHoldEnd,
+  stblAddDragDown, stblAddDragMove, stblAddDragEnd, stblAddDragUnit, stblAddDragNextState, stblTrailColEmpty, stblTrailRowEmpty,
+  stblGetAddDrag: function(){ return stblAddDrag; }, stblGetAddSuppress: function(){ return stblAddDragSuppressClick; }
 };
 
 init();
