@@ -1556,6 +1556,117 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
 .remote-msg .glyph{ width:15px; height:15px; flex:0 0 15px; }
 .remote-btn{ flex:0 0 auto; height:28px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:600; border:1px solid currentColor; }
 .remote-btn.primary{ background:var(--c-amber-fg); color:var(--bg); border-color:transparent; }
+/* ============================================================
+   Phase 2 — Media & block expansion (bookmark · embed · video/audio · pdf/file · code · export)
+   ============================================================ */
+.mb-form{ display:flex; gap:6px; align-items:center; margin:5px 0; flex-wrap:wrap; }
+.mb-url-inp{ flex:1; min-width:160px; height:34px; border:1px solid var(--line); border-radius:6px; padding:0 10px; font-size:13px; background:var(--bg); color:var(--text); outline:none; }
+.mb-url-inp:focus{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.mb-btn{ display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 11px; border:1px solid var(--line); border-radius:6px; background:var(--bg); font-size:12.5px; font-weight:600; white-space:nowrap; color:var(--text); }
+.mb-btn:hover{ background:var(--hover); }
+.mb-btn.primary{ background:var(--blue-btn); color:#fff; border-color:transparent; }
+.mb-btn .glyph{ width:14px; height:14px; }
+.mb-hint{ font-size:11.5px; color:var(--muted); margin:2px 0 8px; line-height:1.5; }
+.mb-cap{ margin:4px 2px 2px; padding:2px 2px; font-size:12.5px; color:var(--muted); border-radius:4px; outline:none; min-height:20px; cursor:text; }
+.mb-cap:focus{ color:var(--text); background:var(--hover); }
+.mb-bar{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:5px; font-size:12px; color:var(--muted); }
+.mb-badge{ display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:999px; background:var(--hover); font-size:11px; font-weight:700; color:var(--muted); }
+.mb-name{ font-size:12.5px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.mb-size{ font-size:11.5px; color:var(--muted); }
+.mb-act{ display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 8px; border:1px solid var(--line); border-radius:6px; font-size:11.5px; font-weight:600; color:var(--text); text-decoration:none; background:var(--bg); white-space:nowrap; }
+.mb-act:hover{ background:var(--hover); }
+.mb-act .glyph{ width:13px; height:13px; color:var(--muted); }
+.blk .mb-act{ color:var(--text); }
+.blk .mb-cap{ text-decoration:none; font-weight:400; }
+/* bookmark card */
+.bm-card{ display:flex; align-items:stretch; gap:10px; margin:5px 0; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); cursor:pointer; }
+.bm-card:hover{ background:var(--hover); }
+.bm-fav{ position:relative; width:32px; height:32px; flex:0 0 32px; border-radius:7px; background:var(--hover); display:grid; place-items:center; overflow:hidden; font-weight:700; font-size:14px; color:var(--muted); }
+.bm-fav img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:var(--bg); padding:6px; }
+.bm-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.bm-title{ font-size:14px; font-weight:600; outline:none; padding:1px 2px; border-radius:4px; cursor:text; word-break:break-word; }
+.bm-desc{ font-size:12.5px; font-weight:400; color:var(--muted); outline:none; padding:1px 2px; border-radius:4px; cursor:text; }
+.bm-title:focus, .bm-desc:focus{ background:var(--hover); }
+.bm-domain{ font-size:11.5px; color:var(--muted); padding:1px 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bm-go{ flex:0 0 28px; align-self:center; width:28px; height:28px; display:grid; place-items:center; border-radius:6px; color:var(--muted); text-decoration:none; }
+.bm-go:hover{ background:var(--bg); color:var(--text); }
+.bm-go .glyph{ width:15px; height:15px; }
+/* embed */
+.embed-wrap{ margin:5px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--callout-bg); }
+.embed-top{ display:flex; align-items:center; gap:6px; padding:6px 8px; background:var(--bg); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.embed-prov{ display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:999px; background:var(--blue-soft); color:var(--blue-text); font-size:11px; font-weight:700; margin-right:auto; }
+.embed-frame{ display:block; width:100%; border:0; background:var(--bg); }
+.embed-frame.embed-ratio{ aspect-ratio:16 / 9; height:auto; }
+.embed-foot{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:6px 8px; background:var(--bg); border-top:1px solid var(--line); }
+.embed-hbtn{ height:24px; padding:0 8px; border:1px solid var(--line); border-radius:5px; font-size:11px; font-weight:600; color:var(--muted); background:var(--bg); }
+.embed-hbtn:hover{ color:var(--text); background:var(--hover); }
+.embed-hbtn.on{ background:var(--blue-soft); color:var(--blue-text); border-color:var(--blue); }
+.embed-note{ width:100%; font-size:11px; color:var(--muted); line-height:1.45; }
+.embed-wrap .mb-cap{ padding:4px 10px 8px; margin:0; }
+/* video / audio */
+.mb-media{ display:block; width:100%; max-height:70vh; margin:5px 0; border-radius:8px; background:#000; }
+.mb-audio-wrap{ margin:5px 0; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--callout-bg); }
+.mb-audio-wrap audio{ width:100%; display:block; margin:4px 0; }
+/* pdf */
+.pdf-wrap{ margin:5px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--bg); }
+.pdf-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px 10px; }
+.pdf-view{ border-top:1px solid var(--line); }
+.pdf-sum{ cursor:pointer; font-size:12px; color:var(--muted); padding:6px 10px; user-select:none; }
+.pdf-frame{ display:block; width:100%; height:520px; max-height:70vh; border:0; background:var(--hover); }
+.pdf-wrap .mb-cap{ padding:4px 10px 8px; margin:0; }
+/* file card */
+.file-wrap{ margin:5px 0; }
+.file-card{ display:flex; align-items:center; gap:10px; margin:5px 0 0; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+.file-ico{ width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:7px; background:var(--hover); color:var(--muted); }
+.file-ico .glyph{ width:17px; height:17px; }
+.file-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.file-name{ font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.file-meta{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); }
+.file-acts{ display:flex; gap:5px; flex:0 0 auto; }
+/* code block */
+.code-wrap{ margin:5px 0; border:1px solid var(--line); border-radius:6px; background:var(--callout-bg); overflow:hidden; }
+.code-bar{ display:flex; align-items:center; gap:4px; padding:4px 6px; border-bottom:1px solid var(--line); background:var(--bg); flex-wrap:wrap; }
+.code-lang{ height:26px; border:1px solid var(--line); border-radius:5px; padding:0 6px; font-size:11.5px; font-weight:600; background:var(--bg); color:var(--text); outline:none; max-width:140px; }
+.code-btn{ height:26px; padding:0 8px; border:1px solid var(--line); border-radius:5px; font-size:11.5px; font-weight:600; color:var(--muted); background:var(--bg); white-space:nowrap; }
+.code-btn:hover{ color:var(--text); background:var(--hover); }
+.code-btn.on{ background:var(--blue-soft); color:var(--blue-text); border-color:var(--blue); }
+.code-btn.ok{ background:var(--c-green-bg); color:var(--c-green-fg); border-color:transparent; }
+.code-wrap .blk-code{ margin:0; border:0; border-radius:0; background:transparent; padding:9px 12px; }
+.code-wrap .blk-code.wrap-on .bt-code{ white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; }
+.code-view{ cursor:text; }
+.code-edit-area{ outline:none; cursor:text; }
+.code-wrap .mb-cap{ padding:4px 12px 8px; margin:0; border-top:1px dashed var(--line); }
+.hl-kw{ color:#8B3EA8; font-weight:600; }
+.hl-str{ color:#2E7D4F; }
+.hl-com{ color:var(--muted); font-style:italic; }
+.hl-num{ color:#B85C00; }
+.hl-tag{ color:#1F6FA8; }
+.hl-attr{ color:#8B3EA8; }
+.hl-lit{ color:#B03A75; }
+:root[data-theme="dark"] .hl-kw{ color:#C79BEA; }
+:root[data-theme="dark"] .hl-str{ color:#8FD3A6; }
+:root[data-theme="dark"] .hl-num{ color:#E5A468; }
+:root[data-theme="dark"] .hl-tag{ color:#7CC3EE; }
+:root[data-theme="dark"] .hl-attr{ color:#C79BEA; }
+:root[data-theme="dark"] .hl-lit{ color:#EE9BC4; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .hl-kw{ color:#C79BEA; }
+  :root:not([data-theme="light"]) .hl-str{ color:#8FD3A6; }
+  :root:not([data-theme="light"]) .hl-num{ color:#E5A468; }
+  :root:not([data-theme="light"]) .hl-tag{ color:#7CC3EE; }
+  :root:not([data-theme="light"]) .hl-attr{ color:#C79BEA; }
+  :root:not([data-theme="light"]) .hl-lit{ color:#EE9BC4; }
+}
+/* URL paste choice popover */
+.url-choice-pop{ position:fixed; z-index:79; width:252px; max-width:calc(100vw - 16px); background:var(--bg); border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:5px; pointer-events:auto; animation:popIn .1s ease; }
+.url-choice-head{ font-size:11px; font-weight:600; color:var(--muted); padding:4px 8px 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* export modal */
+.export-modal{ width:min(640px,100%); }
+.export-tabs{ display:inline-flex; gap:3px; background:var(--hover); border-radius:6px; padding:3px; margin:0 0 8px; }
+.export-preview{ margin:0; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--callout-bg); font-family:var(--mono); font-size:11.5px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; max-height:min(44vh, 360px); overflow:auto; color:var(--text); }
+.export-meta{ display:flex; gap:10px; font-size:11.5px; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
+.export-modal .modal-foot{ flex-wrap:wrap; }
+@media (max-width:560px){ .file-card{ flex-wrap:wrap; } .file-acts{ width:100%; justify-content:flex-end; } .export-modal .modal-foot .btn{ flex:1; } }
 </style>
 </head>
 <body>
@@ -1597,6 +1708,13 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
   <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="glyph-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="glyph-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="glyph-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+  <symbol id="glyph-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="glyph-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="glyph-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></symbol>
+  <symbol id="glyph-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
 </svg>
 <div id="app">
   <aside id="sidebar" aria-label="사이드바"></aside>
@@ -1613,6 +1731,7 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
 <div id="toastRoot"></div>
 <input type="file" id="imgFileInput" accept="image/*" hidden>
 <input type="file" id="coverFileInput" accept="image/*" hidden>
+<input type="file" id="mbFileInput" hidden>
 <div id="pageDropHint" class="page-drop-hint" hidden><span>이미지를 놓으면 페이지에 추가돼요</span></div>
 <script>
 (function(){
@@ -1664,6 +1783,12 @@ const BLOCK_TYPES = [
   {type:'embed_timeline', label:'타임라인', icon:'kw-gantt', hint:'페이지 안에 간트 타임라인 넣기'},
   {type:'embed_chart', label:'도표', icon:'kw-chart', hint:'페이지 안에 차트 · 통계 넣기'},
   {type:'image', label:'이미지', icon:'image', hint:'이미지 업로드 · 캡처 붙여넣기'},
+  {type:'bookmark', label:'북마크', icon:'link', hint:'URL을 링크 카드로 저장'},
+  {type:'embed', label:'임베드', icon:'grid', hint:'YouTube · Vimeo · Figma · 웹 넣기'},
+  {type:'video', label:'영상', icon:'film', hint:'동영상 URL · 내 컴퓨터에서 올리기'},
+  {type:'audio', label:'오디오', icon:'music', hint:'음성 URL · 내 컴퓨터에서 올리기'},
+  {type:'pdf', label:'PDF', icon:'file', hint:'PDF 문서 미리보기 · 다운로드'},
+  {type:'file', label:'파일 첨부', icon:'file', hint:'파일 카드 · 다운로드'},
   {type:'todo', label:'할 일', icon:'check-circle', hint:'체크박스 목록'},
   {type:'bullet', label:'글머리 기호', icon:'list', hint:'불릿 목록 •'},
   {type:'number', label:'번호 매기기', icon:'list', hint:'번호 목록 1. 2. 3.'},
@@ -1693,6 +1818,12 @@ const BLOCK_KEYWORDS = {
   embed_timeline: '타임라인 간트 timeline gantt',
   embed_chart: '도표 차트 통계 그래프 chart graph',
   image: '이미지 사진 그림 image img photo picture 캡처 스크린샷 붙여넣기',
+  bookmark: '북마크 웹북마크 웹 북마크 bookmark 링크 링크카드 url 카드',
+  embed: '임베드 embed 유튜브 youtube 비메오 vimeo 피그마 figma 웹임베드 iframe 퍼가기',
+  video: '영상 비디오 동영상 video mp4 mov webm',
+  audio: '오디오 음성 소리 audio mp3 음악 wav',
+  pdf: 'pdf 피디에프 문서 pdf문서',
+  file: '파일 첨부 파일첨부 첨부파일 file attachment',
   todo: '할일 할 일 todo 체크박스 체크리스트 checklist',
   bullet: '불릿 글머리 글머리기호 목록 bullet list ul',
   number: '번호 번호매기기 숫자 목록 number ordered list ol',
@@ -2317,7 +2448,14 @@ const S = {
   coverDrag: null,
   remoteSync: null,
   trash: null,
-  versions: null
+  versions: null,
+  mediaEditId: null,
+  mbUpload: null,
+  urlChoice: null,
+  codeEdit: null,
+  codeCopied: null,
+  exportPageId: null,
+  exportFormat: 'md'
 };
 
 /* ============================================================
@@ -3312,7 +3450,25 @@ function blockRowHTML(b, opts){
       inner = `<div class="blk-quote"><div class="blk-text bt-quote" contenteditable="true" spellcheck="false" data-ph="${ph('quote')}">${rtBlockHTML(b)}</div></div>`;
       break;
     case 'code':
-      inner = `<pre class="blk-code"><code class="blk-text bt-code" contenteditable="true" spellcheck="false" data-ph="${ph('code')}">${esc(b.text)}</code></pre>`;
+      inner = codeBlockHTML(b);
+      break;
+    case 'bookmark':
+      inner = bookmarkHTML(b);
+      break;
+    case 'embed':
+      inner = embedHTMLBlock(b);
+      break;
+    case 'video':
+      inner = videoHTML(b);
+      break;
+    case 'audio':
+      inner = audioHTML(b);
+      break;
+    case 'pdf':
+      inner = pdfHTML(b);
+      break;
+    case 'file':
+      inner = fileHTML(b);
       break;
     case 'page':
       if(b.pageId && isLivePage(getPage(b.pageId))){
@@ -5663,8 +5819,22 @@ function changeBlockType(pageId, id, type){
     openImagePicker(pageId, id, wasEmpty ? 'new' : 'restore', prev);
     return;
   }
+  if(MB_BLOCK_TYPES[type]){
+    initMediaBlock(b, type);
+    delete b.pageId;
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast(mediaBlockHint(type));
+    return;
+  }
   if(type === 'divider'){ b.type = 'divider'; b.text = ''; delete b.html; }
-  else { b.type = type; if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; } if(type === 'code') delete b.html; }
+  else {
+    const prevType = b.type;
+    b.type = type;
+    if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
+    if(type === 'code'){ delete b.html; delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; }
+    else { delete b.lang; delete b.wrap; }
+    if(MB_BLOCK_TYPES[prevType]){ delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; }
+  }
   delete b.pageId;
   saveBlocks(pageId); renderBlocks(pageId);
   if(type !== 'divider') focusBlock(pageId, id, 'end');
@@ -6944,6 +7114,23 @@ function landOnBlockEl(blkEl, where, key){
      inner blocks of columns are listed in DOM order by blockElsInOrder(), so Arrow keys enter and leave them naturally. */
   if(type === 'simple_table') return landOnSimpleTable(blkEl, where, key);
   if(type === 'embed_db' || type === 'columns') return false;
+  if(type === 'code'){
+    const cbid = blkEl.dataset ? blkEl.dataset.id : '';
+    const cpid = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+    if(!cbid || !cpid) return false;
+    if(S.codeEdit !== cbid) S.codeEdit = cbid;
+    renderBlocks(cpid);
+    focusBlock(cpid, cbid, where || 'end');
+    return true;
+  }
+  if(MB_BLOCK_TYPES[type]){
+    const rowM = blkEl.querySelector(':scope > .blk-row');
+    if(!rowM) return false;
+    const edM = rowM.querySelector('.mb-url-inp, .bm-title, .mb-cap, .mb-act');
+    if(!edM) return false;
+    try{ edM.focus(); }catch(err){ return false; }
+    return true;
+  }
   const row = blkEl.querySelector(':scope > .blk-row');
   if(!row) return false;
   const ed = row.querySelector('.blk-text[contenteditable="true"]');
@@ -7384,6 +7571,14 @@ function applySlashType(type){
     openImagePicker(pageId, b.id, wasEmpty ? 'new' : 'restore', prev);
     return;
   }
+  if(MB_BLOCK_TYPES[type]){
+    initMediaBlock(b, type);
+    saveBlocks(pageId); renderBlocks(pageId);
+    const inp = document.getElementById('mbUrl_' + b.id);
+    if(inp && typeof inp.focus === 'function'){ try{ inp.focus(); }catch(err){} }
+    toast(mediaBlockHint(type));
+    return;
+  }
   if(type === 'divider'){
     b.type = 'divider'; b.text = ''; delete b.html;
     saveBlocks(pageId); renderBlocks(pageId);
@@ -7392,8 +7587,11 @@ function applySlashType(type){
     saveBlocks(pageId); renderBlocks(pageId);
     focusBlock(pageId, nb.id, 'end');
   } else {
+    const prevType = b.type;
     b.type = type;
     if(type === 'code') delete b.html;
+    else { delete b.lang; delete b.wrap; }
+    if(MB_BLOCK_TYPES[prevType] || MB_BLOCK_TYPES[type]){ delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; }
     if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
     saveBlocks(pageId); renderBlocks(pageId);
     focusBlock(pageId, b.id, 'end');
@@ -8796,9 +8994,15 @@ function onBlockKeydown(e){
     if(e.key === 'Escape'){ e.preventDefault(); closeMention(); return; }
   }
   if(b.type === 'code'){
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      codeEditExit(pageId, blockId);
+      return;
+    }
     if(e.key === 'Enter' && e.shiftKey){
       e.preventDefault();
       b.text = el.innerText.replace(/\n$/, '').replace(/\u200B/g, '');
+      S.codeEdit = null;
       const nb = makeBlock('text');
       loc.arr.splice(loc.index + 1, 0, nb);
       saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
@@ -8812,6 +9016,7 @@ function onBlockKeydown(e){
     if(e.key === 'Backspace' && el.innerText.replace(/\n$/, '') === ''){
       e.preventDefault();
       b.type = 'text';
+      S.codeEdit = null;
       saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, blockId, 'end');
       return;
     }
@@ -9741,6 +9946,7 @@ function stripSnapshotImages(snap){
     for(const b of arr){
       if(!b || typeof b !== 'object') continue;
       if(b.type === 'image' && b.src){ delete b.src; b.srcStripped = true; }
+      if((b.type === 'video' || b.type === 'audio' || b.type === 'pdf' || b.type === 'file') && typeof b.url === 'string' && b.url.indexOf('data:') === 0){ delete b.url; b.urlStripped = true; }
       if(Array.isArray(b.children)) stripBlocks(b.children);
       if(Array.isArray(b.columns)) for(const c of b.columns){ if(c && Array.isArray(c.blocks)) stripBlocks(c.blocks); }
     }
@@ -9982,6 +10188,8 @@ function applyRemoteSync(){
   if(S.coverPicker) closeCoverPicker();
   if(S.slash) closeSlash();
   if(S.mention) closeMention();
+  S.mediaEditId = null; S.codeEdit = null; S.urlChoice = null;
+  if(typeof closeUrlChoice === 'function') closeUrlChoice();
   const th = LS.get('kw:theme', '');
   if(th !== S.theme){ S.theme = (th === 'light' || th === 'dark') ? th : ''; applyTheme(); }
   loadStore();
@@ -10000,6 +10208,1389 @@ function onStorageEvent(e){
   if(isEditingNow()){ renderRemoteBar(); return 'deferred'; }
   applyRemoteSync();
   return 'applied';
+}
+
+/* ============================================================
+   Phase 2 — Media & block expansion (bookmark · embed · video/audio · pdf/file · code · export)
+   ============================================================ */
+const MB_BLOCK_TYPES = { bookmark:1, embed:1, video:1, audio:1, pdf:1, file:1 };
+const MB_FIT_LIMIT = 1536 * 1024;   /* 1.5MB — video · audio · pdf */
+const MB_FILE_LIMIT = 1024 * 1024;  /* 1.0MB — general file attachment */
+const MB_DATA_PATH_MAX = 6 * 1024 * 1024;
+
+/* ---- URL guards: http/https only, no whitespace/quotes/control characters ---- */
+function safeHttpUrl(raw){
+  if(typeof raw !== 'string') return '';
+  const s = raw.trim();
+  if(s.length < 9 || s.length > 2048) return '';
+  if(/[\u0000-\u001F\u007F\s<>"'`\\]/.test(s)) return '';
+  if(!/^https?:\/\/[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+(?::\d{1,5})?(?:[/?#][^\s<>"'`\\]*)?$/i.test(s)) return '';
+  return s;
+}
+function urlHostOf(url){
+  const m = /^https?:\/\/([^\/?#]+)/i.exec(String(url || ''));
+  if(!m) return '';
+  return m[1].toLowerCase().replace(/^www\./, '');
+}
+function urlPathOf(url){
+  const m = /^https?:\/\/[^\/?#]+([^?#]*)/i.exec(String(url || ''));
+  return m ? m[1] : '';
+}
+function urlFileName(url, fallback){
+  const p = urlPathOf(url);
+  const seg = p.split('/').filter(Boolean).pop() || '';
+  let s = seg;
+  try{ s = decodeURIComponent(seg); }catch(err){ s = seg; }
+  s = String(s).replace(/[?#].*$/, '').replace(/[\\/:*?"<>|\u0000-\u001F]/g, ' ').trim();
+  return s || fallback || '';
+}
+function fileExtOf(name){
+  const m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : '';
+}
+function safeImageSrc(raw){
+  const s = String(raw == null ? '' : raw).trim();
+  if(!s) return '';
+  if(/^data:image\/(png|jpeg|jpg|gif|webp|bmp|avif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s.length <= MB_DATA_PATH_MAX ? s : '';
+  return safeHttpUrl(s);
+}
+
+/* ---- Embedded data URLs (media · pdf · small attachments) ---- */
+const MB_DATA_BLOCKED_MIME = { 'text/html':1, 'application/xhtml+xml':1, 'image/svg+xml':1, 'text/javascript':1, 'application/javascript':1, 'application/ecmascript':1, 'text/ecmascript':1, 'text/xml':1, 'application/xml':1 };
+function isDataUrl(s){ return typeof s === 'string' && /^data:/i.test(s.trim()); }
+function dataUrlMime(s){ const m = /^data:([^;,]+)/i.exec(String(s || '').trim()); return m ? m[1].toLowerCase() : ''; }
+function dataUrlBytes(s){
+  const str = String(s || '');
+  const i = str.indexOf(',');
+  if(i < 0) return 0;
+  const meta = str.slice(0, i), body = str.slice(i + 1);
+  if(/;base64/i.test(meta)) return Math.floor(body.replace(/\s+/g, '').length * 3 / 4);
+  return body.length;
+}
+function dataUrlAllowed(s, kind){
+  const t = String(s || '').trim();
+  if(t.length > MB_DATA_PATH_MAX) return false;
+  const m = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;charset=[a-z0-9._-]+)?;base64,([A-Za-z0-9+/=\s]+)$/i.exec(t);
+  if(!m) return false;
+  const mime = m[1].toLowerCase();
+  if(kind === 'video') return /^video\/(mp4|webm|ogg|quicktime)$/.test(mime);
+  if(kind === 'audio') return /^audio\/(mpeg|mp3|wav|wave|ogg|mp4|aac|webm|m4a|x-m4a)$/.test(mime);
+  if(kind === 'pdf') return mime === 'application/pdf';
+  if(kind === 'file') return !MB_DATA_BLOCKED_MIME[mime];
+  return false;
+}
+function normalizeMediaSrc(raw, kind){
+  const s = String(raw == null ? '' : raw).trim();
+  if(!s) return '';
+  if(/^data:/i.test(s)) return dataUrlAllowed(s, kind) ? s : '';
+  return safeHttpUrl(s);
+}
+function mediaLimitFor(kind){ return kind === 'file' ? MB_FILE_LIMIT : MB_FIT_LIMIT; }
+function mediaLimitLabel(kind){ return kind === 'file' ? '1MB' : '1.5MB'; }
+function mediaTooBigMsg(kind, size){
+  const lim = mediaLimitLabel(kind);
+  return '파일이 너무 커요 (' + fmtBytes(size) + ' > ' + lim + ') — ' + lim + ' 이하 파일만 페이지에 내장할 수 있어요. 더 큰 파일은 Google Drive·OneDrive 등에 올린 뒤 링크를 붙여넣어 주세요';
+}
+function mediaBlockHint(type){
+  if(type === 'bookmark') return '주소를 붙여넣어 북마크 카드를 만들어 보세요';
+  if(type === 'embed') return 'YouTube · Vimeo · Figma · 웹 페이지 주소를 붙여넣어 보세요';
+  if(type === 'video') return '영상 주소를 넣거나 파일을 올려 보세요';
+  if(type === 'audio') return '오디오 주소를 넣거나 파일을 올려 보세요';
+  if(type === 'pdf') return 'PDF 주소를 넣거나 파일을 올려 보세요';
+  return '파일 링크를 넣거나 파일을 올려 보세요';
+}
+function initMediaBlock(b, type){
+  if(!b) return b;
+  b.type = type;
+  b.text = ''; delete b.html;
+  delete b.rows; delete b.headerRow; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.pageId;
+  delete b.src; delete b.width; delete b.widthPct; delete b.desc; delete b.height;
+  delete b.lang; delete b.wrap;
+  b.url = ''; b.caption = ''; b.name = '';
+  delete b.size; delete b.mime;
+  b.collapsed = false;
+  return b;
+}
+function mediaUrlFormHTML(b, opts){
+  opts = opts || {};
+  const val = opts.value ? String(opts.value) : '';
+  const btnIcon = opts.btnIcon ? G(opts.btnIcon) : '';
+  const upBtn = opts.upload ? `<button type="button" class="mb-btn" data-act="media-upload" data-id="${escA(b.id)}" data-kind="${escA(opts.upload)}">${G('upload')} ${esc(opts.uploadLabel || '파일 올리기')}</button>` : '';
+  return `<div class="mb-form">
+      <input class="mb-url-inp" id="mbUrl_${escA(b.id)}" data-apply-id="${escA(b.id)}" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${escA(opts.placeholder || 'https:// 주소를 붙여넣으세요')}" value="${escA(val)}">
+      <button type="button" class="mb-btn primary" data-act="media-apply" data-id="${escA(b.id)}">${btnIcon}${esc(opts.btn || '넣기')}</button>
+      ${upBtn}
+    </div>${opts.hint ? `<div class="mb-hint">${opts.hint}</div>` : ''}`;
+}
+
+/* ---- Bookmark block ---- */
+function bookmarkDefaultTitle(url){
+  const host = urlHostOf(url);
+  return host || '웹 페이지';
+}
+function bookmarkFaviconURL(url){
+  const host = urlHostOf(url);
+  if(!host) return '';
+  return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+}
+function bookmarkHTML(b){
+  const url = b.url ? safeHttpUrl(b.url) : '';
+  if(!url){
+    return mediaUrlFormHTML(b, {placeholder:'https:// 링크를 붙여넣으세요', btn:'카드 만들기', btnIcon:'link', hint:'제목과 설명은 카드에서 바로 고칠 수 있고, 카드를 누르면 새 탭에서 열려요.'});
+  }
+  const host = urlHostOf(url);
+  const letter = esc((host || '?').charAt(0).toUpperCase());
+  const fav = bookmarkFaviconURL(url);
+  const title = b.title || bookmarkDefaultTitle(url);
+  return `<div class="bm-card" data-act="bm-open" data-id="${escA(b.id)}" role="link" tabindex="0" title="새 탭에서 열기">
+    <span class="bm-fav" aria-hidden="true">${letter}${fav ? `<img class="bm-fav-img" src="${escA(fav)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+    <div class="bm-main">
+      <div class="bm-title" contenteditable="true" spellcheck="false" data-bm-id="${escA(b.id)}" data-bm-field="title" data-ph="제목">${esc(title)}</div>
+      <div class="bm-desc" contenteditable="true" spellcheck="false" data-bm-id="${escA(b.id)}" data-bm-field="desc" data-ph="설명을 입력하세요">${esc(b.desc || '')}</div>
+      <div class="bm-domain">${esc(host)}</div>
+    </div>
+    <a class="bm-go" href="${escA(url)}" target="_blank" rel="noopener noreferrer" title="새 탭에서 열기" aria-label="새 탭에서 열기">${G('external')}</a>
+  </div>`;
+}
+function applyBookmarkUrl(pageId, blockId, raw){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'bookmark') return false;
+  const url = safeHttpUrl(raw);
+  if(!url){ toast('http:// 또는 https://로 시작하는 주소만 북마크할 수 있어요'); return false; }
+  const b = loc.block;
+  histFlush();
+  b.url = url;
+  delete b.html;
+  if(!b.title || !String(b.title).trim()) b.title = bookmarkDefaultTitle(url);
+  b.desc = String(b.desc || '');
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast('북마크 카드를 만들었어요');
+  return true;
+}
+function openBookmarkUrl(url){
+  const u = safeHttpUrl(url);
+  if(!u) return false;
+  try{
+    if(typeof window.open === 'function'){ window.open(u, '_blank', 'noopener,noreferrer'); return true; }
+  }catch(err){}
+  return false;
+}
+
+/* ---- Embed block: YouTube · Vimeo · Figma · generic https ---- */
+function parseYouTubeId(url){
+  const u = safeHttpUrl(url);
+  if(!u) return '';
+  const host = urlHostOf(u);
+  let id = '';
+  if(host === 'youtu.be'){
+    const m = /^https?:\/\/youtu\.be\/([A-Za-z0-9_-]{6,20})(?:[/?#]|$)/i.exec(u);
+    id = m ? m[1] : '';
+  } else if(host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com'){
+    let m = /[?&]v=([A-Za-z0-9_-]{6,20})/.exec(u);
+    if(!m) m = /^https?:\/\/[^\/]+\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,20})(?:[/?#]|$)/i.exec(u);
+    id = m ? m[1] : '';
+  }
+  return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : '';
+}
+function parseVimeoId(url){
+  const u = safeHttpUrl(url);
+  if(!u) return '';
+  const host = urlHostOf(u);
+  if(host !== 'vimeo.com' && host !== 'player.vimeo.com') return '';
+  const m = /\/video\/(\d{6,12})(?:[/?#]|$)/i.exec(u) || /^https?:\/\/[^\/]+\/(\d{6,12})(?:[/?#]|$)/i.exec(u) || /\/(\d{6,12})(?:[/?#]|$)/.exec(u);
+  return m ? m[1] : '';
+}
+function parseFigmaUrl(url){
+  const u = safeHttpUrl(url);
+  if(!u) return '';
+  if(urlHostOf(u) !== 'figma.com') return '';
+  if(!/^https?:\/\/(?:www\.)?figma\.com\/(?:file|design|proto|board|make)\//i.test(u)) return '';
+  return u;
+}
+function embedParse(raw){
+  const url = safeHttpUrl(raw);
+  if(!url) return {provider:'invalid', label:'', src:'', url:''};
+  const yt = parseYouTubeId(url);
+  if(yt) return {provider:'youtube', label:'YouTube', src:'https://www.youtube-nocookie.com/embed/' + yt + '?rel=0', url, id: yt};
+  const vm = parseVimeoId(url);
+  if(vm) return {provider:'vimeo', label:'Vimeo', src:'https://player.vimeo.com/video/' + vm, url, id: vm};
+  const fg = parseFigmaUrl(url);
+  if(fg) return {provider:'figma', label:'Figma', src:'https://www.figma.com/embed?embed_host=share&url=' + encodeURIComponent(fg), url};
+  return {provider:'generic', label:'웹', src:url, url};
+}
+function embedSandbox(info){
+  if(!info || info.provider === 'generic') return 'allow-scripts allow-same-origin allow-popups allow-forms';
+  return 'allow-scripts allow-same-origin allow-popups allow-presentation allow-forms';
+}
+function embedHeightOf(b){
+  const h = Number(b && b.height);
+  if(!isFinite(h) || h <= 0) return 0;
+  return Math.max(180, Math.min(1200, Math.round(h)));
+}
+function embedHeightKey(b){
+  const h = embedHeightOf(b);
+  if(!h) return 'auto';
+  if(h <= 300) return 's';
+  if(h <= 520) return 'm';
+  return 'l';
+}
+function embedHTMLBlock(b){
+  if(!b.url || S.mediaEditId === b.id){
+    const val = (b.url && !S.mediaEditId) ? '' : (b.url && !isDataUrl(b.url) ? b.url : '');
+    return mediaUrlFormHTML(b, {value: val, placeholder:'https://www.youtube.com/watch?v=… · vimeo.com/… · figma.com/… · 웹 페이지', btn:'임베드', btnIcon:'grid', hint:'YouTube · Vimeo · Figma는 자동으로 맞는 플레이어로 바뀌어요. 그 외 주소는 웹 페이지를 그대로 넣으며, 사이트 보안 설정(X-Frame-Options)에 따라 비어 보일 수 있어요.'});
+  }
+  const info = embedParse(b.url);
+  if(info.provider === 'invalid'){
+    return mediaUrlFormHTML(b, {value:'', placeholder:'https:// 주소를 붙여넣으세요', btn:'임베드', btnIcon:'grid', hint:'올바른 https 주소가 아니에요. 주소를 다시 확인해 주세요.'});
+  }
+  const h = embedHeightOf(b);
+  const ratio = (!h && (info.provider === 'youtube' || info.provider === 'vimeo'));
+  const stamp = h ? ` style="height:${h}px"` : (ratio ? '' : ' style="height:420px"');
+  const hk = embedHeightKey(b);
+  const hbtn = (key, label) => `<button type="button" class="embed-hbtn${hk === key ? ' on' : ''}" data-act="embed-height" data-id="${escA(b.id)}" data-h="${key}" aria-pressed="${hk === key ? 'true' : 'false'}">${label}</button>`;
+  return `<div class="embed-wrap" data-embed-id="${escA(b.id)}">
+    <div class="embed-top">
+      <span class="embed-prov">${esc(info.label)}</span>
+      <a class="mb-act" href="${escA(info.url)}" target="_blank" rel="noopener noreferrer">${G('external')} 새 탭에서 열기</a>
+      <button type="button" class="mb-act" data-act="media-url-edit" data-id="${escA(b.id)}">${G('pencil')} URL 변경</button>
+    </div>
+    <iframe class="embed-frame${ratio ? ' embed-ratio' : ''}" src="${escA(info.src)}" sandbox="${embedSandbox(info)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer" title="${escA(b.caption || (info.label + ' 임베드'))}"${stamp}></iframe>
+    <div class="embed-foot">
+      ${hbtn('auto', '자동')}${hbtn('s', '소')}${hbtn('m', '중')}${hbtn('l', '대')}
+      ${info.provider === 'generic' ? '<span class="embed-note">일부 사이트는 보안 정책(X-Frame-Options)으로 임베드가 막혀 빈 화면으로 보일 수 있어요 — ‘새 탭에서 열기’를 눌러 주세요.</span>' : ''}
+    </div>
+    <div class="mb-cap" contenteditable="true" spellcheck="false" data-ph="설명 (선택)" data-cap-id="${escA(b.id)}">${esc(b.caption || '')}</div>
+  </div>`;
+}
+function applyEmbedUrl(pageId, blockId, raw){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'embed') return false;
+  const url = safeHttpUrl(raw);
+  if(!url){ toast('http:// 또는 https://로 시작하는 주소만 임베드할 수 있어요'); return false; }
+  const info = embedParse(url);
+  histFlush();
+  loc.block.url = url;
+  if(S.mediaEditId === blockId) S.mediaEditId = null;
+  saveBlocks(pageId); renderBlocks(pageId);
+  if(info.provider === 'youtube') toast('YouTube 영상으로 임베드했어요');
+  else if(info.provider === 'vimeo') toast('Vimeo 영상으로 임베드했어요');
+  else if(info.provider === 'figma') toast('Figma 디자인으로 임베드했어요');
+  else toast('웹 페이지를 임베드했어요');
+  return true;
+}
+function embedSetHeight(pageId, blockId, key){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'embed') return false;
+  const b = loc.block;
+  const sizes = { s:240, m:420, l:640 };
+  if(key === 'auto' || !sizes[key]) delete b.height;
+  else b.height = sizes[key];
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+
+/* ---- Video / Audio blocks ---- */
+function videoHTML(b){
+  const editing = S.mediaEditId === b.id;
+  const url = b.url || '';
+  const src = (!editing && url) ? normalizeMediaSrc(url, 'video') : '';
+  if(!src){
+    const val = (editing && !isDataUrl(url)) ? url : '';
+    return mediaUrlFormHTML(b, {value: val, placeholder:'https://…/video.mp4 주소 또는 아래에서 파일 올리기', btn:'넣기', btnIcon:'film', upload:'video', uploadLabel:'파일 올리기 (1.5MB 이하)', hint:(url && !editing ? '올바른 영상 주소가 아니에요. ' : '') + 'mp4 · webm · mov 등 직접 주소를 넣거나 1.5MB 이하 파일을 올릴 수 있어요. 큰 파일은 Google Drive·YouTube 링크를 써 주세요.'});
+  }
+  const name = b.name || urlFileName(url, '영상');
+  return `<div class="mb-video-wrap">
+    <video class="mb-media" controls playsinline preload="metadata" src="${escA(src)}"></video>
+    <div class="mb-bar">
+      <span class="mb-badge">VIDEO</span>
+      <span class="mb-name">${esc(name)}</span>
+      ${b.size ? `<span class="mb-size">${esc(fmtBytes(b.size))}</span>` : ''}
+      <a class="mb-act" href="${escA(src)}" target="_blank" rel="noopener noreferrer">${G('external')} 열기</a>
+      <a class="mb-act" href="${escA(src)}" download="${escA(name)}">${G('download')} 다운로드</a>
+      <button type="button" class="mb-act" data-act="media-url-edit" data-id="${escA(b.id)}">${G('pencil')} URL 변경</button>
+    </div>
+    <div class="mb-cap" contenteditable="true" spellcheck="false" data-ph="설명 (선택)" data-cap-id="${escA(b.id)}">${esc(b.caption || '')}</div>
+  </div>`;
+}
+function audioHTML(b){
+  const editing = S.mediaEditId === b.id;
+  const url = b.url || '';
+  const src = (!editing && url) ? normalizeMediaSrc(url, 'audio') : '';
+  if(!src){
+    const val = (editing && !isDataUrl(url)) ? url : '';
+    return mediaUrlFormHTML(b, {value: val, placeholder:'https://…/sound.mp3 주소 또는 아래에서 파일 올리기', btn:'넣기', btnIcon:'music', upload:'audio', uploadLabel:'파일 올리기 (1.5MB 이하)', hint:(url && !editing ? '올바른 오디오 주소가 아니에요. ' : '') + 'mp3 · wav · m4a 등 직접 주소를 넣거나 1.5MB 이하 파일을 올릴 수 있어요. 큰 파일은 Google Drive 등에 올린 링크를 써 주세요.'});
+  }
+  const name = b.name || urlFileName(url, '오디오');
+  return `<div class="mb-audio-wrap">
+    <audio class="mb-media" controls preload="metadata" src="${escA(src)}"></audio>
+    <div class="mb-bar">
+      <span class="mb-badge">AUDIO</span>
+      <span class="mb-name">${esc(name)}</span>
+      ${b.size ? `<span class="mb-size">${esc(fmtBytes(b.size))}</span>` : ''}
+      <a class="mb-act" href="${escA(src)}" target="_blank" rel="noopener noreferrer">${G('external')} 열기</a>
+      <a class="mb-act" href="${escA(src)}" download="${escA(name)}">${G('download')} 다운로드</a>
+      <button type="button" class="mb-act" data-act="media-url-edit" data-id="${escA(b.id)}">${G('pencil')} URL 변경</button>
+    </div>
+    <div class="mb-cap" contenteditable="true" spellcheck="false" data-ph="설명 (선택)" data-cap-id="${escA(b.id)}">${esc(b.caption || '')}</div>
+  </div>`;
+}
+
+/* ---- PDF & file attachment blocks ---- */
+function pdfHTML(b){
+  const editing = S.mediaEditId === b.id;
+  const url = b.url || '';
+  const src = (!editing && url) ? normalizeMediaSrc(url, 'pdf') : '';
+  if(!src){
+    const val = (editing && !isDataUrl(url)) ? url : '';
+    return mediaUrlFormHTML(b, {value: val, placeholder:'https://…/문서.pdf 주소 또는 PDF 파일 올리기', btn:'넣기', btnIcon:'file', upload:'pdf', uploadLabel:'PDF 올리기 (1.5MB 이하)', hint:(url && !editing ? '올바른 주소가 아니거나 허용되지 않는 PDF예요. ' : '') + '외부 PDF 주소나 1.5MB 이하 PDF 파일을 넣으면 아래에서 미리보기·다운로드할 수 있어요.'});
+  }
+  const name = b.name || urlFileName(url, '문서.pdf');
+  return `<div class="pdf-wrap" data-pdf-id="${escA(b.id)}">
+    <div class="pdf-head">
+      <span class="mb-badge">PDF</span>
+      <span class="mb-name">${esc(name)}</span>
+      ${b.size ? `<span class="mb-size">${esc(fmtBytes(b.size))}</span>` : ''}
+      <a class="mb-act" href="${escA(src)}" target="_blank" rel="noopener noreferrer">${G('external')} 새 탭</a>
+      <a class="mb-act" href="${escA(src)}" download="${escA(name)}">${G('download')} 다운로드</a>
+      <button type="button" class="mb-act" data-act="media-url-edit" data-id="${escA(b.id)}">${G('pencil')} URL 변경</button>
+    </div>
+    <details class="pdf-view" open>
+      <summary class="pdf-sum">미리보기 접기 · 펼치기</summary>
+      <iframe class="pdf-frame" src="${escA(src)}" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" loading="lazy" referrerpolicy="no-referrer" title="${escA(name)}"></iframe>
+    </details>
+    <div class="mb-cap" contenteditable="true" spellcheck="false" data-ph="설명 (선택)" data-cap-id="${escA(b.id)}">${esc(b.caption || '')}</div>
+  </div>`;
+}
+function fileHTML(b){
+  const editing = S.mediaEditId === b.id;
+  const url = b.url || '';
+  const src = (!editing && url) ? normalizeMediaSrc(url, 'file') : '';
+  if(!src){
+    const val = (editing && !isDataUrl(url)) ? url : '';
+    return mediaUrlFormHTML(b, {value: val, placeholder:'Google Drive 등에 올린 파일 링크 (https://…)', btn:'링크 넣기', btnIcon:'file', upload:'file', uploadLabel:'파일 올리기 (1MB 이하)', hint:(url && !editing ? '허용되지 않는 파일 형식이에요. ' : '') + '작은 파일(1MB 이하)은 페이지에 내장해 바로 내려받을 수 있어요. 더 큰 파일은 Google Drive·OneDrive에 올린 뒤 공유 링크를 붙여넣어 주세요.'});
+  }
+  const name = b.name || urlFileName(url, '첨부 파일');
+  const ext = fileExtOf(name);
+  const meta = [];
+  if(ext) meta.push(ext.toUpperCase());
+  else if(b.mime) meta.push(String(b.mime).toUpperCase());
+  if(b.size) meta.push(fmtBytes(b.size));
+  else if(!isDataUrl(url)) meta.push(urlHostOf(url) || 'LINK');
+  return `<div class="file-wrap" data-file-id="${escA(b.id)}">
+    <div class="file-card">
+      <span class="file-ico" aria-hidden="true">${G('file')}</span>
+      <div class="file-main">
+        <div class="file-name" title="${escA(name)}">${esc(name)}</div>
+        <div class="file-meta"><span class="mb-badge">${esc(meta.join(' · ') || 'FILE')}</span></div>
+      </div>
+      <div class="file-acts">
+        <a class="mb-act" href="${escA(src)}" target="_blank" rel="noopener noreferrer" title="새 탭에서 열기">${G('external')} 열기</a>
+        <a class="mb-act" href="${escA(src)}" download="${escA(name)}" title="다운로드">${G('download')} 다운로드</a>
+        <button type="button" class="mb-act" data-act="media-url-edit" data-id="${escA(b.id)}" title="URL 변경" aria-label="URL 변경">${G('pencil')}</button>
+      </div>
+    </div>
+    <div class="mb-cap" contenteditable="true" spellcheck="false" data-ph="설명 (선택)" data-cap-id="${escA(b.id)}">${esc(b.caption || '')}</div>
+  </div>`;
+}
+
+/* ---- Media URL apply / edit / upload ---- */
+function mediaApplyUrl(pageId, blockId, raw){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block) return false;
+  const b = loc.block;
+  if(b.type === 'bookmark') return applyBookmarkUrl(pageId, blockId, raw);
+  if(b.type === 'embed') return applyEmbedUrl(pageId, blockId, raw);
+  if(b.type === 'video' || b.type === 'audio' || b.type === 'pdf' || b.type === 'file'){
+    const url = normalizeMediaSrc(raw, b.type);
+    if(!url){ toast('올바른 주소가 아니에요 — https:// 링크를 넣거나 파일을 올려 주세요'); return false; }
+    histFlush();
+    b.url = url;
+    if(!isDataUrl(url)){ b.name = urlFileName(url, b.name || ''); b.size = 0; delete b.mime; }
+    if(S.mediaEditId === blockId) S.mediaEditId = null;
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast(b.type === 'video' ? '영상을 넣었어요' : b.type === 'audio' ? '오디오를 넣었어요' : b.type === 'pdf' ? 'PDF를 넣었어요' : '파일 링크를 넣었어요');
+    return true;
+  }
+  return false;
+}
+function mediaApplyInput(pageId, blockId){
+  const inp = document.getElementById('mbUrl_' + blockId);
+  return mediaApplyUrl(pageId, blockId, inp ? inp.value : '');
+}
+function mediaUrlEdit(pageId, blockId){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || !(MB_BLOCK_TYPES[loc.block.type])) return false;
+  S.mediaEditId = blockId;
+  renderBlocks(pageId);
+  const inp = document.getElementById('mbUrl_' + blockId);
+  if(inp && typeof inp.focus === 'function'){ try{ inp.focus(); }catch(err){} }
+  return true;
+}
+function mediaUploadAccept(kind){
+  if(kind === 'video') return 'video/*';
+  if(kind === 'audio') return 'audio/*';
+  if(kind === 'pdf') return 'application/pdf,.pdf';
+  return '';
+}
+function pickMediaFile(pageId, blockId){
+  const inp = document.getElementById('mbFileInput');
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!inp || !loc || !loc.block || !MB_BLOCK_TYPES[loc.block.type]) return false;
+  S.mbUpload = {pageId, blockId, kind: loc.block.type};
+  try{ inp.accept = mediaUploadAccept(loc.block.type); }catch(err){}
+  try{ inp.value = ''; }catch(err){}
+  try{ if(typeof inp.click === 'function') inp.click(); }catch(err){}
+  return true;
+}
+function applyMediaUpload(pageId, blockId, info){
+  info = info || {};
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block) return {ok:false, reason:'noblock'};
+  const b = loc.block;
+  const kind = b.type;
+  if(!(kind === 'video' || kind === 'audio' || kind === 'pdf' || kind === 'file')) return {ok:false, reason:'noblock'};
+  const dataUrl = String(info.dataUrl || '');
+  const mime = String(info.mime || dataUrlMime(dataUrl) || '').toLowerCase();
+  const size = (typeof info.size === 'number' && isFinite(info.size) && info.size >= 0) ? info.size : dataUrlBytes(dataUrl);
+  const limit = mediaLimitFor(kind);
+  if(!dataUrl || !isDataUrl(dataUrl)){ toast('파일을 읽지 못했어요'); return {ok:false, reason:'noread'}; }
+  if(size > limit || dataUrl.length > limit * 2){
+    toast(mediaTooBigMsg(kind, size));
+    return {ok:false, reason:'toolarge', limit, size};
+  }
+  if(!dataUrlAllowed(dataUrl, kind)){
+    toast('이 형식의 파일은 페이지에 내장할 수 없어요 — Drive 등에 올린 링크를 붙여넣어 주세요');
+    return {ok:false, reason:'badtype'};
+  }
+  histFlush();
+  b.url = dataUrl;
+  const cleanName = String(info.name || '').replace(/[\\/:*?"<>|\u0000-\u001F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  b.name = cleanName || (kind === 'pdf' ? '문서.pdf' : kind === 'video' ? '영상' : kind === 'audio' ? '오디오' : '첨부 파일');
+  b.size = size;
+  b.mime = mime;
+  if(S.mediaEditId === blockId) S.mediaEditId = null;
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast(kind === 'pdf' ? 'PDF를 넣었어요' : kind === 'file' ? '파일을 첨부했어요' : kind === 'video' ? '영상을 넣었어요' : '오디오를 넣었어요');
+  return {ok:true, size, limit};
+}
+const mbFileInputEl = document.getElementById('mbFileInput');
+if(mbFileInputEl && mbFileInputEl.addEventListener){
+  mbFileInputEl.addEventListener('change', () => {
+    const f = mbFileInputEl.files && mbFileInputEl.files[0];
+    const st = S.mbUpload;
+    if(!f || !st) return;
+    const limit = mediaLimitFor(st.kind);
+    if(f.size > limit){
+      toast(mediaTooBigMsg(st.kind, f.size));
+      try{ mbFileInputEl.value = ''; }catch(err){}
+      return;
+    }
+    readFileAsDataURL(f, (dataUrl) => {
+      applyMediaUpload(st.pageId, st.blockId, {dataUrl, name: f.name || '', size: f.size || 0, mime: f.type || ''});
+    });
+    try{ mbFileInputEl.value = ''; }catch(err){}
+  });
+}
+
+/* favicon image failed to load → drop the <img> so the letter monogram stays visible */
+document.addEventListener('error', function(e){
+  const t = e && e.target;
+  if(t && t.classList && t.classList.contains('bm-fav-img')){ try{ t.remove(); }catch(err){} }
+}, true);
+
+/* ---- URL paste choice (single URL pasted into an empty text block) ---- */
+function openUrlChoice(pageId, blockId, url, anchorEl){
+  if(!pageId || !blockId || !safeHttpUrl(url)) return false;
+  let x = 12, y = 80;
+  try{
+    const r = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+    if(r){
+      x = Math.max(8, Math.min(Math.max(8, window.innerWidth - 260), r.left));
+      y = Math.max(8, Math.min(Math.max(8, window.innerHeight - 210), r.bottom + 4));
+    }
+  }catch(err){}
+  S.urlChoice = {pageId, blockId, url, x, y};
+  renderUrlChoice();
+  return true;
+}
+function closeUrlChoice(){
+  if(!S.urlChoice) return;
+  S.urlChoice = null;
+  const root = document.getElementById('overlayRoot');
+  const old = root ? root.querySelector('.url-choice-pop') : null;
+  if(old) old.remove();
+}
+function renderUrlChoice(){
+  const root = document.getElementById('overlayRoot');
+  if(!root) return;
+  const old = root.querySelector('.url-choice-pop');
+  if(old) old.remove();
+  const uc = S.urlChoice;
+  if(!uc) return;
+  const info = embedParse(uc.url);
+  const embedLabel = info.provider === 'youtube' ? 'YouTube 플레이어로 임베드' : info.provider === 'vimeo' ? 'Vimeo 플레이어로 임베드' : info.provider === 'figma' ? 'Figma로 임베드' : '웹 페이지로 임베드';
+  const html = `<div class="url-choice-pop" style="left:${uc.x}px;top:${uc.y}px" role="menu" aria-label="붙여넣은 주소 넣기 방식">
+    <div class="url-choice-head">붙여넣은 주소 · ${esc(urlHostOf(uc.url))}</div>
+    <button type="button" class="pop-item" data-act="url-choice" data-kind="bookmark" role="menuitem">${G('link')} 북마크 카드로 넣기</button>
+    <button type="button" class="pop-item" data-act="url-choice" data-kind="embed" role="menuitem">${G('grid')} ${esc(embedLabel)}</button>
+    <button type="button" class="pop-item" data-act="url-choice" data-kind="link" role="menuitem">${G('pencil')} 주소 그대로 텍스트로 넣기</button>
+  </div>`;
+  if(typeof root.insertAdjacentHTML === 'function') root.insertAdjacentHTML('beforeend', html);
+}
+function applyUrlChoice(kind){
+  const uc = S.urlChoice;
+  if(!uc) return false;
+  const pageId = uc.pageId, blockId = uc.blockId, url = uc.url;
+  closeUrlChoice();
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block) return false;
+  const b = loc.block;
+  const safe = safeHttpUrl(url);
+  if(!safe) return false;
+  if(kind === 'bookmark'){
+    histFlush();
+    initMediaBlock(b, 'bookmark');
+    b.url = safe; b.title = bookmarkDefaultTitle(safe);
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast('북마크 카드를 만들었어요');
+    return true;
+  }
+  if(kind === 'embed'){
+    histFlush();
+    initMediaBlock(b, 'embed');
+    b.url = safe;
+    saveBlocks(pageId); renderBlocks(pageId);
+    const info = embedParse(safe);
+    toast(info.provider === 'youtube' ? 'YouTube 영상으로 임베드했어요' : info.provider === 'vimeo' ? 'Vimeo 영상으로 임베드했어요' : info.provider === 'figma' ? 'Figma 디자인으로 임베드했어요' : '웹 페이지를 임베드했어요');
+    return true;
+  }
+  histFlush();
+  b.type = 'text';
+  b.text = safe;
+  b.html = sanitizeRichHTML('<a href="' + escA(safe) + '" target="_blank" rel="noopener noreferrer">' + esc(safe) + '</a>');
+  saveBlocks(pageId); renderBlocks(pageId);
+  focusBlock(pageId, blockId, 'end');
+  toast('주소를 링크 텍스트로 넣었어요');
+  return true;
+}
+
+/* ---- Code block upgrade: language · highlighting · copy · wrap · caption ---- */
+const CODE_LANGS = [
+  {id:'plain', label:'Plain Text'},
+  {id:'javascript', label:'JavaScript', line:['//'], block:['/*','*/'], str:'"\'`', kw:'abstract arguments async await boolean break byte case catch char class const constructor continue debugger declare default delete do double else enum export extends false finally for from function get if implements import in instanceof int interface let long namespace never new null number of package private protected public readonly return set short static string super switch symbol this throw true try type typeof undefined unknown var void while with yield any', lit:'true false null undefined NaN Infinity'},
+  {id:'typescript', label:'TypeScript', line:['//'], block:['/*','*/'], str:'"\'`', kw:'abstract any as asserts async await boolean break case catch class const constructor continue debugger declare default delete do else enum export extends false finally for from function get if implements import in infer instanceof interface is keyof let module namespace never new null number object of package private protected public readonly return satisfies set static string super switch symbol this throw true try type typeof undefined unique unknown var void while with yield', lit:'true false null undefined NaN Infinity'},
+  {id:'python', label:'Python', line:['#'], block:null, str:'"\'', kw:'and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case', lit:'True False None self cls'},
+  {id:'html', label:'HTML', markup:true},
+  {id:'css', label:'CSS', css:true},
+  {id:'json', label:'JSON', line:[], block:null, str:'"', kw:'', lit:'true false null'},
+  {id:'sql', label:'SQL', line:['--'], block:['/*','*/'], str:'"\'`', ci:true, kw:'select from where insert into values update set delete create table alter drop index view join left right inner outer full on group by order having limit offset as and or not null is in like between distinct union all case when then else end primary key foreign references default unique check constraint count sum avg min max asc desc exists if begin commit rollback transaction grant revoke', lit:'true false null'},
+  {id:'bash', label:'Bash', line:['#'], block:null, str:'"\'', kw:'if then else elif fi for while until do done case esac function in select return exit break continue local export readonly declare typeset unset shift source alias echo printf read cd pwd ls cat grep sed awk find xargs chmod chown mkdir rm cp mv touch curl wget git npm pip sudo apt brew docker', lit:'true false'},
+  {id:'markdown', label:'Markdown', markdown:true},
+  {id:'java', label:'Java', line:['//'], block:['/*','*/'], str:'"\'', kw:'abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield', lit:'true false null'},
+  {id:'cpp', label:'C / C++', line:['//'], block:['/*','*/'], str:'"\'', kw:'auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend goto if inline int long namespace new noexcept nullptr operator private protected public register return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile while', lit:'true false NULL nullptr'},
+  {id:'go', label:'Go', line:['//'], block:['/*','*/'], str:'"\'`', kw:'break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var', lit:'true false nil iota'},
+  {id:'yaml', label:'YAML', line:['#'], block:null, str:'"\'', kw:'', lit:'true false null yes no on off'},
+  {id:'php', label:'PHP', line:['//','#'], block:['/*','*/'], str:'"\'', kw:'abstract and array as break callable case catch class clone const continue declare default do echo else elseif empty enddeclare endfor endforeach endif endswitch endwhile enum extends final finally fn for foreach function global goto if implements include include_once instanceof insteadof interface isset list match namespace new or print private protected public readonly require require_once return static switch throw trait try unset use var while xor yield', lit:'true false null TRUE FALSE NULL'},
+  {id:'ruby', label:'Ruby', line:['#'], block:null, str:'"\'', kw:'alias and begin break case class def do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield require require_relative attr_accessor puts', lit:'true false nil self'}
+];
+const CODE_LANG_MAP = {};
+CODE_LANGS.forEach(l => {
+  CODE_LANG_MAP[l.id] = l;
+  l.kwSet = {};
+  l.litSet = {};
+  const hlNorm = (w) => l.ci ? String(w).toUpperCase() : w;
+  String(l.kw || '').split(/\s+/).forEach(w => { if(w) l.kwSet[hlNorm(w)] = 1; });
+  String(l.lit || '').split(/\s+/).forEach(w => { if(w) l.litSet[hlNorm(w)] = 1; });
+});
+function codeLangOf(b){
+  const id = b && b.lang;
+  return CODE_LANG_MAP[id] ? id : 'plain';
+}
+function hlIsIdentStart(c){ return /[A-Za-z_$]/.test(c); }
+function hlIsIdent(c){ return /[A-Za-z0-9_$]/.test(c); }
+function highlightTagChunk(tag){
+  const m = /^(<\/?)([A-Za-z][A-Za-z0-9:-]*)/.exec(tag);
+  if(!m) return esc(tag);
+  let out = esc(m[1]) + '<span class="hl-tag">' + esc(m[2]) + '</span>';
+  const rest = tag.slice(m[0].length);
+  const re = /(\s+)([A-Za-z_:][-A-Za-z0-9_:.]*)(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)?/g;
+  let last = 0, mm;
+  while((mm = re.exec(rest))){
+    if(mm.index > last) out += esc(rest.slice(last, mm.index));
+    out += esc(mm[1]) + '<span class="hl-attr">' + esc(mm[2]) + '</span>' + esc(mm[3]);
+    if(mm[4]) out += '<span class="hl-str">' + esc(mm[4]) + '</span>';
+    last = re.lastIndex;
+  }
+  if(last < rest.length) out += esc(rest.slice(last));
+  return out;
+}
+function highlightMarkup(src){
+  const out = [];
+  let i = 0;
+  const n = src.length;
+  while(i < n){
+    if(src.substr(i, 4) === '<!--'){
+      const e = src.indexOf('-->', i + 4);
+      const j = e < 0 ? n : e + 3;
+      out.push('<span class="hl-com">' + esc(src.slice(i, j)) + '</span>');
+      i = j; continue;
+    }
+    if(src.substr(i, 2) === '<!'){
+      const e = src.indexOf('>', i);
+      const j = e < 0 ? n : e + 1;
+      out.push('<span class="hl-tag">' + esc(src.slice(i, j)) + '</span>');
+      i = j; continue;
+    }
+    if(src.charAt(i) === '<'){
+      const e = src.indexOf('>', i);
+      const j = e < 0 ? n : e + 1;
+      out.push(highlightTagChunk(src.slice(i, j)));
+      i = j; continue;
+    }
+    let j = src.indexOf('<', i);
+    if(j < 0) j = n;
+    out.push(esc(src.slice(i, j)));
+    i = j;
+  }
+  return out.join('');
+}
+function highlightCSS(src){
+  const out = [];
+  let i = 0;
+  const n = src.length;
+  while(i < n){
+    const c = src.charAt(i);
+    if(src.substr(i, 2) === '/*'){
+      const e = src.indexOf('*/', i + 2);
+      const j = e < 0 ? n : e + 2;
+      out.push('<span class="hl-com">' + esc(src.slice(i, j)) + '</span>');
+      i = j; continue;
+    }
+    if(c === '"' || c === "'"){
+      let j = i + 1;
+      while(j < n){
+        const ch = src.charAt(j);
+        if(ch === '\\'){ j += 2; continue; }
+        if(ch === c){ j++; break; }
+        if(ch === '\n') break;
+        j++;
+      }
+      out.push('<span class="hl-str">' + esc(src.slice(i, j)) + '</span>');
+      i = j; continue;
+    }
+    if(c === '@'){
+      const m = /^@[A-Za-z-]+/.exec(src.slice(i));
+      const w = m ? m[0] : '@';
+      out.push('<span class="hl-kw">' + esc(w) + '</span>');
+      i += w.length; continue;
+    }
+    if(c === '#'){
+      const m = /^#[0-9a-fA-F]{3,8}(?![0-9a-fA-F])/.exec(src.slice(i));
+      if(m){ out.push('<span class="hl-num">' + esc(m[0]) + '</span>'); i += m[0].length; continue; }
+    }
+    if(/[0-9]/.test(c) && !(i > 0 && /[A-Za-z0-9_-]/.test(src.charAt(i - 1)))){
+      const m = /^\d+(?:\.\d+)?(?:[a-z%]+)?/i.exec(src.slice(i));
+      const w = m ? m[0] : c;
+      out.push('<span class="hl-num">' + esc(w) + '</span>');
+      i += w.length; continue;
+    }
+    if(/[A-Za-z_-]/.test(c)){
+      let j = i + 1;
+      while(j < n && /[A-Za-z0-9_-]/.test(src.charAt(j))) j++;
+      const w = src.slice(i, j);
+      let k = j;
+      while(k < n && /\s/.test(src.charAt(k))) k++;
+      if(src.charAt(k) === ':') out.push('<span class="hl-attr">' + esc(w) + '</span>');
+      else out.push(esc(w));
+      i = j; continue;
+    }
+    out.push(esc(c));
+    i++;
+  }
+  return out.join('');
+}
+function mdInlineHeadlight(s){
+  const parts = String(s).split(/(`[^`]*`)/g);
+  return parts.map(p => (/^`[^`]*`$/.test(p) ? '<span class="hl-str">' + esc(p) + '</span>' : esc(p))).join('');
+}
+function highlightMarkdown(src){
+  const lines = String(src).split('\n');
+  const out = lines.map(line => {
+    const h = /^(#{1,6})(\s+)(.*)$/.exec(line);
+    if(h) return '<span class="hl-kw">' + esc(h[1]) + '</span>' + esc(h[2]) + mdInlineHeadlight(h[3]);
+    if(/^\s*(```|~~~)/.test(line)) return '<span class="hl-com">' + esc(line) + '</span>';
+    if(/^\s*>/.test(line)) return '<span class="hl-com">' + esc(line) + '</span>';
+    const lm = /^(\s*)([-*+]|\d+\.)(\s+)(.*)$/.exec(line);
+    if(lm) return esc(lm[1]) + '<span class="hl-kw">' + esc(lm[2]) + '</span>' + esc(lm[3]) + mdInlineHeadlight(lm[4]);
+    return mdInlineHeadlight(line);
+  });
+  return out.join('\n');
+}
+function highlightGeneric(src, lang){
+  const kw = lang.kwSet || {};
+  const lit = lang.litSet || {};
+  const lineStarts = lang.line || [];
+  const block = lang.block || null;
+  const strs = lang.str || '';
+  const out = [];
+  let i = 0;
+  const n = src.length;
+  while(i < n){
+    const c = src.charAt(i);
+    if(block && src.substr(i, block[0].length) === block[0]){
+      const e = src.indexOf(block[1], i + block[0].length);
+      const j = e < 0 ? n : e + block[1].length;
+      out.push('<span class="hl-com">' + esc(src.slice(i, j)) + '</span>');
+      i = j; continue;
+    }
+    let lineHit = '';
+    for(let k = 0; k < lineStarts.length; k++){
+      if(src.substr(i, lineStarts[k].length) === lineStarts[k]){ lineHit = lineStarts[k]; break; }
+    }
+    if(lineHit){
+      let j = src.indexOf('\n', i);
+      if(j < 0) j = n;
+      out.push('<span class="hl-com">' + esc(src.slice(i, j)) + '</span>');
+      i = j; continue;
+    }
+    if(strs.indexOf(c) >= 0){
+      let j = i + 1;
+      while(j < n){
+        const ch = src.charAt(j);
+        if(ch === '\\'){ j += 2; continue; }
+        if(ch === c){ j++; break; }
+        if(ch === '\n' && c !== '`'){ break; }
+        j++;
+      }
+      const chunk = src.slice(i, j);
+      let k2 = j;
+      while(k2 < n && (src.charAt(k2) === ' ' || src.charAt(k2) === '\t')) k2++;
+      const isKey = (src.charAt(k2) === ':' && (lang.id === 'json' || lang.id === 'yaml' || lang.id === 'javascript' || lang.id === 'typescript' || lang.id === 'python'));
+      out.push('<span class="' + (isKey ? 'hl-attr' : 'hl-str') + '">' + esc(chunk) + '</span>');
+      i = j; continue;
+    }
+    if(/[0-9]/.test(c) && !(i > 0 && hlIsIdent(src.charAt(i - 1)))){
+      const m = /^(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(src.slice(i));
+      const chunk = m ? m[0] : c;
+      out.push('<span class="hl-num">' + esc(chunk) + '</span>');
+      i += chunk.length; continue;
+    }
+    if(hlIsIdentStart(c)){
+      let j = i + 1;
+      while(j < n && hlIsIdent(src.charAt(j))) j++;
+      const word = src.slice(i, j);
+      const look = lang.ci ? word.toUpperCase() : word;
+      if(kw[look]) out.push('<span class="hl-kw">' + esc(word) + '</span>');
+      else if(lit[look]) out.push('<span class="hl-lit">' + esc(word) + '</span>');
+      else {
+        let k2 = j;
+        while(k2 < n && src.charAt(k2) === ' ') k2++;
+        if(lang.id === 'yaml' && src.charAt(k2) === ':') out.push('<span class="hl-attr">' + esc(word) + '</span>');
+        else out.push(esc(word));
+      }
+      i = j; continue;
+    }
+    out.push(esc(c));
+    i++;
+  }
+  return out.join('');
+}
+function highlightCode(text, langId){
+  const src = String(text == null ? '' : text);
+  if(!src) return '';
+  const lang = CODE_LANG_MAP[langId];
+  if(!lang || lang.id === 'plain') return esc(src);
+  if(lang.markup) return highlightMarkup(src);
+  if(lang.css) return highlightCSS(src);
+  if(lang.markdown) return highlightMarkdown(src);
+  return highlightGeneric(src, lang);
+}
+function codeBlockHTML(b){
+  const langId = codeLangOf(b);
+  const wrapOn = !!b.wrap;
+  const editing = S.codeEdit === b.id;
+  const copied = S.codeCopied === b.id;
+  const opts = CODE_LANGS.map(l => `<option value="${l.id}"${l.id === langId ? ' selected' : ''}>${esc(l.label)}</option>`).join('');
+  const bar = `<div class="code-bar">
+      <select class="code-lang" data-code-lang="${escA(b.id)}" aria-label="코드 언어">${opts}</select>
+      <button type="button" class="code-btn${copied ? ' ok' : ''}" data-act="code-copy" data-id="${escA(b.id)}" title="코드 복사">${copied ? '복사됨 ✓' : '복사'}</button>
+      <button type="button" class="code-btn${wrapOn ? ' on' : ''}" data-act="code-wrap" data-id="${escA(b.id)}" title="자동 줄바꿈" aria-pressed="${wrapOn ? 'true' : 'false'}">줄바꿈</button>
+      <button type="button" class="code-btn" data-act="code-edit" data-id="${escA(b.id)}" title="코드 편집">${editing ? '편집 중' : '편집'}</button>
+    </div>`;
+  const pre = editing
+    ? `<pre class="blk-code editing${wrapOn ? ' wrap-on' : ''}"><code class="blk-text bt-code code-edit-area" contenteditable="true" spellcheck="false" data-ph="코드를 입력하세요">${esc(b.text || '')}</code></pre>`
+    : `<pre class="blk-code${wrapOn ? ' wrap-on' : ''}"><code class="bt-code code-view" data-act="code-edit" data-id="${escA(b.id)}" title="클릭해서 편집">${highlightCode(b.text || '', langId)}</code></pre>`;
+  return `<div class="code-wrap" data-code-id="${escA(b.id)}">${bar}${pre}<div class="mb-cap code-cap" contenteditable="true" spellcheck="false" data-ph="코드 설명 (선택)" data-cap-id="${escA(b.id)}">${esc(b.caption || '')}</div></div>`;
+}
+function codeSetLang(pageId, blockId, langId){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'code') return false;
+  loc.block.lang = CODE_LANG_MAP[langId] ? langId : 'plain';
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function codeToggleWrap(pageId, blockId){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'code') return false;
+  if(loc.block.wrap) delete loc.block.wrap; else loc.block.wrap = true;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return !!loc.block.wrap;
+}
+function legacyCopy(t){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta);
+    if(typeof ta.select === 'function') ta.select();
+    if(typeof ta.setSelectionRange === 'function'){ try{ ta.setSelectionRange(0, t.length); }catch(err){} }
+    let ok = false;
+    try{ ok = !!document.execCommand('copy'); }catch(err){ ok = false; }
+    try{ ta.remove(); }catch(err){}
+    return ok;
+  }catch(err){ return false; }
+}
+function copyPlainText(text){
+  const t = String(text == null ? '' : text);
+  try{
+    if(typeof navigator !== 'undefined' && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      const p = navigator.clipboard.writeText(t);
+      if(p && typeof p.then === 'function'){ p.then(null, () => { legacyCopy(t); }); }
+      return true;
+    }
+  }catch(err){}
+  return legacyCopy(t);
+}
+function updateCodeCopyButtons(){
+  try{
+    const list = document.querySelectorAll('#blocksList [data-act="code-copy"]');
+    if(!list || typeof list.forEach !== 'function') return;
+    list.forEach(btn => {
+      if(!btn || !btn.dataset) return;
+      const on = S.codeCopied === btn.dataset.id;
+      btn.textContent = on ? '복사됨 ✓' : '복사';
+      if(btn.classList){ if(on) btn.classList.add('ok'); else btn.classList.remove('ok'); }
+    });
+  }catch(err){}
+}
+function codeCopy(pageId, blockId){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'code') return false;
+  const text = String(loc.block.text || '');
+  const ok = copyPlainText(text);
+  if(ok){
+    S.codeCopied = blockId;
+    updateCodeCopyButtons();
+    toast('복사됨 ✓');
+    setTimeout(() => { if(S.codeCopied === blockId){ S.codeCopied = null; updateCodeCopyButtons(); } }, 1600);
+  } else {
+    toast('복사하지 못했어요 — 코드를 길게 눌러 직접 복사해 주세요');
+  }
+  return ok;
+}
+function codeEditEnter(pageId, blockId){
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || loc.block.type !== 'code') return false;
+  const b = loc.block;
+  S.codeEdit = blockId;
+  const blk = document.querySelector('#blocksList .blk[data-id="' + blockId + '"]');
+  const pre = blk ? blk.querySelector('.code-wrap pre.blk-code') : null;
+  if(pre && typeof document.createElement === 'function'){
+    pre.classList.add('editing');
+    pre.innerHTML = '<code class="blk-text bt-code code-edit-area" contenteditable="true" spellcheck="false" data-ph="코드를 입력하세요">' + esc(b.text || '') + '</code>';
+    const codeEl = pre.querySelector('code');
+    if(codeEl && typeof codeEl.focus === 'function'){ try{ codeEl.focus(); placeCaret(codeEl, 'end'); }catch(err){} }
+    const eb = blk.querySelector('[data-act="code-edit"]');
+    if(eb) eb.textContent = '편집 중';
+    return true;
+  }
+  renderBlocks(pageId);
+  focusBlock(pageId, blockId, 'end');
+  return true;
+}
+function codeEditExit(pageId, blockId){
+  if(S.codeEdit !== blockId) return false;
+  S.codeEdit = null;
+  const pid = pageId || ((S.route && S.route.type === 'page') ? S.route.pageId : null);
+  if(!pid) return true;
+  flushBlockSaves();
+  const loc = findBlock(getBlocks(pid), blockId);
+  if(!loc || !loc.block) return true;
+  const b = loc.block;
+  const blk = document.querySelector('#blocksList .blk[data-id="' + blockId + '"]');
+  const pre = blk ? blk.querySelector('.code-wrap pre.blk-code') : null;
+  if(pre && b.type === 'code'){
+    pre.classList.remove('editing');
+    pre.innerHTML = '<code class="bt-code code-view" data-act="code-edit" data-id="' + escA(blockId) + '" title="클릭해서 편집">' + highlightCode(b.text || '', codeLangOf(b)) + '</code>';
+    const eb = blk.querySelector('[data-act="code-edit"]');
+    if(eb) eb.textContent = '편집';
+  } else {
+    renderBlocks(pid);
+  }
+  return true;
+}
+
+/* ---- Export: Markdown · standalone HTML ---- */
+function htmlInlineToMarkdown(html){
+  let s = sanitizeRichHTML(html);
+  if(!s) return '';
+  s = s.replace(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (m, u, t) => '[' + t.replace(/<[^>]+>/g, '') + '](' + u + ')');
+  s = s.replace(/<span class="rt-mention"[^>]*>([\s\S]*?)<\/span>/g, '@$1');
+  s = s.replace(/<(b|strong)>([\s\S]*?)<\/\1>/g, '**$2**');
+  s = s.replace(/<i>([\s\S]*?)<\/i>/g, '*$1*');
+  s = s.replace(/<s>([\s\S]*?)<\/s>/g, '~~$1~~');
+  s = s.replace(/<code>([\s\S]*?)<\/code>/g, '`$1`');
+  s = s.replace(/<br>/g, '\n');
+  s = s.replace(/<[^>]+>/g, '');
+  s = s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  return s;
+}
+function mdInlineOf(b){
+  if(b && typeof b.html === 'string' && b.html){
+    const md = htmlInlineToMarkdown(b.html);
+    if(md) return md;
+  }
+  return String(b && b.text != null ? b.text : '');
+}
+function mdIndent(depth){ return '  '.repeat(Math.max(0, depth || 0)); }
+function mdTableRow(cells){
+  return '| ' + (cells || []).map(c => String(c == null ? '' : c).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>')).join(' | ') + ' |';
+}
+function mdFence(text){
+  const m = String(text || '').match(/`{3,}/g) || [];
+  let maxLen = 2;
+  for(const f of m){ if(f.length > maxLen) maxLen = f.length; }
+  return '`'.repeat(maxLen + 1);
+}
+function blockToMdLines(b, depth, num){
+  const pad = mdIndent(depth);
+  const lines = [];
+  const inline = mdInlineOf(b);
+  switch(b.type){
+    case 'h1': lines.push(pad + '# ' + inline); break;
+    case 'h2': lines.push(pad + '## ' + inline); break;
+    case 'h3': lines.push(pad + '### ' + inline); break;
+    case 'todo': lines.push(pad + '- [' + (b.checked ? 'x' : ' ') + '] ' + inline); break;
+    case 'bullet': lines.push(pad + '- ' + inline); break;
+    case 'number': lines.push(pad + (num || 1) + '. ' + inline); break;
+    case 'toggle': lines.push(pad + '- ' + inline); break;
+    case 'toggle_h1': lines.push(pad + '# ' + inline); break;
+    case 'toggle_h2': lines.push(pad + '## ' + inline); break;
+    case 'toggle_h3': lines.push(pad + '### ' + inline); break;
+    case 'quote': lines.push(pad + '> ' + inline.replace(/\n/g, '\n' + pad + '> ')); break;
+    case 'callout': lines.push(pad + '> 💡 ' + inline.replace(/\n/g, '\n' + pad + '> ')); break;
+    case 'divider': lines.push(pad + '---'); break;
+    case 'code': {
+      const fence = mdFence(b.text);
+      const lang = codeLangOf(b);
+      lines.push(pad + fence + (lang !== 'plain' ? lang : ''));
+      const src = String(b.text || '').split('\n');
+      for(const ln of src) lines.push(ln);
+      lines.push(pad + fence);
+      if(b.caption) lines.push(pad + '_' + String(b.caption).replace(/\n/g, ' ') + '_');
+      break;
+    }
+    case 'image': {
+      const src = safeImageSrc(b.src);
+      if(src) lines.push(pad + '![' + String(b.caption || '').replace(/[\[\]]/g, ' ') + '](' + src + ')');
+      break;
+    }
+    case 'page': {
+      const pg = b.pageId ? getPage(b.pageId) : null;
+      const ttl = (pg && isLivePage(pg)) ? ((pageIconOf(pg) ? pageIconOf(pg) + ' ' : '') + (pg.title || '제목 없음')) : '삭제된 페이지';
+      lines.push(pad + '📄 ' + ttl);
+      break;
+    }
+    case 'bookmark': {
+      const u = safeHttpUrl(b.url);
+      if(u){
+        lines.push(pad + '[' + (b.title || bookmarkDefaultTitle(u)) + '](' + u + ')');
+        if(b.desc) lines.push(pad + '> ' + String(b.desc).replace(/\n/g, ' '));
+      }
+      break;
+    }
+    case 'embed': {
+      const info = embedParse(b.url);
+      if(info.provider !== 'invalid'){
+        const label = info.provider === 'youtube' ? '▶ YouTube' : info.provider === 'vimeo' ? '▶ Vimeo' : info.provider === 'figma' ? 'Figma' : '임베드';
+        lines.push(pad + '[' + label + (b.caption ? ' · ' + String(b.caption).replace(/\n/g, ' ') : '') + '](' + info.url + ')');
+      }
+      break;
+    }
+    case 'video': {
+      const src = normalizeMediaSrc(b.url, 'video');
+      if(src) lines.push(pad + '[🎬 ' + String(b.caption || b.name || '영상').replace(/\n/g, ' ') + '](' + src + ')');
+      break;
+    }
+    case 'audio': {
+      const src = normalizeMediaSrc(b.url, 'audio');
+      if(src) lines.push(pad + '[🔊 ' + String(b.caption || b.name || '오디오').replace(/\n/g, ' ') + '](' + src + ')');
+      break;
+    }
+    case 'pdf': {
+      const src = normalizeMediaSrc(b.url, 'pdf');
+      if(src) lines.push(pad + '[📄 ' + String(b.name || urlFileName(src, '문서.pdf')) + '](' + src + ')');
+      break;
+    }
+    case 'file': {
+      const src = normalizeMediaSrc(b.url, 'file');
+      if(src) lines.push(pad + '[📎 ' + String(b.name || urlFileName(src, '첨부 파일')) + '](' + src + ')');
+      break;
+    }
+    case 'simple_table': {
+      stblNormalize(b);
+      const rows = b.rows || [];
+      if(rows.length){
+        lines.push(pad + mdTableRow(rows[0]));
+        if(b.headerRow) lines.push(pad + mdTableRow(rows[0].map(() => '---')));
+        for(let r = 1; r < rows.length; r++) lines.push(pad + mdTableRow(rows[r]));
+      }
+      break;
+    }
+    case 'columns': {
+      const cols = Array.isArray(b.columns) ? b.columns : [];
+      cols.forEach((c, i) => {
+        if(i > 0) lines.push('');
+        const inner = blockListToMd((c && c.blocks) || [], depth || 0);
+        if(inner) lines.push(inner);
+      });
+      break;
+    }
+    case 'embed_db': {
+      const ttl = b.title || EMBED_VIEW_LABEL[embNormalizeView(b.view)] || '데이터베이스';
+      lines.push(pad + '### ' + ttl);
+      const items = Array.isArray(b.items) ? b.items : [];
+      for(const it of items){
+        if(!it) continue;
+        const meta = [STATUS[it.status] ? STATUS[it.status].label : '', it.startDate || '', (it.endDate && it.endDate !== it.startDate) ? '~ ' + it.endDate : ''].filter(Boolean).join(' · ');
+        lines.push(pad + '- ' + (it.title || '제목 없음') + (meta ? ' (' + meta + ')' : ''));
+      }
+      break;
+    }
+    default: {
+      if(String(inline).trim()) lines.push(pad + inline);
+    }
+  }
+  if(b.type !== 'code' && b.type !== 'image' && b.caption) lines.push(pad + '_' + String(b.caption).replace(/\n/g, ' ') + '_');
+  if(b.children && b.children.length && b.type !== 'columns'){
+    const kids = blockListToMd(b.children, (depth || 0) + 1);
+    if(kids) lines.push(kids);
+  }
+  return lines;
+}
+function blockListToMd(blocks, depth){
+  const out = [];
+  let num = 0;
+  for(const b of (blocks || [])){
+    if(!b) continue;
+    if(b.type === 'number') num++; else num = 0;
+    const lines = blockToMdLines(b, depth || 0, num);
+    for(const l of lines) out.push(l);
+    if(!depth && (b.type === 'simple_table' || b.type === 'code' || b.type === 'columns' || b.type === 'embed_db')) out.push('');
+  }
+  while(out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n');
+}
+function pageToMarkdown(pageId){
+  const p = getPage(pageId);
+  if(!p || !isLivePage(p)) return '';
+  const icon = pageIconOf(p);
+  const out = [];
+  out.push('# ' + (icon ? icon + ' ' : '') + (p.title || '제목 없음'));
+  out.push('');
+  const bm = blockListToMd(getBlocks(pageId), 0);
+  if(bm) out.push(bm);
+  const kids = childrenOf(pageId);
+  if(kids.length){
+    out.push('');
+    out.push('## 하위 페이지');
+    for(const k of kids){
+      const kicon = pageIconOf(k);
+      out.push('- ' + (kicon ? kicon + ' ' : '') + (k.title || '제목 없음'));
+    }
+  }
+  const tasks = linkedTasks(pageId);
+  if(tasks.length){
+    out.push('');
+    out.push('## 연결된 일정');
+    for(const t of tasks){
+      const meta = [STATUS[t.status] ? STATUS[t.status].label : '', taskDateText(t)].filter(Boolean).join(' · ');
+      out.push('- [' + (t.status === 'done' ? 'x' : ' ') + '] ' + (t.title || '제목 없음') + (meta ? ' (' + meta + ')' : ''));
+    }
+  }
+  return out.join('\n').replace(/\s+$/, '') + '\n';
+}
+function expInlineHTML(b){
+  let h = rtBlockHTML(b || {});
+  h = h.replace(/<span class="rt-mention"[^>]*>([\s\S]*?)<\/span>/g, '<span class="mention">@$1</span>');
+  return h;
+}
+function blockListToExportHTML(blocks, depth){
+  let out = '';
+  let num = 0;
+  for(const b of (blocks || [])){
+    if(!b) continue;
+    if(b.type === 'number') num++; else num = 0;
+    out += blockToExportHTML(b, depth || 0, num);
+  }
+  return out;
+}
+function blockToExportHTML(b, depth, num){
+  const inline = expInlineHTML(b);
+  const kids = (b.children && b.children.length) ? blockListToExportHTML(b.children, (depth || 0) + 1) : '';
+  const cap = b.caption ? `<div class="cap">${esc(b.caption)}</div>` : '';
+  switch(b.type){
+    case 'h1': return `<h1>${inline}</h1>` + kids;
+    case 'h2': return `<h2>${inline}</h2>` + kids;
+    case 'h3': return `<h3>${inline}</h3>` + kids;
+    case 'todo': return `<div class="todo"><input type="checkbox" disabled${b.checked ? ' checked' : ''}><span${b.checked ? ' class="done"' : ''}>${inline}</span></div>` + kids;
+    case 'bullet': return `<div class="li"><span class="mk">•</span><span class="li-body">${inline}</span></div>` + kids;
+    case 'number': return `<div class="li"><span class="mk num">${num || 1}.</span><span class="li-body">${inline}</span></div>` + kids;
+    case 'toggle': return `<details${b.collapsed ? '' : ' open'}><summary>${inline}</summary>${kids}</details>`;
+    case 'toggle_h1': return `<details${b.collapsed ? '' : ' open'}><summary class="th1">${inline}</summary>${kids}</details>`;
+    case 'toggle_h2': return `<details${b.collapsed ? '' : ' open'}><summary class="th2">${inline}</summary>${kids}</details>`;
+    case 'toggle_h3': return `<details${b.collapsed ? '' : ' open'}><summary class="th3">${inline}</summary>${kids}</details>`;
+    case 'quote': return `<blockquote>${inline}</blockquote>` + kids;
+    case 'callout': return `<div class="callout"><span>💡</span><div>${inline}</div></div>` + kids;
+    case 'divider': return '<hr>' + kids;
+    case 'code': {
+      const lang = codeLangOf(b);
+      return `<pre class="code"><code${lang !== 'plain' ? ` class="lang-${escA(lang)}"` : ''}>${esc(b.text || '')}</code></pre>` + cap + kids;
+    }
+    case 'image': {
+      const src = safeImageSrc(b.src);
+      if(!src) return cap + kids;
+      return `<figure><img src="${escA(src)}" alt="${escA(b.caption || '')}">${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>` + kids;
+    }
+    case 'page': {
+      const pg = b.pageId ? getPage(b.pageId) : null;
+      const ttl = (pg && isLivePage(pg)) ? ((pageIconOf(pg) ? pageIconOf(pg) + ' ' : '') + (pg.title || '제목 없음')) : '삭제된 페이지';
+      return `<div class="page-link">📄 <span>${esc(ttl)}</span></div>` + kids;
+    }
+    case 'bookmark': {
+      const u = safeHttpUrl(b.url);
+      if(u){
+        return `<a class="bookmark" href="${escA(u)}" target="_blank" rel="noopener noreferrer"><strong>${esc(b.title || bookmarkDefaultTitle(u))}</strong>${b.desc ? `<span>${esc(b.desc)}</span>` : ''}<small>${esc(urlHostOf(u))}</small></a>` + kids;
+      }
+      return kids;
+    }
+    case 'embed': {
+      const info = embedParse(b.url);
+      if(info.provider === 'invalid') return kids;
+      const h = embedHeightOf(b);
+      const style = h ? ` style="height:${h}px"` : ((info.provider === 'youtube' || info.provider === 'vimeo') ? ' style="aspect-ratio:16/9;height:auto"' : ' style="height:420px"');
+      return `<div class="embed"><iframe src="${escA(info.src)}" sandbox="${embedSandbox(info)}" allowfullscreen loading="lazy" referrerpolicy="no-referrer"${style}></iframe></div><div class="cap"><a href="${escA(info.url)}" target="_blank" rel="noopener noreferrer">${esc(info.label)} · 새 탭에서 열기</a>${b.caption ? ' — ' + esc(b.caption) : ''}</div>` + kids;
+    }
+    case 'video': {
+      const src = normalizeMediaSrc(b.url, 'video');
+      if(!src) return kids;
+      return `<video controls playsinline src="${escA(src)}"></video>` + cap + kids;
+    }
+    case 'audio': {
+      const src = normalizeMediaSrc(b.url, 'audio');
+      if(!src) return kids;
+      return `<audio controls src="${escA(src)}"></audio>` + cap + kids;
+    }
+    case 'pdf': {
+      const src = normalizeMediaSrc(b.url, 'pdf');
+      if(!src) return kids;
+      const name = b.name || urlFileName(src, '문서.pdf');
+      return `<div class="pdf"><div class="pdf-head"><strong>📄 ${esc(name)}</strong> <a href="${escA(src)}" target="_blank" rel="noopener noreferrer">새 탭에서 열기</a> <a href="${escA(src)}" download="${escA(name)}">다운로드</a></div><iframe src="${escA(src)}" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" style="height:520px" loading="lazy" referrerpolicy="no-referrer" title="${escA(name)}"></iframe></div>` + cap + kids;
+    }
+    case 'file': {
+      const src = normalizeMediaSrc(b.url, 'file');
+      if(!src) return kids;
+      const name = b.name || urlFileName(src, '첨부 파일');
+      return `<a class="file" href="${escA(src)}" download="${escA(name)}" target="_blank" rel="noopener noreferrer">📎 ${esc(name)}${b.size ? ' (' + esc(fmtBytes(b.size)) + ')' : ''}</a>` + cap + kids;
+    }
+    case 'simple_table': {
+      stblNormalize(b);
+      const rows = b.rows || [];
+      if(!rows.length) return kids;
+      let t = '<div class="tbl-wrap"><table>';
+      rows.forEach((row, ri) => {
+        const tag = (b.headerRow && ri === 0) ? 'th' : 'td';
+        t += '<tr>' + row.map(c => `<${tag}>${esc(String(c == null ? '' : c)).replace(/\n/g, '<br>')}</${tag}>`).join('') + '</tr>';
+      });
+      t += '</table></div>';
+      return t + kids;
+    }
+    case 'columns': {
+      const cols = Array.isArray(b.columns) ? b.columns : [];
+      let h = `<div class="cols cols-${Math.max(2, Math.min(4, cols.length))}">`;
+      cols.forEach(c => { h += `<div class="col">${blockListToExportHTML((c && c.blocks) || [], depth || 0)}</div>`; });
+      h += '</div>';
+      return h + kids;
+    }
+    case 'embed_db': {
+      const ttl = b.title || EMBED_VIEW_LABEL[embNormalizeView(b.view)] || '데이터베이스';
+      let h = `<div class="db"><h4>${esc(ttl)}</h4><ul>`;
+      for(const it of (Array.isArray(b.items) ? b.items : [])){ if(!it) continue; h += `<li>${esc(it.title || '제목 없음')}${it.startDate ? ' <small>' + esc(it.startDate) + '</small>' : ''}</li>`; }
+      h += '</ul></div>';
+      return h + kids;
+    }
+    default: return (inline.trim() ? `<p>${inline}</p>` : '') + kids;
+  }
+}
+function exportHTMLDoc(pageId){
+  const p = getPage(pageId);
+  if(!p || !isLivePage(p)) return '';
+  const icon = pageIconOf(p);
+  const title = (icon ? icon + ' ' : '') + (p.title || '제목 없음');
+  let body = blockListToExportHTML(getBlocks(pageId), 0);
+  const kids = childrenOf(pageId);
+  if(kids.length){
+    body += '<h2>하위 페이지</h2><ul class="subpages">' + kids.map(k => `<li>${esc((pageIconOf(k) ? pageIconOf(k) + ' ' : '') + (k.title || '제목 없음'))}</li>`).join('') + '</ul>';
+  }
+  const tasks = linkedTasks(pageId);
+  if(tasks.length){
+    body += '<h2>연결된 일정</h2><ul class="tasks">' + tasks.map(t => `<li>${t.status === 'done' ? '☑' : '☐'} ${esc(t.title || '제목 없음')}${t.startDate ? ' <small>' + esc(taskDateText(t)) + '</small>' : ''}</li>`).join('') + '</ul>';
+  }
+  const css = `:root{ color-scheme:light dark; }
+body{ margin:0; padding:48px 18px 80px; font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif; font-size:15px; line-height:1.65; color:#2F3437; background:#fff; }
+main{ max-width:760px; margin:0 auto; }
+.exp-title{ font-size:32px; line-height:1.25; letter-spacing:-.02em; margin:0 0 20px; }
+h1{ font-size:26px; line-height:1.3; margin:22px 0 6px; }
+h2{ font-size:20px; line-height:1.35; margin:20px 0 6px; }
+h3{ font-size:16.5px; margin:16px 0 4px; }
+p{ margin:5px 0; }
+a{ color:#2383E2; }
+.li,.todo{ display:flex; gap:8px; align-items:flex-start; margin:3px 0; }
+.todo input{ margin-top:5px; }
+.done{ color:#787774; text-decoration:line-through; }
+.mk{ flex:0 0 auto; min-width:14px; }
+.mk.num{ min-width:22px; text-align:right; }
+.li-body{ flex:1; min-width:0; }
+blockquote{ border-left:3px solid #999; margin:6px 0 6px 2px; padding-left:12px; }
+.callout{ display:flex; gap:8px; background:#F7F7F5; border:1px solid rgba(55,53,47,.09); border-radius:6px; padding:9px 12px; margin:6px 0; }
+hr{ border:0; border-top:1px solid rgba(55,53,47,.16); margin:14px 0; }
+pre.code{ background:#F7F7F5; border:1px solid rgba(55,53,47,.09); border-radius:6px; padding:10px 12px; overflow:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; line-height:1.6; }
+code{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+figure{ margin:10px 0; }
+figure img{ max-width:100%; border-radius:6px; display:block; }
+figcaption, .cap{ font-size:12.5px; color:#787774; margin-top:4px; }
+.bookmark{ display:block; border:1px solid rgba(55,53,47,.12); border-radius:8px; padding:10px 12px; margin:8px 0; text-decoration:none; color:inherit; }
+.bookmark strong{ display:block; font-size:15px; }
+.bookmark span{ display:block; font-size:13px; color:#787774; }
+.bookmark small{ display:block; font-size:12px; color:#787774; margin-top:2px; }
+.embed iframe{ width:100%; border:0; border-radius:8px; display:block; }
+.pdf{ border:1px solid rgba(55,53,47,.12); border-radius:8px; overflow:hidden; margin:8px 0; }
+.pdf-head{ padding:8px 10px; font-size:13px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.pdf iframe{ width:100%; border:0; display:block; background:#eee; }
+.file{ display:inline-block; border:1px solid rgba(55,53,47,.12); border-radius:8px; padding:8px 12px; margin:6px 0; text-decoration:none; color:inherit; font-weight:600; font-size:13.5px; }
+video, audio{ display:block; width:100%; max-height:70vh; border-radius:8px; margin:6px 0; }
+.tbl-wrap{ overflow-x:auto; margin:8px 0; }
+table{ border-collapse:collapse; width:100%; font-size:14px; }
+th, td{ border:1px solid rgba(55,53,47,.14); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ background:#F7F7F5; font-weight:600; }
+.cols{ display:grid; gap:16px; margin:8px 0; }
+.cols-2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.cols-3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.cols-4{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+.col{ min-width:0; }
+details{ margin:4px 0; }
+summary{ cursor:pointer; font-weight:600; }
+summary.th1{ font-size:26px; }
+summary.th2{ font-size:20px; }
+summary.th3{ font-size:16.5px; }
+.page-link{ display:flex; gap:8px; align-items:center; border:1px solid rgba(55,53,47,.12); border-radius:6px; padding:6px 10px; margin:6px 0; font-weight:600; }
+.mention{ background:rgba(35,131,226,.12); border-radius:4px; padding:0 4px; }
+.db{ border:1px solid rgba(55,53,47,.12); border-radius:8px; padding:8px 12px; margin:8px 0; }
+.db h4{ margin:0 0 4px; }
+.db ul{ margin:0; padding-left:18px; }
+.subpages, .tasks{ padding-left:20px; }
+.exp-foot{ margin-top:40px; font-size:12px; color:#787774; border-top:1px solid rgba(55,53,47,.12); padding-top:12px; }
+@media (prefers-color-scheme: dark){
+  body{ color:#EBEBEB; background:#191919; }
+  a{ color:#6FB4EE; }
+  blockquote{ border-color:#666; }
+  .callout, pre.code, th{ background:#222; border-color:rgba(255,255,255,.1); }
+  .done, figcaption, .cap, .bookmark span, .bookmark small, .exp-foot{ color:#9B9B9B; }
+  .bookmark, .pdf, .file, .page-link, .db, th, td{ border-color:rgba(255,255,255,.14); }
+  th{ background:#222; }
+  hr, .exp-foot{ border-color:rgba(255,255,255,.16); }
+  .pdf iframe{ background:#222; }
+}
+@media (max-width:640px){ .cols-3, .cols-4{ grid-template-columns:1fr; } }`;
+  return `<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(title)}</title>\n<style>\n${css}\n</style>\n</head>\n<body>\n<main>\n<h1 class="exp-title">${esc(title)}</h1>\n${body}\n<footer class="exp-foot">${esc(wsName())} · ${esc(todayDS())} 내보냄</footer>\n</main>\n</body>\n</html>\n`;
+}
+function downloadTextFile(name, content, mime){
+  try{
+    const blob = new Blob([content], {type: mime || 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return true;
+  }catch(err){ return false; }
+}
+function exportFileName(pageId, ext){
+  const p = getPage(pageId);
+  const base = String(p && p.title ? p.title : '제목 없음').replace(/[\\/:*?"<>|\u0000-\u001F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '제목 없음';
+  return base + '.' + (ext === 'html' ? 'html' : 'md');
+}
+function exportCurrentPageId(){ return S.exportPageId || ((S.route && S.route.type === 'page') ? S.route.pageId : null); }
+function exportContent(format){
+  const pid = exportCurrentPageId();
+  if(!pid) return '';
+  return format === 'html' ? exportHTMLDoc(pid) : pageToMarkdown(pid);
+}
+function exportCopyMarkdown(){
+  const md = pageToMarkdown(exportCurrentPageId());
+  if(!md) return false;
+  const ok = copyPlainText(md);
+  toast(ok ? 'Markdown을 복사했어요 ✓' : '복사하지 못했어요 — 미리보기에서 직접 선택해 복사해 주세요');
+  return ok;
+}
+function exportDownload(format){
+  const pid = exportCurrentPageId();
+  if(!pid) return false;
+  const html = format === 'html';
+  const content = html ? exportHTMLDoc(pid) : pageToMarkdown(pid);
+  if(!content) return false;
+  const ok = downloadTextFile(exportFileName(pid, html ? 'html' : 'md'), content, html ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8');
+  toast(ok ? (html ? 'HTML 파일로 내보냈어요' : 'Markdown 파일로 내보냈어요') : '내보내기에 실패했어요');
+  return ok;
+}
+function exportModalHTML(pageId){
+  const p = getPage(pageId);
+  if(!p) return '';
+  const fmt = S.exportFormat === 'html' ? 'html' : 'md';
+  const content = fmt === 'html' ? exportHTMLDoc(pageId) : pageToMarkdown(pageId);
+  return `<div class="modal wide export-modal" role="dialog" aria-modal="true" aria-label="내보내기">
+    <div class="modal-head"><h3>내보내기 · ${esc(p.title || '제목 없음')}</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body">
+      <div class="export-tabs" role="tablist" aria-label="미리보기 형식">
+        <button type="button" class="seg-btn${fmt === 'md' ? ' on' : ''}" data-act="export-tab" data-tab="md" role="tab" aria-selected="${fmt === 'md' ? 'true' : 'false'}">Markdown</button>
+        <button type="button" class="seg-btn${fmt === 'html' ? ' on' : ''}" data-act="export-tab" data-tab="html" role="tab" aria-selected="${fmt === 'html' ? 'true' : 'false'}">HTML</button>
+      </div>
+      <pre class="export-preview" id="exportPreview" aria-label="내보내기 미리보기">${esc(content)}</pre>
+      <div class="export-meta"><span>블록 ${countBlocks(getBlocks(pageId))}개</span><span>글자 ${content.length}자</span><span>파일명 ${esc(exportFileName(pageId, fmt))}</span></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-act="export-copy">${G('copy')} Markdown 복사</button>
+      <button type="button" class="btn" data-act="export-download" data-format="md">${G('download')} .md 다운로드</button>
+      <button type="button" class="btn primary" data-act="export-download" data-format="html">${G('download')} .html 다운로드</button>
+    </div>
+  </div>`;
+}
+function renderExportModal(){
+  const pid = exportCurrentPageId();
+  if(!pid) return;
+  openModal(exportModalHTML(pid));
+}
+function openExportModal(pageId){
+  const pid = pageId || ((S.route && S.route.type === 'page') ? S.route.pageId : null);
+  if(!pid || !isLivePage(getPage(pid))) return false;
+  S.exportPageId = pid;
+  S.exportFormat = 'md';
+  renderExportModal();
+  return true;
 }
 
 /* ============================================================
@@ -10064,6 +11655,7 @@ function renderPopover(){
         <button type="button" class="pop-font-btn${curFont === 'mono' ? ' on' : ''}" data-act="pm-action" data-pm="font" data-font="mono">고정폭</button>
       </div>
       <div class="pop-sep"></div>
+      <button class="pop-item" data-act="pm-action" data-pm="export" role="menuitem">${G('download')} 내보내기</button>
       <button class="pop-item" data-act="pm-action" data-pm="versions" role="menuitem">${G('rotate-ccw')} 버전 기록</button>
       <div class="pop-sep"></div>
       <button class="pop-item danger" data-act="pm-action" data-pm="delete" role="menuitem">${G('trash')} 휴지통으로 이동</button>
@@ -10790,7 +12382,9 @@ function navigate(route){
   S.route = route;
   clearBlockSelectionState();
   S.stblSel = null;
+  S.mediaEditId = null; S.codeEdit = null; S.codeCopied = null; S.urlChoice = null;
   closeSlash(); closePopover(); closeEmojiPicker(); closeMention(); rtCloseLinkPop();
+  if(typeof closeUrlChoice === 'function') closeUrlChoice();
   if(typeof closeCoverPicker === 'function') closeCoverPicker();
   if(route.type === 'page') histEnsure(route.pageId); else { histCommitPending(); histUpdateUI(); }
   if(window.innerWidth < 900) document.body.classList.remove('sb-open');
@@ -11107,6 +12701,11 @@ document.addEventListener('click', function(e){
     const inMen = e.target.closest && e.target.closest('.mention-menu');
     const inBlockText = e.target.closest && e.target.closest('.blk-text');
     if(!inMen && !inBlockText) closeMention();
+  }
+  if(S.urlChoice){
+    const inUc = e.target.closest && e.target.closest('.url-choice-pop');
+    const inUcBlock = e.target.closest && e.target.closest('#blocksList .blk-text');
+    if(!inUc && !inUcBlock) closeUrlChoice();
   }
   /* block selection: divider click or handle click selects the block; Shift+click extends a range; clicking elsewhere clears it */
   if(S.route && S.route.type === 'page' && e.target && e.target.closest){
@@ -11469,6 +13068,7 @@ document.addEventListener('click', function(e){
         const f = el.dataset.font || 'sans';
         if(setPagePref(pid, {font: f})) toast(f === 'serif' ? '명조 글꼴로 바꿨어요' : (f === 'mono' ? '고정폭 글꼴로 바꿨어요' : '기본 글꼴로 바꿨어요'));
       } else if(pm === 'versions'){ openVersionsModal(); }
+      else if(pm === 'export'){ openExportModal(pid); }
       break;
     }
     case 'slash-pick': applySlashType(el.dataset.type); break;
@@ -11532,6 +13132,62 @@ document.addEventListener('click', function(e){
       if(loc) openImagePicker(pid, el.dataset.id, 'new', null);
       break;
     }
+    case 'media-apply': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.id) mediaApplyInput(pid, el.dataset.id);
+      break;
+    }
+    case 'media-url-edit': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.id) mediaUrlEdit(pid, el.dataset.id);
+      break;
+    }
+    case 'media-upload': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.id) pickMediaFile(pid, el.dataset.id);
+      break;
+    }
+    case 'embed-height': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.id) embedSetHeight(pid, el.dataset.id, el.dataset.h || 'auto');
+      break;
+    }
+    case 'bm-open': {
+      if(e.target && e.target.closest && e.target.closest('[contenteditable="true"], a[href], button')) break;
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!pid) break;
+      const bloc = findBlock(getBlocks(pid), el.dataset.id);
+      if(bloc && bloc.block) openBookmarkUrl(bloc.block.url);
+      break;
+    }
+    case 'code-copy': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.id) codeCopy(pid, el.dataset.id);
+      break;
+    }
+    case 'code-wrap': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.id) codeToggleWrap(pid, el.dataset.id);
+      break;
+    }
+    case 'code-edit': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!pid || !el.dataset.id) break;
+      if(S.codeEdit === el.dataset.id) codeEditExit(pid, el.dataset.id);
+      else codeEditEnter(pid, el.dataset.id);
+      break;
+    }
+    case 'url-choice': {
+      applyUrlChoice(el.dataset.kind || 'link');
+      break;
+    }
+    case 'export-tab': {
+      S.exportFormat = el.dataset.tab === 'html' ? 'html' : 'md';
+      renderExportModal();
+      break;
+    }
+    case 'export-copy': { exportCopyMarkdown(); break; }
+    case 'export-download': { exportDownload(el.dataset.format === 'html' ? 'html' : 'md'); break; }
     case 'lightbox-close': closeModal(); break;
     case 'lightbox-close-bg': closeModal(); break;
     case 'open-task': if(el.dataset.id) openPeek(el.dataset.id); break;
@@ -11836,11 +13492,37 @@ view.addEventListener('input', e => {
     if(cloc){ cloc.block.caption = String(t.innerText || '').replace(/\n+$/, ''); scheduleBlocksSave(cpage); }
     return;
   }
+  if(t.classList && (t.classList.contains('bm-title') || t.classList.contains('bm-desc'))){
+    const bpage = S.route.pageId; if(!bpage) return;
+    const bmid = t.dataset ? t.dataset.bmId : '';
+    const bloc = findBlock(getBlocks(bpage), bmid);
+    if(bloc && bloc.block.type === 'bookmark'){
+      const fld = t.dataset.bmField === 'desc' ? 'desc' : 'title';
+      bloc.block[fld] = String(t.innerText || '').replace(/\n+$/, '');
+      scheduleBlocksSave(bpage);
+    }
+    return;
+  }
+  if(t.classList && t.classList.contains('mb-cap')){
+    const mp = S.route.pageId; if(!mp) return;
+    const mcid = t.dataset ? t.dataset.capId : '';
+    const mloc = findBlock(getBlocks(mp), mcid);
+    if(mloc && mloc.block && (mloc.block.type === 'code' || MB_BLOCK_TYPES[mloc.block.type])){
+      mloc.block.caption = String(t.innerText || '').replace(/\n+$/, '');
+      scheduleBlocksSave(mp);
+    }
+    return;
+  }
   if(t.classList && t.classList.contains('stbl-cell')){ onStblCellInput(e); return; }
   if(t.classList && t.classList.contains('blk-text')){ onBlockInput(e); return; }
 });
 view.addEventListener('change', e => {
   const id = e.target.id;
+  if(e.target.classList && e.target.classList.contains('code-lang')){
+    const cpid = S.route.type === 'page' ? S.route.pageId : null;
+    if(cpid) codeSetLang(cpid, e.target.dataset.codeLang || '', e.target.value);
+    return;
+  }
   if(id === 'fStatus'){ S.filter.status = e.target.value; saveSession(); renderDBBody(); }
   else if(id === 'fGroup'){ S.filter.group = e.target.value; saveSession(); renderDBBody(); }
   else if(id === 'fPriority'){ S.filter.priority = e.target.value; saveSession(); renderDBBody(); }
@@ -11848,6 +13530,24 @@ view.addEventListener('change', e => {
 view.addEventListener('keydown', e => {
   const t = e.target;
   if(!t) return;
+  if(t.classList && t.classList.contains('mb-url-inp')){
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const up = S.route.type === 'page' ? S.route.pageId : null;
+      const ub = (t.dataset && t.dataset.applyId) || (t.closest && t.closest('.blk') ? t.closest('.blk').dataset.id : '');
+      if(up && ub) mediaApplyUrl(up, ub, t.value);
+    }
+    return;
+  }
+  if(t.classList && (t.classList.contains('bm-title') || t.classList.contains('bm-desc') || t.classList.contains('mb-cap'))){
+    if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){
+      e.preventDefault();
+      try{ t.blur(); }catch(err){}
+      if(S.route.pageId) flushBlockSaves();
+    }
+    return;
+  }
   /* Arrow keys while a block (e.g. image) is selected — move focus to the block above/below */
   if(S.selectedBlockId && t.closest && t.closest('#blocksList')){
     const selBlk = t.closest('.blk');
@@ -11960,6 +13660,20 @@ view.addEventListener('keydown', e => {
 view.addEventListener('focusout', e => {
   if(e.target && e.target.classList && (e.target.classList.contains('blk-text') || e.target.classList.contains('stbl-cell') || e.target.classList.contains('edb-title'))){
     if(S.route.pageId) flushBlockSaves();
+  }
+  if(e.target && e.target.classList && e.target.classList.contains('code-edit-area')){
+    const fpid = S.route.type === 'page' ? S.route.pageId : null;
+    if(!fpid) return;
+    flushBlockSaves();
+    const wrapEl = e.target.closest ? e.target.closest('.code-wrap') : null;
+    const rt = e.relatedTarget;
+    if(wrapEl && rt && rt.closest && rt.closest('.code-wrap') === wrapEl) return;
+    if(S.codeEdit){
+      const ceid = S.codeEdit;
+      const cloc = findBlock(getBlocks(fpid), ceid);
+      if(cloc && cloc.block && cloc.block.type === 'code') codeEditExit(fpid, ceid);
+      else { S.codeEdit = null; renderBlocks(fpid); }
+    }
   }
 });
 
@@ -12111,6 +13825,20 @@ document.addEventListener('paste', function(e){
           }
         }catch(err){ applied = false; }
         if(applied){ e.preventDefault(); return; }
+      }
+      /* single URL pasted into an empty text block → offer bookmark / embed choices */
+      const urlWhole = /^\s*(https?:\/\/[^\s]+)\s*$/.exec(rawTxt);
+      if(urlWhole && isBlkText && !inCode && t.closest && S.route && S.route.type === 'page'){
+        const blkEl0 = t.closest('.blk');
+        const bid0 = blkEl0 && blkEl0.dataset ? blkEl0.dataset.id : '';
+        const loc0 = bid0 ? findBlock(getBlocks(S.route.pageId), bid0) : null;
+        let hasSel0 = false;
+        try{ const sel0 = window.getSelection ? window.getSelection() : null; hasSel0 = !!(sel0 && sel0.rangeCount && !sel0.isCollapsed); }catch(err){}
+        if(loc0 && loc0.block && loc0.block.type === 'text' && !hasSel0 && !String(loc0.block.text || '').trim() && safeHttpUrl(urlWhole[1])){
+          e.preventDefault();
+          openUrlChoice(S.route.pageId, bid0, urlWhole[1], t);
+          return;
+        }
       }
       /* multi-line plain text or markdown → split into individual blocks */
       const parsed = mdParsePaste(rawTxt);
@@ -12598,7 +14326,18 @@ window.__KW = {
   SNAP_KEY, SNAP_MAX, snapDateLabel, fmtBytes, snapBytes, snapshotsAll, listSnapshots, snapshotsWrite, stripSnapshotImages, buildSnapshot,
   addSnapshot, snapshotFind, snapshotMaybeAuto, snapshotRowHTML, snapshotPreviewHTML, openVersionsModal, askRestoreSnapshot, restoreSnapshot,
   deleteSnapshot, snapshotToBackup, downloadSnapshotJSON,
-  storageKeyRelevant, isEditingNow, hideRemoteBar, renderRemoteBar, applyRemoteSync, onStorageEvent
+  storageKeyRelevant, isEditingNow, hideRemoteBar, renderRemoteBar, applyRemoteSync, onStorageEvent,
+  MB_BLOCK_TYPES, MB_FIT_LIMIT, MB_FILE_LIMIT, safeHttpUrl, urlHostOf, urlPathOf, urlFileName, fileExtOf, safeImageSrc,
+  isDataUrl, dataUrlMime, dataUrlBytes, dataUrlAllowed, normalizeMediaSrc, mediaLimitFor, mediaLimitLabel, mediaTooBigMsg, mediaBlockHint, initMediaBlock, mediaUrlFormHTML,
+  bookmarkDefaultTitle, bookmarkFaviconURL, bookmarkHTML, applyBookmarkUrl, openBookmarkUrl,
+  parseYouTubeId, parseVimeoId, parseFigmaUrl, embedParse, embedSandbox, embedHeightOf, embedHeightKey, embedHTMLBlock, applyEmbedUrl, embedSetHeight,
+  videoHTML, audioHTML, pdfHTML, fileHTML, mediaApplyUrl, mediaApplyInput, mediaUrlEdit, mediaUploadAccept, pickMediaFile, applyMediaUpload,
+  openUrlChoice, closeUrlChoice, renderUrlChoice, applyUrlChoice,
+  CODE_LANGS, CODE_LANG_MAP, codeLangOf, highlightCode, highlightMarkup, highlightCSS, highlightMarkdown, highlightGeneric,
+  codeBlockHTML, codeSetLang, codeToggleWrap, copyPlainText, legacyCopy, updateCodeCopyButtons, codeCopy, codeEditEnter, codeEditExit,
+  htmlInlineToMarkdown, mdInlineOf, mdTableRow, mdFence, blockToMdLines, blockListToMd, pageToMarkdown,
+  expInlineHTML, blockToExportHTML, blockListToExportHTML, exportHTMLDoc, downloadTextFile, exportFileName, exportCurrentPageId,
+  exportContent, exportCopyMarkdown, exportDownload, exportModalHTML, renderExportModal, openExportModal
 };
 
 init();
