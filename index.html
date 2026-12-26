@@ -1739,6 +1739,7 @@ function sanitizeRichHTML(html){
   }
   closeTo(0);
   out = out.replace(/(<br>)+$/, '');
+  out = out.replace(/\u200B/g, '');
   let prev;
   do {
     prev = out;
@@ -7279,6 +7280,7 @@ function rtCommitFromDOM(el){
   if(!loc) return;
   let text = el.innerText.replace(/\n$/, '');
   if(text === '\n') text = '';
+  text = text.replace(/\u200B/g, '');
   loc.block.text = text;
   rtStoreHTML(loc.block, el.innerHTML);
   scheduleBlocksSave(pageId);
@@ -7967,7 +7969,7 @@ function mdInlineApply(pageId, blockId, el, match){
   const b = loc.block;
   if(!RT_INLINE_TYPES[b.type]) return false;
   /* 1) commit the literal markdown as its own undo step */
-  const fullText = (el && typeof el.innerText === 'string') ? el.innerText.replace(/\n$/, '') : String(b.text || '');
+  const fullText = ((el && typeof el.innerText === 'string') ? el.innerText.replace(/\n$/, '') : String(b.text || '')).replace(/\u200B/g, '');
   b.text = fullText;
   if(blockSaveTimers[pageId]){ clearTimeout(blockSaveTimers[pageId]); blockSaveTimers[pageId] = null; }
   saveBlocks(pageId);
@@ -7983,8 +7985,15 @@ function mdInlineApply(pageId, blockId, el, match){
           const wrap = document.createElement(match.tag);
           wrap.textContent = match.content;
           rng.insertNode(wrap);
+          /* keep the caret outside the inline element (a zero-width space prevents Chrome from typing inside <b> at block end) */
+          let afterNode = wrap;
+          if(!wrap.nextSibling && wrap.parentNode){
+            const zw = document.createTextNode('\u200B');
+            wrap.parentNode.insertBefore(zw, wrap.nextSibling);
+            afterNode = zw;
+          }
           const nr = document.createRange();
-          nr.setStartAfter(wrap); nr.collapse(true);
+          nr.setStartAfter(afterNode); nr.collapse(true);
           const sel = window.getSelection ? window.getSelection() : null;
           if(sel && sel.removeAllRanges){ sel.removeAllRanges(); sel.addRange(nr); }
           done = true;
@@ -7993,7 +8002,7 @@ function mdInlineApply(pageId, blockId, el, match){
     }catch(err){ done = false; }
   }
   if(done){
-    b.text = String(el.innerText || '').replace(/\n$/, '');
+    b.text = String(el.innerText || '').replace(/\n$/, '').replace(/\u200B/g, '');
     rtStoreHTML(b, el.innerHTML);
     saveBlocks(pageId);
   } else {
@@ -8137,6 +8146,7 @@ function onBlockInput(e){
   if(!loc) return;
   let text = el.innerText.replace(/\n$/, '');
   if(text === '\n') text = '';
+  text = text.replace(/\u200B/g, '');
   loc.block.text = text;
   rtStoreHTML(loc.block, el.innerHTML);
   scheduleBlocksSave(pageId);
