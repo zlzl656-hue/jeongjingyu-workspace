@@ -5831,7 +5831,7 @@ function changeBlockType(pageId, id, type){
     const prevType = b.type;
     b.type = type;
     if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
-    if(type === 'code'){ delete b.html; delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; }
+    if(type === 'code'){ delete b.html; delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; S.codeEdit = id; }
     else { delete b.lang; delete b.wrap; }
     if(MB_BLOCK_TYPES[prevType]){ delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; }
   }
@@ -7589,7 +7589,7 @@ function applySlashType(type){
   } else {
     const prevType = b.type;
     b.type = type;
-    if(type === 'code') delete b.html;
+    if(type === 'code'){ delete b.html; S.codeEdit = b.id; }
     else { delete b.lang; delete b.wrap; }
     if(MB_BLOCK_TYPES[prevType] || MB_BLOCK_TYPES[type]){ delete b.url; delete b.caption; delete b.name; delete b.size; delete b.mime; delete b.desc; delete b.height; }
     if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
@@ -8645,6 +8645,7 @@ function mdApplyMatch(pageId, blockId, match, rest, snapshotText){
   }
   b.type = match.type;
   b.checked = (match.type === 'todo') ? !!match.checked : false;
+  if(b.type === 'code'){ delete b.html; S.codeEdit = blockId; }
   if(isToggleType(b.type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
   saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, blockId, 'end');
   return true;
@@ -8884,8 +8885,9 @@ function pasteBlocksFromMarkdown(pageId, blockId, parsed){
     blocks.push(...newBlocks);
   }
   clearBlockSelectionState();
-  saveBlocks(pageId); renderBlocks(pageId);
   const lastNb = newBlocks[newBlocks.length - 1];
+  if(lastNb && lastNb.type === 'code'){ delete lastNb.html; S.codeEdit = lastNb.id; }
+  saveBlocks(pageId); renderBlocks(pageId);
   if(lastNb && lastNb.type !== 'divider' && lastNb.type !== 'image') focusBlock(pageId, lastNb.id, 'end');
   toast(newBlocks.length + '개 블록을 붙여넣었어요');
   return true;
@@ -10454,7 +10456,7 @@ function embedHTMLBlock(b){
       <a class="mb-act" href="${escA(info.url)}" target="_blank" rel="noopener noreferrer">${G('external')} 새 탭에서 열기</a>
       <button type="button" class="mb-act" data-act="media-url-edit" data-id="${escA(b.id)}">${G('pencil')} URL 변경</button>
     </div>
-    <iframe class="embed-frame${ratio ? ' embed-ratio' : ''}" src="${escA(info.src)}" sandbox="${embedSandbox(info)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer" title="${escA(b.caption || (info.label + ' 임베드'))}"${stamp}></iframe>
+    <iframe class="embed-frame${ratio ? ' embed-ratio' : ''}" src="${escA(info.src)}" sandbox="${embedSandbox(info)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen loading="lazy" referrerpolicy="${info.provider === 'generic' ? 'no-referrer' : 'strict-origin-when-cross-origin'}" title="${escA(b.caption || (info.label + ' 임베드'))}"${stamp}></iframe>
     <div class="embed-foot">
       ${hbtn('auto', '자동')}${hbtn('s', '소')}${hbtn('m', '중')}${hbtn('l', '대')}
       ${info.provider === 'generic' ? '<span class="embed-note">일부 사이트는 보안 정책(X-Frame-Options)으로 임베드가 막혀 빈 화면으로 보일 수 있어요 — ‘새 탭에서 열기’를 눌러 주세요.</span>' : ''}
@@ -11380,7 +11382,7 @@ function blockToExportHTML(b, depth, num){
       if(info.provider === 'invalid') return kids;
       const h = embedHeightOf(b);
       const style = h ? ` style="height:${h}px"` : ((info.provider === 'youtube' || info.provider === 'vimeo') ? ' style="aspect-ratio:16/9;height:auto"' : ' style="height:420px"');
-      return `<div class="embed"><iframe src="${escA(info.src)}" sandbox="${embedSandbox(info)}" allowfullscreen loading="lazy" referrerpolicy="no-referrer"${style}></iframe></div><div class="cap"><a href="${escA(info.url)}" target="_blank" rel="noopener noreferrer">${esc(info.label)} · 새 탭에서 열기</a>${b.caption ? ' — ' + esc(b.caption) : ''}</div>` + kids;
+      return `<div class="embed"><iframe src="${escA(info.src)}" sandbox="${embedSandbox(info)}" allowfullscreen loading="lazy" referrerpolicy="${info.provider === 'generic' ? 'no-referrer' : 'strict-origin-when-cross-origin'}"${style}></iframe></div><div class="cap"><a href="${escA(info.url)}" target="_blank" rel="noopener noreferrer">${esc(info.label)} · 새 탭에서 열기</a>${b.caption ? ' — ' + esc(b.caption) : ''}</div>` + kids;
     }
     case 'video': {
       const src = normalizeMediaSrc(b.url, 'video');
