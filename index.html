@@ -11029,6 +11029,7 @@ function codeSetLang(pageId, blockId, langId){
   if(!loc || !loc.block || loc.block.type !== 'code') return false;
   loc.block.lang = CODE_LANG_MAP[langId] ? langId : 'plain';
   saveBlocks(pageId); renderBlocks(pageId);
+  if(S.codeEdit === blockId) focusBlock(pageId, blockId, 'end');
   return true;
 }
 function codeToggleWrap(pageId, blockId){
@@ -13660,6 +13661,7 @@ view.addEventListener('keydown', e => {
   }
 });
 view.addEventListener('focusout', e => {
+  if(e.target && e.target.isConnected === false) return; /* element was replaced by a re-render — its blur is not a user exit */
   if(e.target && e.target.classList && (e.target.classList.contains('blk-text') || e.target.classList.contains('stbl-cell') || e.target.classList.contains('edb-title'))){
     if(S.route.pageId) flushBlockSaves();
   }
