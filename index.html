@@ -519,6 +519,24 @@ body.img-resizing .blk-img-el{ cursor:ew-resize; }
 .stbl-cell{ position:relative; border:1px solid var(--line); padding:6px 10px; min-width:100px; max-width:min(380px, 72vw); vertical-align:top; outline:none; white-space:pre-wrap; overflow-wrap:anywhere; word-break:keep-all; cursor:text; color:var(--text); background:var(--bg); }
 .stbl-cell:empty::before{ content:none; }
 .stbl-cell.stbl-head{ background:var(--callout-bg); font-weight:600; }
+.stbl-cell.stbl-headcol{ background:var(--callout-bg); font-weight:600; }
+.stbl-cell.stbl-head.stbl-bg-gray, .stbl-cell.stbl-bg-gray{ background:var(--rt-gray-bg); }
+.stbl-cell.stbl-bg-brown{ background:var(--rt-brown-bg); }
+.stbl-cell.stbl-bg-orange{ background:var(--rt-orange-bg); }
+.stbl-cell.stbl-bg-yellow{ background:var(--rt-yellow-bg); }
+.stbl-cell.stbl-bg-green{ background:var(--rt-green-bg); }
+.stbl-cell.stbl-bg-blue{ background:var(--rt-blue-bg); }
+.stbl-cell.stbl-bg-purple{ background:var(--rt-purple-bg); }
+.stbl-cell.stbl-bg-pink{ background:var(--rt-pink-bg); }
+.stbl-cell.stbl-fg-gray{ color:var(--rt-gray-fg); }
+.stbl-cell.stbl-fg-brown{ color:var(--rt-brown-fg); }
+.stbl-cell.stbl-fg-orange{ color:var(--rt-orange-fg); }
+.stbl-cell.stbl-fg-yellow{ color:var(--rt-yellow-fg); }
+.stbl-cell.stbl-fg-green{ color:var(--rt-green-fg); }
+.stbl-cell.stbl-fg-blue{ color:var(--rt-blue-fg); }
+.stbl-cell.stbl-fg-purple{ color:var(--rt-purple-fg); }
+.stbl-cell.stbl-fg-pink{ color:var(--rt-pink-fg); }
+.stbl-cell.stbl-merged{ z-index:1; }
 .stbl-cell:focus{ box-shadow:inset 0 0 0 2px var(--blue); }
 .stbl-addcol{ align-self:stretch; width:24px; flex:0 0 24px; display:grid; place-items:center; color:var(--muted); border-radius:4px; opacity:0; transition:opacity .12s, background .12s; }
 .stbl-addcol:hover{ background:var(--hover); color:var(--text); }
@@ -558,6 +576,33 @@ body.stbl-resizing .stbl-col-resizer::after{ opacity:.3; }
 .stbl-cell.stbl-sel-bottom{ --sbb:2px; }
 .stbl-cell.stbl-sel-left{ --sbl:2px; }
 .stbl-cell.stbl-sel-right{ --sbr:2px; }
+
+/* ---- simple_table: middle row/column handles · cell menu · selection toolbar · merge ---- */
+.stbl-cell-more, .stbl-cmore{ position:absolute; top:2px; right:9px; width:18px; height:18px; display:grid; place-items:center; border-radius:4px; color:var(--muted); opacity:0; pointer-events:none; transition:opacity .12s, background .12s; z-index:5; }
+.stbl-cmore .glyph{ width:12px; height:12px; }
+.stbl-cell:hover > .stbl-cmore, .stbl-cell:focus-within > .stbl-cmore{ opacity:.85; pointer-events:auto; }
+.stbl-cmore:hover{ background:var(--hover); color:var(--text); opacity:1; }
+.stbl-row-grip, .stbl-col-grip{ position:absolute; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .12s, background .12s; background:var(--bg); border:1px solid var(--line); border-radius:3px; box-shadow:var(--shadow-sm); cursor:grab; touch-action:none; z-index:6; }
+.stbl-row-grip{ left:1px; top:50%; transform:translateY(-50%); width:8px; height:22px; }
+.stbl-row-grip::before{ content:''; width:2px; height:12px; background-image:radial-gradient(var(--muted) 1px, transparent 1.2px); background-size:2px 4px; }
+.stbl-col-grip{ top:1px; left:50%; transform:translateX(-50%); width:22px; height:8px; }
+.stbl-col-grip::before{ content:''; height:2px; width:12px; background-image:radial-gradient(var(--muted) 1px, transparent 1.2px); background-size:4px 2px; }
+.stbl-cell.stbl-r-hot > .stbl-row-grip, .stbl-cell.stbl-c-hot > .stbl-col-grip, .stbl-cell:focus > .stbl-row-grip, .stbl-cell:focus > .stbl-col-grip{ opacity:1; pointer-events:auto; }
+.stbl-row-grip:hover, .stbl-col-grip:hover{ background:var(--hover); }
+.stbl-row-grip.dragging, .stbl-col-grip.dragging{ opacity:1; background:var(--blue-soft); border-color:var(--blue); }
+body.stbl-moving{ user-select:none; -webkit-user-select:none; cursor:grabbing; }
+body.stbl-moving *{ cursor:grabbing !important; }
+.stbl-drop-line{ position:fixed; z-index:95; background:var(--blue); border-radius:2px; pointer-events:none; box-shadow:0 0 0 1px rgba(35,131,226,.25); }
+.stbl-drop-line.row{ height:3px; }
+.stbl-drop-line.col{ width:3px; }
+.stbl-selbar{ position:absolute; top:-13px; left:0; display:flex; align-items:center; gap:2px; padding:2px 4px; background:var(--bg); border:1px solid var(--line); border-radius:7px; box-shadow:var(--shadow-sm); font-size:11.5px; opacity:0; pointer-events:none; transition:opacity .12s; z-index:9; white-space:nowrap; }
+.stbl-wrap.stbl-has-sel > .stbl-selbar{ opacity:1; pointer-events:auto; }
+.stbl-sel-count{ padding:0 4px; color:var(--muted); font-weight:600; }
+.stbl-sb-btn{ height:22px; padding:0 7px; border-radius:5px; font-size:11.5px; color:var(--text); }
+.stbl-sb-btn:hover{ background:var(--hover); }
+.stbl-sb-btn:disabled{ opacity:.4; cursor:default; }
+.pop-hint{ font-size:11px; color:var(--muted); padding:2px 8px 4px; line-height:1.45; white-space:normal; }
+@media (hover:none){ .stbl-cmore{ opacity:.5; pointer-events:auto; } .stbl-row-grip, .stbl-col-grip{ opacity:.45; pointer-events:auto; } }
 @media (hover:none){ .stbl-col-resizer{ width:12px; right:-5px; } .stbl-col-resizer::after{ left:5px; } }
 
 /* ============================================================
@@ -595,6 +640,19 @@ body.stbl-resizing .stbl-col-resizer::after{ opacity:.3; }
 .kw-cb:disabled{ opacity:.35; cursor:default; }
 .kw-cb:disabled:hover{ background:none; color:var(--muted); }
 @media (hover:none){ .kw-col-add{ opacity:.55; } .kw-col-ctl{ opacity:.9; pointer-events:auto; } }
+
+/* ---- columns: drag gutter between columns to change width ratio ---- */
+.kw-col-rs{ position:absolute; top:0; bottom:0; right:-16px; width:10px; cursor:col-resize; touch-action:none; z-index:5; }
+.kw-col-rs::after{ content:''; position:absolute; top:0; bottom:0; left:4px; width:2px; background:var(--blue); opacity:0; transition:opacity .12s; border-radius:2px; }
+.kw-col-rs:hover::after, .kw-col-rs.active::after{ opacity:1; }
+body.col-ratio-resizing{ user-select:none; -webkit-user-select:none; cursor:col-resize; }
+body.col-ratio-resizing *{ cursor:col-resize !important; }
+.kw-cols[data-ratio="1"] > .kw-col > .kw-col-rs{ pointer-events:auto; }
+@media (hover:none){ .kw-col-rs{ width:16px; right:-19px; } .kw-col-rs::after{ left:7px; } }
+@media (max-width:720px){
+  .kw-col-rs{ display:none; }
+  .kw-cols[data-ratio="1"]{ grid-template-columns:1fr !important; }
+}
 @media (max-width:720px){
   .kw-cols{ grid-template-columns:1fr; gap:10px; }
   .kw-col::after{ display:none; }
@@ -5747,13 +5805,15 @@ function changeBlockType(pageId, id, type){
     if(cb){ colFocusBlock(pageId, id, 0, 'end'); toast(parseInt(colN[1], 10) + '단으로 바꿨어요'); }
     return;
   }
-  if(b.type === 'columns'){ delete b.columns; b.text = ''; delete b.html; b.type = 'text'; }
+  if(b.type === 'columns'){ delete b.columns; delete b.colRatios; b.text = ''; delete b.html; b.type = 'text'; }
   if(type === 'simple_table'){
     const wasST = b.type === 'simple_table';
     if(!wasST){
       b.type = 'simple_table';
       b.headerRow = true;
+      b.headerCol = false;
       b.rows = [['','',''],['','',''],['','','']];
+      delete b.merges; delete b.cellFg; delete b.cellBg; delete b.colWidths;
       b.text = ''; delete b.html; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.pageId;
       b.collapsed = false;
       ensureTextBlockAfter(pageId, id);
@@ -5793,7 +5853,7 @@ function changeBlockType(pageId, id, type){
     b.type = 'text'; b.text = ''; delete b.html;
   }
   if(b.type === 'simple_table'){
-    delete b.rows; delete b.headerRow;
+    delete b.rows; delete b.headerRow; delete b.headerCol; delete b.merges; delete b.cellFg; delete b.cellBg; delete b.colWidths;
     b.type = 'text'; b.text = ''; delete b.html;
   }
   if(type === 'page'){
@@ -5862,9 +5922,71 @@ function stblClampW(w){
   if(!isFinite(n)) return null;
   return Math.max(STBL_MIN_W, Math.min(STBL_MAX_W, n));
 }
+const STBL_MAX_ROWS = 200, STBL_MAX_COLS = 30;
+function stblHasMerges(b){ return !!(b && Array.isArray(b.merges) && b.merges.some(m => m && ((m.rs | 0) > 1 || (m.cs | 0) > 1))); }
+function stblMergeMap(b){
+  const map = {};
+  const merges = (b && Array.isArray(b.merges)) ? b.merges : [];
+  for(const m of merges){
+    if(!m) continue;
+    const rs = Math.max(1, m.rs | 0), cs = Math.max(1, m.cs | 0);
+    for(let rr = m.r; rr < m.r + rs; rr++){
+      for(let cc = m.c; cc < m.c + cs; cc++){
+        map[rr + ',' + cc] = {r: m.r, c: m.c, rs, cs, anchorR: m.r, anchorC: m.c};
+      }
+    }
+  }
+  return map;
+}
+function stblMergeAt(b, r, c){
+  if(!b || !Array.isArray(b.merges) || !b.merges.length) return null;
+  const m = stblMergeMap(b)[r + ',' + c];
+  return (m && (m.rs > 1 || m.cs > 1)) ? m : null;
+}
+function stblAnchorAt(b, r, c){
+  const m = stblMergeAt(b, r, c);
+  return m ? {r: m.anchorR, c: m.anchorC} : {r, c};
+}
+function stblAnchorList(b){
+  stblNormalize(b);
+  const mm = stblMergeMap(b);
+  const out = [];
+  for(let r = 0; r < b.rows.length; r++){
+    for(let c = 0; c < b.rows[r].length; c++){
+      const m = mm[r + ',' + c];
+      if(m && (m.anchorR !== r || m.anchorC !== c)) continue;
+      out.push({r, c});
+    }
+  }
+  return out;
+}
+function stblNormColor(color){ return (typeof color === 'string' && RT_COLORS.indexOf(color) >= 0) ? color : ''; }
+function stblCellEl(root, r, c){
+  if(!root) return null;
+  try{
+    if(root.querySelector){
+      const exact = root.querySelector('.stbl-cell[data-r="' + r + '"][data-c="' + c + '"]');
+      if(exact) return exact;
+    }
+  }catch(err){}
+  try{
+    const list = root.querySelectorAll ? root.querySelectorAll('.stbl-cell') : null;
+    if(list && list.length){
+      for(let i = 0; i < list.length; i++){
+        const el = list[i];
+        if(!el || !el.dataset) continue;
+        const er = parseInt(el.dataset.r, 10) || 0, ec = parseInt(el.dataset.c, 10) || 0;
+        const ers = parseInt(el.dataset.rs, 10) || 1, ecs = parseInt(el.dataset.cs, 10) || 1;
+        if(r >= er && r < er + ers && c >= ec && c < ec + ecs) return el;
+      }
+    }
+  }catch(err){}
+  return null;
+}
 function stblNormalize(b){
   if(!b) return b;
   if(b.headerRow == null) b.headerRow = true;
+  if(b.headerCol == null) b.headerCol = false;
   if(!Array.isArray(b.rows) || !b.rows.length) b.rows = [['','',''],['','',''],['','','']];
   b.rows = b.rows.map(r => Array.isArray(r) ? r.map(c => (c == null ? '' : String(c))) : ['']);
   let cols = 1;
@@ -5874,6 +5996,46 @@ function stblNormalize(b){
   const next = [];
   for(let c = 0; c < cols; c++) next.push(stblClampW(cw[c]));
   b.colWidths = next;
+  /* cell colors (optional 2D grids, synced to the grid shape · whitelist only) */
+  for(const key of ['cellFg', 'cellBg']){
+    if(b[key] === undefined) continue;
+    if(!Array.isArray(b[key])){ delete b[key]; continue; }
+    const grid = [];
+    for(let r = 0; r < b.rows.length; r++){
+      const src = Array.isArray(b[key][r]) ? b[key][r] : [];
+      const row = [];
+      for(let c = 0; c < cols; c++) row.push(stblNormColor(src[c]));
+      grid.push(row);
+    }
+    b[key] = grid;
+  }
+  /* merges (optional array of {r,c,rs,cs}, validated against the grid · no overlaps) */
+  if(b.merges !== undefined){
+    if(!Array.isArray(b.merges)){ delete b.merges; }
+    else {
+      const rowN = b.rows.length, colN = cols;
+      const taken = {};
+      const out = [];
+      const src = b.merges.slice().sort((x, y) => (((x && x.r) | 0) - ((y && y.r) | 0)) || (((x && x.c) | 0) - ((y && y.c) | 0)));
+      for(const m of src){
+        if(!m || typeof m !== 'object') continue;
+        const r = parseInt(m.r, 10), c = parseInt(m.c, 10);
+        let rs = parseInt(m.rs, 10), cs = parseInt(m.cs, 10);
+        if(!(r >= 0) || !(c >= 0) || !(rs >= 1) || !(cs >= 1)) continue;
+        if(r >= rowN || c >= colN) continue;
+        rs = Math.min(rs, rowN - r); cs = Math.min(cs, colN - c);
+        if(rs === 1 && cs === 1) continue;
+        let clash = false;
+        for(let rr = r; rr < r + rs && !clash; rr++){
+          for(let cc = c; cc < c + cs; cc++){ if(taken[rr + ',' + cc]){ clash = true; break; } }
+        }
+        if(clash) continue;
+        for(let rr = r; rr < r + rs; rr++) for(let cc = c; cc < c + cs; cc++) taken[rr + ',' + cc] = 1;
+        out.push({r, c, rs, cs});
+      }
+      if(out.length) b.merges = out; else delete b.merges;
+    }
+  }
   return b;
 }
 function stblCols(b){ stblNormalize(b); return b.rows[0] ? b.rows[0].length : 1; }
@@ -5894,28 +6056,57 @@ function stblCellText(el){
 }
 function simpleTableHTML(b){
   stblNormalize(b);
-  const head = !!b.headerRow;
+  const head = !!b.headerRow, headCol = !!b.headerCol;
   const rows = b.rows;
   const widths = b.colWidths;
   const fixed = widths.some(w => typeof w === 'number');
   const eff = widths.map(w => (typeof w === 'number' ? w : STBL_DEF_W));
   const totalW = eff.reduce((a, w) => a + w, 0);
   const colgroup = fixed ? '<colgroup>' + eff.map(w => `<col style="width:${w}px">`).join('') + '</colgroup>' : '';
+  const mmap = stblMergeMap(b);
+  const bid = escA(b.id);
   let body = '';
   for(let r = 0; r < rows.length; r++){
-    body += '<tr>' + rows[r].map((cell, c) =>
-      `<td class="stbl-cell${head && r === 0 ? ' stbl-head' : ''}" contenteditable="true" spellcheck="false" data-stbl-cell="${escA(b.id)}" data-r="${r}" data-c="${c}">${esc(cell)}<span class="stbl-col-resizer" contenteditable="false" data-act="stbl-col-resize" data-stbl="${escA(b.id)}" data-c="${c}" title="드래그해서 열 너비 조절" aria-label="열 너비 조절"></span></td>`
-    ).join('') + '</tr>';
+    body += '<tr>';
+    for(let c = 0; c < rows[r].length; c++){
+      const mm = mmap[r + ',' + c];
+      if(mm && (mm.anchorR !== r || mm.anchorC !== c)) continue; /* covered by a merged cell */
+      const rs = mm ? mm.rs : 1, cs = mm ? mm.cs : 1;
+      const cls = ['stbl-cell'];
+      if(head && r === 0) cls.push('stbl-head');
+      if(headCol && c === 0) cls.push('stbl-headcol');
+      if(rs > 1 || cs > 1) cls.push('stbl-merged');
+      const bg = stblNormColor(b.cellBg && b.cellBg[r] ? b.cellBg[r][c] : '');
+      const fg = stblNormColor(b.cellFg && b.cellFg[r] ? b.cellFg[r][c] : '');
+      if(bg) cls.push('stbl-bg-' + bg);
+      if(fg) cls.push('stbl-fg-' + fg);
+      const span = (rs > 1 ? ` rowspan="${rs}"` : '') + (cs > 1 ? ` colspan="${cs}"` : '') + (rs > 1 ? ` data-rs="${rs}"` : '') + (cs > 1 ? ` data-cs="${cs}"` : '');
+      let inner = esc(rows[r][c]);
+      inner += `<span class="stbl-col-resizer" contenteditable="false" data-act="stbl-col-resize" data-stbl="${bid}" data-c="${c}" title="드래그해서 열 너비 조절" aria-label="열 너비 조절"></span>`;
+      inner += `<button type="button" class="stbl-cmore" contenteditable="false" data-act="stbl-cell-menu" data-stbl="${bid}" data-r="${r}" data-c="${c}" title="셀 메뉴 (색상 · 병합)" aria-label="셀 메뉴">${G('ellipsis')}</button>`;
+      if(c === 0) inner += `<span class="stbl-row-grip" contenteditable="false" data-act="stbl-row-menu" data-stbl="${bid}" data-r="${r}" title="행 메뉴 · 드래그해서 순서 이동" aria-label="행 메뉴"></span>`;
+      if(r === 0) inner += `<span class="stbl-col-grip" contenteditable="false" data-act="stbl-col-menu" data-stbl="${bid}" data-c="${c}" title="열 메뉴 · 드래그해서 순서 이동" aria-label="열 메뉴"></span>`;
+      body += `<td class="${cls.join(' ')}"${span} contenteditable="true" spellcheck="false" data-stbl-cell="${bid}" data-r="${r}" data-c="${c}">${inner}</td>`;
+    }
+    body += '</tr>';
   }
-  return `<div class="stbl-wrap" data-stbl="${escA(b.id)}">
+  return `<div class="stbl-wrap" data-stbl="${bid}">
+    <div class="stbl-selbar" role="toolbar" aria-label="표 선택 도구">
+      <span class="stbl-sel-count">0칸</span>
+      <button type="button" class="stbl-sb-btn" data-act="stbl-merge" data-id="${bid}">병합</button>
+      <button type="button" class="stbl-sb-btn" data-act="stbl-split" data-id="${bid}">분할</button>
+      <button type="button" class="stbl-sb-btn" data-act="stbl-color-open" data-id="${bid}" data-kind="bg">배경색</button>
+      <button type="button" class="stbl-sb-btn" data-act="stbl-color-open" data-id="${bid}" data-kind="fg">글자색</button>
+      <button type="button" class="stbl-sb-btn" data-act="stbl-sel-clear" data-id="${bid}" title="선택 해제 (Esc)" aria-label="선택 해제">×</button>
+    </div>
     <div class="stbl-main">
       <div class="stbl-scroll"><table class="stbl-table${fixed ? ' stbl-fixed' : ''}"${fixed ? ` style="width:${totalW}px"` : ''} role="grid" aria-label="표">${colgroup}<tbody>${body}</tbody></table></div>
-      <button type="button" class="stbl-addcol" data-act="stbl-add-col" data-id="${escA(b.id)}" title="열 추가" aria-label="열 추가">${G('plus')}</button>
+      <button type="button" class="stbl-addcol" data-act="stbl-add-col" data-id="${bid}" title="열 추가" aria-label="열 추가">${G('plus')}</button>
     </div>
-    <button type="button" class="stbl-more" data-act="stbl-menu" data-id="${escA(b.id)}" title="표 옵션" aria-label="표 옵션">${G('ellipsis')}</button>
+    <button type="button" class="stbl-more" data-act="stbl-menu" data-id="${bid}" title="표 옵션" aria-label="표 옵션">${G('ellipsis')}</button>
     <div class="stbl-below">
-      <button type="button" class="stbl-addrow" data-act="stbl-add-row" data-id="${escA(b.id)}" title="행 추가">${G('plus')}<span>행 추가</span></button>
-      <button type="button" class="stbl-exit" data-act="stbl-exit" data-id="${escA(b.id)}" title="표 아래 줄로 이동 (⌘/Ctrl+Enter)">${G('chevron-down')}<span>아래 줄에 쓰기</span></button>
+      <button type="button" class="stbl-addrow" data-act="stbl-add-row" data-id="${bid}" title="행 추가">${G('plus')}<span>행 추가</span></button>
+      <button type="button" class="stbl-exit" data-act="stbl-exit" data-id="${bid}" title="표 아래 줄로 이동 (⌘/Ctrl+Enter)">${G('chevron-down')}<span>아래 줄에 쓰기</span></button>
     </div>
   </div>`;
 }
@@ -5923,7 +6114,7 @@ function focusStblCell(pageId, blockId, r, c, where){
   requestAnimationFrame(() => {
     const blk = document.querySelector('#blocksList .blk[data-id="' + blockId + '"]');
     if(!blk) return;
-    const cell = blk.querySelector('.stbl-cell[data-r="' + r + '"][data-c="' + c + '"]');
+    const cell = stblCellEl(blk, r, c);
     if(!cell) return;
     try{ cell.focus(); }catch(err){}
     placeCaret(cell, where || 'end');
@@ -5949,38 +6140,307 @@ function stblToggleHeader(pageId, blockId){
   return true;
 }
 function stblAddRow(pageId, blockId){
-  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
-  histFlush();
-  const cols = stblCols(loc.block);
-  loc.block.rows.push(new Array(cols).fill(''));
-  saveBlocks(pageId); renderBlocks(pageId);
-  return true;
+  return stblInsertRow(pageId, blockId, null);
 }
 function stblAddCol(pageId, blockId){
-  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
-  histFlush();
-  stblNormalize(loc.block);
-  loc.block.rows.forEach(r => r.push(''));
-  loc.block.colWidths.push(null);
-  saveBlocks(pageId); renderBlocks(pageId);
-  return true;
+  return stblInsertCol(pageId, blockId, null);
 }
 function stblDeleteLastRow(pageId, blockId){
   const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
-  if(loc.block.rows.length <= 1){ toast('행이 하나뿐이라 지울 수 없어요'); return false; }
-  histFlush();
-  loc.block.rows.pop();
-  saveBlocks(pageId); renderBlocks(pageId);
-  return true;
+  return stblDeleteRow(pageId, blockId, loc.block.rows.length - 1);
 }
 function stblDeleteLastCol(pageId, blockId){
   const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
-  if(stblCols(loc.block) <= 1){ toast('열이 하나뿐이라 지울 수 없어요'); return false; }
+  return stblDeleteCol(pageId, blockId, stblCols(loc.block) - 1);
+}
+function stblToggleHeaderCol(pageId, blockId){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
   histFlush();
-  loc.block.rows.forEach(r => r.pop());
-  if(Array.isArray(loc.block.colWidths)) loc.block.colWidths.pop();
+  loc.block.headerCol = !loc.block.headerCol;
   saveBlocks(pageId); renderBlocks(pageId);
   return true;
+}
+function stblResetSelFor(blockId){ if(S.stblSel && S.stblSel.blockId === blockId) S.stblSel = null; }
+function stblInsertRow(pageId, blockId, at){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const cols = stblCols(b), n = b.rows.length;
+  at = (at == null) ? n : (at | 0);
+  at = Math.max(0, Math.min(n, at));
+  if(n >= STBL_MAX_ROWS){ toast('행은 최대 ' + STBL_MAX_ROWS + '개까지 만들 수 있어요'); return false; }
+  histFlush();
+  b.rows.splice(at, 0, new Array(cols).fill(''));
+  if(Array.isArray(b.cellFg)) b.cellFg.splice(at, 0, new Array(cols).fill(''));
+  if(Array.isArray(b.cellBg)) b.cellBg.splice(at, 0, new Array(cols).fill(''));
+  if(Array.isArray(b.merges)) b.merges.forEach(m => { if(m.r >= at) m.r++; else if(m.r < at && at < m.r + m.rs) m.rs++; });
+  stblResetSelFor(blockId);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblDeleteRow(pageId, blockId, at){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  if(b.rows.length <= 1){ toast('행이 하나뿐이라 지울 수 없어요'); return false; }
+  at = Math.max(0, Math.min(b.rows.length - 1, at | 0));
+  histFlush();
+  b.rows.splice(at, 1);
+  if(Array.isArray(b.cellFg)) b.cellFg.splice(at, 1);
+  if(Array.isArray(b.cellBg)) b.cellBg.splice(at, 1);
+  if(Array.isArray(b.merges)){
+    const next = [];
+    b.merges.forEach(m => {
+      if(m.r === at){ if(m.rs > 1){ m.rs--; next.push(m); } }
+      else if(m.r < at && at < m.r + m.rs){ m.rs--; next.push(m); }
+      else if(m.r > at){ m.r--; next.push(m); }
+      else next.push(m);
+    });
+    b.merges = next;
+  }
+  stblResetSelFor(blockId);
+  stblNormalize(b);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblInsertCol(pageId, blockId, at){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const cols = stblCols(b);
+  at = (at == null) ? cols : (at | 0);
+  at = Math.max(0, Math.min(cols, at));
+  if(cols >= STBL_MAX_COLS){ toast('열은 최대 ' + STBL_MAX_COLS + '개까지 만들 수 있어요'); return false; }
+  histFlush();
+  b.rows.forEach(r => r.splice(at, 0, ''));
+  b.colWidths.splice(at, 0, null);
+  if(Array.isArray(b.cellFg)) b.cellFg.forEach(r => r.splice(at, 0, ''));
+  if(Array.isArray(b.cellBg)) b.cellBg.forEach(r => r.splice(at, 0, ''));
+  if(Array.isArray(b.merges)) b.merges.forEach(m => { if(m.c >= at) m.c++; else if(m.c < at && at < m.c + m.cs) m.cs++; });
+  stblResetSelFor(blockId);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblDeleteCol(pageId, blockId, at){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const cols = stblCols(b);
+  if(cols <= 1){ toast('열이 하나뿐이라 지울 수 없어요'); return false; }
+  at = Math.max(0, Math.min(cols - 1, at | 0));
+  histFlush();
+  b.rows.forEach(r => r.splice(at, 1));
+  b.colWidths.splice(at, 1);
+  if(Array.isArray(b.cellFg)) b.cellFg.forEach(r => r.splice(at, 1));
+  if(Array.isArray(b.cellBg)) b.cellBg.forEach(r => r.splice(at, 1));
+  if(Array.isArray(b.merges)){
+    const next = [];
+    b.merges.forEach(m => {
+      if(m.c === at){ if(m.cs > 1){ m.cs--; next.push(m); } }
+      else if(m.c < at && at < m.c + m.cs){ m.cs--; next.push(m); }
+      else if(m.c > at){ m.c--; next.push(m); }
+      else next.push(m);
+    });
+    b.merges = next;
+  }
+  stblResetSelFor(blockId);
+  stblNormalize(b);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblDuplicateRow(pageId, blockId, at){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const cols = stblCols(b);
+  if(b.rows.length >= STBL_MAX_ROWS){ toast('행은 최대 ' + STBL_MAX_ROWS + '개까지 만들 수 있어요'); return false; }
+  at = Math.max(0, Math.min(b.rows.length - 1, at | 0));
+  const mm = stblMergeMap(b);
+  histFlush();
+  const clone = [];
+  for(let c = 0; c < cols; c++){
+    const m = mm[at + ',' + c];
+    clone.push((m && (m.anchorR !== at || m.anchorC !== c || m.rs > 1 || m.cs > 1)) ? '' : (b.rows[at][c] == null ? '' : b.rows[at][c]));
+  }
+  b.rows.splice(at + 1, 0, clone);
+  if(Array.isArray(b.cellFg)) b.cellFg.splice(at + 1, 0, b.cellFg[at].slice());
+  if(Array.isArray(b.cellBg)) b.cellBg.splice(at + 1, 0, b.cellBg[at].slice());
+  if(Array.isArray(b.merges)) b.merges.forEach(m => { if(m.r > at) m.r++; });
+  stblResetSelFor(blockId);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblDuplicateCol(pageId, blockId, at){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const cols = stblCols(b);
+  if(cols >= STBL_MAX_COLS){ toast('열은 최대 ' + STBL_MAX_COLS + '개까지 만들 수 있어요'); return false; }
+  at = Math.max(0, Math.min(cols - 1, at | 0));
+  const mm = stblMergeMap(b);
+  histFlush();
+  for(let r = 0; r < b.rows.length; r++){
+    const m = mm[r + ',' + at];
+    const blank = !!(m && (m.anchorR !== r || m.anchorC !== at || m.rs > 1 || m.cs > 1));
+    b.rows[r].splice(at + 1, 0, blank ? '' : (b.rows[r][at] == null ? '' : b.rows[r][at]));
+  }
+  b.colWidths.splice(at + 1, 0, b.colWidths[at]);
+  if(Array.isArray(b.cellFg)) b.cellFg.forEach(r => r.splice(at + 1, 0, (r[at] == null ? '' : r[at])));
+  if(Array.isArray(b.cellBg)) b.cellBg.forEach(r => r.splice(at + 1, 0, (r[at] == null ? '' : r[at])));
+  if(Array.isArray(b.merges)) b.merges.forEach(m => { if(m.c > at) m.c++; });
+  stblResetSelFor(blockId);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function stblMoveRow(pageId, blockId, from, to){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const n = b.rows.length;
+  from = Math.max(0, Math.min(n - 1, from | 0));
+  to = Math.max(0, Math.min(n - 1, to | 0));
+  if(from === to) return false;
+  if(stblHasMerges(b)){ toast('병합된 셀이 있는 표는 행 순서를 바꿀 수 없어요 — 먼저 셀 분할을 해 주세요'); return false; }
+  histFlush();
+  const row = b.rows.splice(from, 1)[0];
+  b.rows.splice(to, 0, row);
+  if(Array.isArray(b.cellFg)){ const g = b.cellFg.splice(from, 1)[0]; b.cellFg.splice(to, 0, g); }
+  if(Array.isArray(b.cellBg)){ const g = b.cellBg.splice(from, 1)[0]; b.cellBg.splice(to, 0, g); }
+  stblResetSelFor(blockId);
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast('행 순서를 바꿨어요');
+  return true;
+}
+function stblMoveCol(pageId, blockId, from, to){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const cols = stblCols(b);
+  from = Math.max(0, Math.min(cols - 1, from | 0));
+  to = Math.max(0, Math.min(cols - 1, to | 0));
+  if(from === to) return false;
+  if(stblHasMerges(b)){ toast('병합된 셀이 있는 표는 열 순서를 바꿀 수 없어요 — 먼저 셀 분할을 해 주세요'); return false; }
+  histFlush();
+  b.rows.forEach(r => { const v = r.splice(from, 1)[0]; r.splice(to, 0, v); });
+  const cwv = b.colWidths.splice(from, 1)[0]; b.colWidths.splice(to, 0, cwv);
+  if(Array.isArray(b.cellFg)) b.cellFg.forEach(r => { const v = r.splice(from, 1)[0]; r.splice(to, 0, v); });
+  if(Array.isArray(b.cellBg)) b.cellBg.forEach(r => { const v = r.splice(from, 1)[0]; r.splice(to, 0, v); });
+  stblResetSelFor(blockId);
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast('열 순서를 바꿨어요');
+  return true;
+}
+function stblApplyColor(pageId, blockId, kind, color, scope, r, c, bounds){
+  if(kind !== 'fg' && kind !== 'bg') return 0;
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return 0;
+  const b = loc.block;
+  const cols = stblCols(b), rowN = b.rows.length;
+  r = (r == null || isNaN(r)) ? 0 : (r | 0);
+  c = (c == null || isNaN(c)) ? 0 : (c | 0);
+  let bd = null;
+  if(bounds && typeof bounds === 'object'){
+    bd = {r0: bounds.r0 | 0, r1: bounds.r1 | 0, c0: bounds.c0 | 0, c1: bounds.c1 | 0};
+  } else if(scope === 'sel'){
+    if(!(S.stblSel && S.stblSel.blockId === blockId)){ toast('색상을 바꿀 셀 범위를 선택해 주세요'); return 0; }
+    bd = stblSelBounds(S.stblSel);
+  } else if(scope === 'row'){
+    bd = {r0: r, r1: r, c0: 0, c1: cols - 1};
+  } else if(scope === 'col'){
+    bd = {r0: 0, r1: rowN - 1, c0: c, c1: c};
+  } else {
+    bd = {r0: r, r1: r, c0: c, c1: c};
+  }
+  const r0 = Math.max(0, Math.min(rowN - 1, Math.min(bd.r0, bd.r1)));
+  const r1 = Math.max(0, Math.min(rowN - 1, Math.max(bd.r0, bd.r1)));
+  const c0 = Math.max(0, Math.min(cols - 1, Math.min(bd.c0, bd.c1)));
+  const c1 = Math.max(0, Math.min(cols - 1, Math.max(bd.c0, bd.c1)));
+  const col = stblNormColor(color);
+  const key = kind === 'fg' ? 'cellFg' : 'cellBg';
+  if(!Array.isArray(b[key])) b[key] = b.rows.map(() => new Array(cols).fill(''));
+  histFlush();
+  let changed = 0;
+  for(let rr = r0; rr <= r1; rr++){
+    if(!Array.isArray(b[key][rr])) b[key][rr] = new Array(cols).fill('');
+    for(let cc = c0; cc <= c1; cc++){
+      if(b[key][rr][cc] !== col){ b[key][rr][cc] = col; changed++; }
+    }
+  }
+  saveBlocks(pageId); renderBlocks(pageId);
+  return changed;
+}
+function stblMergeCells(pageId, blockId, bounds){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const rowN = b.rows.length, cols = stblCols(b);
+  let bd = null;
+  if(bounds && typeof bounds === 'object') bd = {r0: bounds.r0 | 0, r1: bounds.r1 | 0, c0: bounds.c0 | 0, c1: bounds.c1 | 0};
+  else if(S.stblSel && S.stblSel.blockId === blockId) bd = stblSelBounds(S.stblSel);
+  if(!bd){ toast('Shift+방향키로 셀을 2칸 이상 선택해 주세요'); return false; }
+  const r0 = Math.max(0, Math.min(rowN - 1, Math.min(bd.r0, bd.r1)));
+  const r1 = Math.max(0, Math.min(rowN - 1, Math.max(bd.r0, bd.r1)));
+  const c0 = Math.max(0, Math.min(cols - 1, Math.min(bd.c0, bd.c1)));
+  const c1 = Math.max(0, Math.min(cols - 1, Math.max(bd.c0, bd.c1)));
+  bd = {r0, r1, c0, c1};
+  const rs = r1 - r0 + 1, cs = c1 - c0 + 1;
+  if(rs < 2 && cs < 2){ toast('2칸 이상 선택해야 병합할 수 있어요'); return false; }
+  const merges = Array.isArray(b.merges) ? b.merges : [];
+  for(const m of merges){
+    const mr1 = m.r + m.rs - 1, mc1 = m.c + m.cs - 1;
+    const overlap = !(mr1 < r0 || m.r > r1 || mc1 < c0 || m.c > c1);
+    if(!overlap) continue;
+    const inside = m.r >= r0 && mr1 <= r1 && m.c >= c0 && mc1 <= c1;
+    if(!inside){ toast('병합된 셀과 일부만 겹쳐서 이 범위는 병합할 수 없어요'); return false; }
+  }
+  if(merges.some(m => m.r === r0 && m.c === c0 && m.rs === rs && m.cs === cs)){ toast('이미 병합된 셀이에요'); return false; }
+  const mm = stblMergeMap(b);
+  const parts = [];
+  for(let r = r0; r <= r1; r++){
+    for(let c = c0; c <= c1; c++){
+      const m = mm[r + ',' + c];
+      if(m && (m.anchorR !== r || m.anchorC !== c)) continue; /* covered by a merge inside the range */
+      const t = String(b.rows[r][c] == null ? '' : b.rows[r][c]);
+      if(t !== '') parts.push(t);
+    }
+  }
+  const merged = parts.join('\n');
+  histFlush();
+  b.merges = merges.filter(m => {
+    const mr1 = m.r + m.rs - 1, mc1 = m.c + m.cs - 1;
+    return (mr1 < r0 || m.r > r1 || mc1 < c0 || m.c > c1);
+  });
+  for(let r = r0; r <= r1; r++){
+    for(let c = c0; c <= c1; c++){
+      b.rows[r][c] = (r === r0 && c === c0) ? merged : '';
+    }
+  }
+  b.merges.push({r: r0, c: c0, rs, cs});
+  stblNormalize(b);
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast(rs + '×' + cs + ' 셀을 병합했어요');
+  return true;
+}
+function stblSplitCell(pageId, blockId, r, c){
+  const loc = stblBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  if(!stblHasMerges(b)){ toast('분할할 병합 셀이 없어요'); return false; }
+  let tr = r, tc = c;
+  if(tr == null || tc == null || isNaN(tr) || isNaN(tc)){
+    if(S.stblSel && S.stblSel.blockId === blockId){ const bd = stblSelBounds(S.stblSel); tr = bd.r0; tc = bd.c0; }
+    else { toast('분할할 셀을 선택해 주세요'); return false; }
+  }
+  const mm = stblMergeMap(b)[tr + ',' + tc];
+  if(!mm || (mm.rs === 1 && mm.cs === 1)){ toast('분할할 병합 셀이 없어요'); return false; }
+  histFlush();
+  b.merges = (b.merges || []).filter(m => !(m.r === mm.anchorR && m.c === mm.anchorC));
+  for(let rr = mm.anchorR; rr < mm.anchorR + mm.rs; rr++){
+    for(let cc = mm.anchorC; cc < mm.anchorC + mm.cs; cc++){
+      if(!(rr === mm.anchorR && cc === mm.anchorC)) b.rows[rr][cc] = '';
+    }
+  }
+  stblNormalize(b);
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast(mm.rs + '×' + mm.cs + ' 병합 셀을 분할했어요');
+  return true;
+}
+function stblColorSwatchRow(kind, current, attrs){
+  let html = `<button type="button" class="pop-sw none${!current ? ' on' : ''}" data-act="stbl-color" data-kind="${kind}" ${attrs} data-color="" aria-label="색상 없음" title="${kind === 'fg' ? '기본 글씨색' : '배경색 없음'}">∅</button>`;
+  RT_COLORS.forEach(c => {
+    const st = kind === 'fg' ? ('color:var(--rt-' + c + '-fg)') : ('background:var(--rt-' + c + '-bg);color:var(--rt-' + c + '-fg)');
+    html += `<button type="button" class="pop-sw${current === c ? ' on' : ''}" data-act="stbl-color" data-kind="${kind}" ${attrs} data-color="${c}" style="${st}" aria-label="${RT_COLOR_LABELS[c] || c}" title="${RT_COLOR_LABELS[c] || c}">${kind === 'fg' ? 'A' : '가'}</button>`;
+  });
+  return html;
 }
 function onStblCellInput(e){
   const el = e.target;
@@ -5998,10 +6458,20 @@ function onStblCellInput(e){
   scheduleBlocksSave(pageId);
   if(S.stblSel && S.stblSel.blockId === blockId) clearStblSel();
   if(!e.isComposing && row[c] === '' && el.innerHTML !== ''){
-    /* keep the column resizer span even when the cell's text is cleared */
-    const rz = el.querySelector ? el.querySelector('.stbl-col-resizer') : null;
-    if(rz){ el.innerHTML = ''; if(el.appendChild) el.appendChild(rz); }
-    else el.innerHTML = '';
+    /* keep the inner control spans (resizer · handles · cell menu) even when the cell's text is cleared */
+    const keep = [];
+    try{
+      if(el.querySelectorAll){
+        const sp = el.querySelectorAll('[contenteditable="false"]');
+        if(sp && sp.length){ for(let i = 0; i < sp.length; i++) keep.push(sp[i]); }
+      }
+    }catch(err){}
+    if(!keep.length){
+      const rz = el.querySelector ? el.querySelector('.stbl-col-resizer') : null;
+      if(rz) keep.push(rz);
+    }
+    el.innerHTML = '';
+    for(let i = 0; i < keep.length; i++){ if(el.appendChild) el.appendChild(keep[i]); }
   }
 }
 function onStblCellKeydown(e, el){
@@ -6054,28 +6524,54 @@ function onStblCellKeydown(e, el){
     if(S.stblSel) clearStblSel();
     const atEdge = (dr < 0 || dc < 0) ? isCaretAtStart(el) : isCaretAtEnd(el);
     if(atEdge){
-      const nr = Math.max(0, Math.min(rowCount - 1, r + dr));
-      const nc = Math.max(0, Math.min(cols - 1, c + dc));
-      if(nr !== r || nc !== c){
-        e.preventDefault();
-        stblCommitCell(pageId, blockId, el);
-        focusStblCell(pageId, blockId, nr, nc, (dr < 0 || dc < 0) ? 'end' : 'start');
-        return;
+      const rs0 = parseInt(el.dataset && el.dataset.rs, 10) || 1;
+      const cs0 = parseInt(el.dataset && el.dataset.cs, 10) || 1;
+      let rawR = r, rawC = c;
+      if(dr) rawR = dr > 0 ? (r + rs0) : (r - 1);
+      if(dc) rawC = dc > 0 ? (c + cs0) : (c - 1);
+      const inR = rawR >= 0 && rawR < rowCount;
+      const inC = rawC >= 0 && rawC < cols;
+      if(inR && inC){
+        const tgt = stblAnchorAt(b, rawR, rawC);
+        if(tgt.r !== r || tgt.c !== c){
+          e.preventDefault();
+          stblCommitCell(pageId, blockId, el);
+          focusStblCell(pageId, blockId, tgt.r, tgt.c, (dr < 0 || dc < 0) ? 'end' : 'start');
+          return;
+        }
       }
       /* table boundary: leave the table instead of getting stuck */
       if(e.key === 'ArrowUp' && r === 0){
-        stblCommitCell(pageId, blockId, el);
-        if(navBlock(blkEl, -1, e.key)){ e.preventDefault(); return; }
+        if(rawR < 0){
+          stblCommitCell(pageId, blockId, el);
+          if(navBlock(blkEl, -1, e.key)){ e.preventDefault(); return; }
+        }
       } else if(e.key === 'ArrowDown' && r === rowCount - 1){
         stblCommitCell(pageId, blockId, el);
         stblFlushPending(pageId);
         e.preventDefault();
         if(!navBlock(blkEl, 1, e.key)) focusBlockBelow(pageId, blockId, 'end');
         return;
-      } else if(e.key === 'ArrowLeft' && c === 0 && r === 0){
+      } else if(e.key === 'ArrowDown' && r + rs0 - 1 === rowCount - 1 && rawR >= rowCount){
         stblCommitCell(pageId, blockId, el);
-        if(navBlock(blkEl, -1, e.key)){ e.preventDefault(); return; }
+        stblFlushPending(pageId);
+        e.preventDefault();
+        if(!navBlock(blkEl, 1, e.key)) focusBlockBelow(pageId, blockId, 'end');
+        return;
+      } else if(e.key === 'ArrowLeft' && c === 0 && r === 0){
+        if(rawC < 0){
+          stblCommitCell(pageId, blockId, el);
+          if(navBlock(blkEl, -1, e.key)){ e.preventDefault(); return; }
+        }
       } else if(e.key === 'ArrowRight' && c === cols - 1 && r === rowCount - 1){
+        if(rawC >= cols){
+          stblCommitCell(pageId, blockId, el);
+          stblFlushPending(pageId);
+          e.preventDefault();
+          if(!navBlock(blkEl, 1, e.key)) focusBlockBelow(pageId, blockId, 'end');
+          return;
+        }
+      } else if(e.key === 'ArrowRight' && c + cs0 - 1 === cols - 1 && r + rs0 - 1 === rowCount - 1 && rawC >= cols){
         stblCommitCell(pageId, blockId, el);
         stblFlushPending(pageId);
         e.preventDefault();
@@ -6095,22 +6591,24 @@ function onStblCellKeydown(e, el){
   if(e.key === 'Tab'){
     e.preventDefault();
     stblCommitCell(pageId, blockId, el);
+    const order = stblAnchorList(b);
+    let oi = -1;
+    for(let k = 0; k < order.length; k++){ if(order[k].r === r && order[k].c === c){ oi = k; break; } }
+    if(oi < 0) oi = 0;
     if(e.shiftKey){
-      let nr = r, nc = c - 1;
-      if(nc < 0){ nr = r - 1; nc = cols - 1; }
-      if(nr < 0){ try{ el.focus(); }catch(err){} return; }
-      focusStblCell(pageId, blockId, nr, nc, 'end');
+      if(oi <= 0){ try{ el.focus(); }catch(err){} return; }
+      const t = order[oi - 1];
+      focusStblCell(pageId, blockId, t.r, t.c, 'end');
+    } else if(oi >= order.length - 1){
+      stblFlushPending(pageId);
+      b.rows.push(new Array(cols).fill(''));
+      if(Array.isArray(b.cellFg)) b.cellFg.push(new Array(cols).fill(''));
+      if(Array.isArray(b.cellBg)) b.cellBg.push(new Array(cols).fill(''));
+      saveBlocks(pageId); renderBlocks(pageId);
+      focusStblCell(pageId, blockId, b.rows.length - 1, 0, 'end');
     } else {
-      let nr = r, nc = c + 1;
-      if(nc >= cols){ nc = 0; nr = r + 1; }
-      if(nr >= rowCount){
-        stblFlushPending(pageId);
-        b.rows.push(new Array(cols).fill(''));
-        saveBlocks(pageId); renderBlocks(pageId);
-        focusStblCell(pageId, blockId, r + 1, 0, 'end');
-      } else {
-        focusStblCell(pageId, blockId, nr, nc, 'end');
-      }
+      const t = order[oi + 1];
+      focusStblCell(pageId, blockId, t.r, t.c, 'end');
     }
     return;
   }
@@ -6139,17 +6637,22 @@ function onStblCellKeydown(e, el){
     }
     e.preventDefault();
     stblCommitCell(pageId, blockId, el);
-    if(r + 1 < rowCount){
-      focusStblCell(pageId, blockId, r + 1, c, 'end');
+    const ers0 = parseInt(el.dataset && el.dataset.rs, 10) || 1;
+    if(r + ers0 < rowCount){
+      const tgt = stblAnchorAt(b, r + ers0, c);
+      focusStblCell(pageId, blockId, tgt.r, tgt.c, 'end');
     } else {
       stblFlushPending(pageId);
       b.rows.push(new Array(cols).fill(''));
+      if(Array.isArray(b.cellFg)) b.cellFg.push(new Array(cols).fill(''));
+      if(Array.isArray(b.cellBg)) b.cellBg.push(new Array(cols).fill(''));
       saveBlocks(pageId); renderBlocks(pageId);
-      focusStblCell(pageId, blockId, r + 1, c, 'end');
+      focusStblCell(pageId, blockId, r + ers0, c, 'end');
     }
     return;
   }
 }
+
 
 /* ---- simple_table: column width drag resize (Pointer Events) ---- */
 let stblResize = null;
@@ -6453,6 +6956,167 @@ function stblAddDragEnd(e, commit){
   }
 }
 
+
+/* ---- simple_table: drag row/col handles to reorder rows · columns (Pointer Events) ---- */
+const STBL_MOVE_DRAG_THRESHOLD = 5;
+let stblMoveDrag = null;
+let stblMoveDragSuppressClick = false;
+function stblMoveDragCleanup(st){
+  if(!st) return;
+  try{ if(st.handle && st.handle.releasePointerCapture && st.handle.hasPointerCapture && st.handle.hasPointerCapture(st.pointerId)) st.handle.releasePointerCapture(st.pointerId); }catch(err){}
+  try{ if(st.indicator && st.indicator.parentNode) st.indicator.parentNode.removeChild(st.indicator); }catch(err){}
+  try{ document.body.classList.remove('stbl-moving'); }catch(err){}
+  try{ if(st.handle && st.handle.classList) st.handle.classList.remove('dragging'); }catch(err){}
+}
+function stblMoveDragDown(e){
+  if(stblMoveDrag) return;
+  const h = e.target && e.target.closest ? e.target.closest('.stbl-row-grip, .stbl-col-grip') : null;
+  if(!h) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const pageId = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  if(!pageId) return;
+  const blkEl = h.closest('.blk');
+  if(!blkEl || !blkEl.dataset || !blkEl.dataset.id) return;
+  const loc = stblBlockLoc(pageId, blkEl.dataset.id);
+  if(!loc) return;
+  const kind = (h.classList && h.classList.contains('stbl-col-grip')) ? 'col' : 'row';
+  const from = parseInt(kind === 'row' ? (h.dataset && h.dataset.r) : (h.dataset && h.dataset.c), 10);
+  if(!(from >= 0)) return;
+  const table = h.closest('.stbl-table');
+  if(!table) return;
+  stblMoveDrag = {pointerId: e.pointerId, kind, pageId, blockId: blkEl.dataset.id, from, to: from,
+    startX: e.clientX || 0, startY: e.clientY || 0, handle: h, table, active: false, indicator: null};
+}
+function stblMoveTargetAt(st, x, y){
+  try{
+    const under = document.elementFromPoint ? document.elementFromPoint(x, y) : null;
+    const cell = under && under.closest ? under.closest('.stbl-cell') : null;
+    if(!cell || !cell.closest) return st.to;
+    const blk = cell.closest('.blk');
+    if(!blk || !blk.dataset || blk.dataset.id !== st.blockId) return st.to;
+    const v = parseInt(st.kind === 'row' ? (cell.dataset && cell.dataset.r) : (cell.dataset && cell.dataset.c), 10);
+    return isNaN(v) ? st.to : v;
+  }catch(err){ return st.to; }
+}
+function stblMoveShowIndicator(st){
+  try{
+    if(!st || !st.table || !st.table.querySelectorAll || !document.createElement) return;
+    let tRect = null;
+    try{ tRect = st.table.getBoundingClientRect ? st.table.getBoundingClientRect() : null; }catch(err){ tRect = null; }
+    const cells = st.table.querySelectorAll('.stbl-cell');
+    let rect = null;
+    if(cells && cells.length){
+      for(let i = 0; i < cells.length; i++){
+        const el = cells[i];
+        if(!el || !el.dataset) continue;
+        const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
+        if(st.kind === 'row' && r === st.to){ rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null; break; }
+        if(st.kind === 'col' && c === st.to){ rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null; break; }
+      }
+    }
+    if(!rect) return;
+    if(!st.indicator){
+      const d = document.createElement('div');
+      d.className = 'stbl-drop-line ' + st.kind;
+      document.body.appendChild(d);
+      st.indicator = d;
+    }
+    const ind = st.indicator;
+    if(st.kind === 'row'){
+      const after = st.to > st.from;
+      const y = after ? rect.bottom : rect.top;
+      const x = (tRect && isFinite(tRect.left)) ? tRect.left : rect.left;
+      const w = (tRect && isFinite(tRect.width)) ? tRect.width : rect.width;
+      ind.style.left = x + 'px'; ind.style.top = (y - 1) + 'px';
+      ind.style.width = w + 'px'; ind.style.height = '3px';
+    } else {
+      const after = st.to > st.from;
+      const x = after ? rect.right : rect.left;
+      const y = (tRect && isFinite(tRect.top)) ? tRect.top : rect.top;
+      const h = (tRect && isFinite(tRect.height)) ? tRect.height : rect.height;
+      ind.style.left = (x - 1) + 'px'; ind.style.top = y + 'px';
+      ind.style.height = h + 'px'; ind.style.width = '3px';
+    }
+  }catch(err){}
+}
+function stblMoveDragMove(e){
+  const st = stblMoveDrag;
+  if(!st || e.pointerId !== st.pointerId) return;
+  const dx = (e.clientX || 0) - st.startX, dy = (e.clientY || 0) - st.startY;
+  const delta = st.kind === 'row' ? dy : dx;
+  if(!st.active){
+    if(Math.abs(delta) < STBL_MOVE_DRAG_THRESHOLD) return;
+    const loc = stblBlockLoc(st.pageId, st.blockId);
+    if(!loc){ stblMoveDrag = null; stblMoveDragCleanup(st); return; }
+    if(stblHasMerges(loc.block)){
+      toast('병합된 셀이 있는 표는 행·열 순서를 바꿀 수 없어요 — 먼저 셀 분할을 해 주세요');
+      stblMoveDrag = null;
+      stblMoveDragCleanup(st);
+      stblMoveDragSuppressClick = true;
+      setTimeout(() => { stblMoveDragSuppressClick = false; }, 450);
+      return;
+    }
+    st.active = true;
+    try{ if(st.handle.setPointerCapture) st.handle.setPointerCapture(e.pointerId); }catch(err){}
+    try{ document.body.classList.add('stbl-moving'); }catch(err){}
+    try{ if(st.handle.classList) st.handle.classList.add('dragging'); }catch(err){}
+  }
+  if(e.cancelable && e.preventDefault) e.preventDefault();
+  const t = stblMoveTargetAt(st, e.clientX || 0, e.clientY || 0);
+  if(t != null) st.to = t;
+  stblMoveShowIndicator(st);
+}
+function stblMoveDragEnd(e, commit){
+  const st = stblMoveDrag;
+  if(!st) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  stblMoveDrag = null;
+  if(!st.active){ stblMoveDragCleanup(st); return; }
+  stblMoveDragSuppressClick = true;
+  setTimeout(() => { stblMoveDragSuppressClick = false; }, 450);
+  const kind = st.kind, pageId = st.pageId, blockId = st.blockId, from = st.from, to = st.to;
+  stblMoveDragCleanup(st);
+  if(!commit || from === to) return;
+  if(kind === 'row') stblMoveRow(pageId, blockId, from, to);
+  else stblMoveCol(pageId, blockId, from, to);
+}
+/* ---- simple_table: hover row/column highlight for the mini handles ---- */
+let stblHotEls = [];
+function stblClearHot(){
+  if(!stblHotEls.length) return;
+  for(let i = 0; i < stblHotEls.length; i++){
+    try{ stblHotEls[i].classList.remove('stbl-r-hot', 'stbl-c-hot'); }catch(err){}
+  }
+  stblHotEls = [];
+}
+function stblHoverCell(e){
+  try{
+    const cell = e && e.target && e.target.closest ? e.target.closest('.stbl-cell') : null;
+    if(!cell || !cell.closest){ stblClearHot(); return; }
+    const table = cell.closest('.stbl-table');
+    if(!table || !table.querySelectorAll){ stblClearHot(); return; }
+    const hr = parseInt(cell.dataset.r, 10) || 0, hc = parseInt(cell.dataset.c, 10) || 0;
+    const hrs = parseInt(cell.dataset.rs, 10) || 1, hcs = parseInt(cell.dataset.cs, 10) || 1;
+    const list = table.querySelectorAll('.stbl-cell');
+    if(!list || !list.forEach) return;
+    const keep = [];
+    list.forEach(el => {
+      if(!el || !el.dataset || !el.classList) return;
+      const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
+      const rs = parseInt(el.dataset.rs, 10) || 1, cs = parseInt(el.dataset.cs, 10) || 1;
+      el.classList.toggle('stbl-r-hot', r <= hr && hr < r + rs);
+      el.classList.toggle('stbl-c-hot', c <= hc && hc < c + hcs);
+      keep.push(el);
+    });
+    /* release hot classes on cells from a previously hovered table */
+    for(let i = 0; i < stblHotEls.length; i++){
+      if(keep.indexOf(stblHotEls[i]) >= 0) continue;
+      try{ stblHotEls[i].classList.remove('stbl-r-hot', 'stbl-c-hot'); }catch(err){}
+    }
+    stblHotEls = keep;
+  }catch(err){}
+}
+
 /* ---- simple_table: Shift+Arrow range selection + bulk actions ---- */
 function stblSelBounds(sel){
   const s = sel || S.stblSel;
@@ -6468,20 +7132,41 @@ function applyStblSelection(){
   const old = document.querySelectorAll('#blocksList .stbl-cell.stbl-cell-selected');
   if(old && old.forEach) old.forEach(el => el.classList.remove('stbl-cell-selected', 'stbl-sel-top', 'stbl-sel-bottom', 'stbl-sel-left', 'stbl-sel-right'));
   const s = S.stblSel;
-  if(!s) return;
-  const blk = document.querySelector('#blocksList .blk[data-id="' + s.blockId + '"]');
+  if(!s){
+    try{
+      const ws = document.querySelectorAll('#blocksList .stbl-wrap.stbl-has-sel');
+      if(ws && ws.forEach) ws.forEach(w => w.classList.remove('stbl-has-sel'));
+    }catch(err){}
+    return;
+  }
+  let blk = null;
+  try{ blk = document.querySelector('#blocksList .blk[data-id="' + s.blockId + '"]'); }catch(err){ blk = null; }
   if(!blk){ S.stblSel = null; return; }
   const bd = stblSelBounds(s);
-  const cells = blk.querySelectorAll('.stbl-cell');
+  const cnt = stblSelCellCount(s);
+  try{
+    const wraps = blk.querySelectorAll ? blk.querySelectorAll('.stbl-wrap') : null;
+    if(wraps && wraps.forEach) wraps.forEach(w => {
+      if(!w || !w.classList) return;
+      w.classList.add('stbl-has-sel');
+      const cEl = w.querySelector ? w.querySelector('.stbl-sel-count') : null;
+      if(cEl) cEl.textContent = cnt + '칸';
+      const mg = w.querySelector ? w.querySelector('[data-act="stbl-merge"]') : null;
+      if(mg && mg.disabled !== undefined) mg.disabled = cnt < 2;
+    });
+  }catch(err){}
+  const cells = blk.querySelectorAll ? blk.querySelectorAll('.stbl-cell') : null;
   if(!cells || !cells.forEach) return;
   cells.forEach(el => {
+    if(!el || !el.dataset || !el.classList) return;
     const r = parseInt(el.dataset.r, 10) || 0, c = parseInt(el.dataset.c, 10) || 0;
-    if(r < bd.r0 || r > bd.r1 || c < bd.c0 || c > bd.c1) return;
+    const rs = parseInt(el.dataset.rs, 10) || 1, cs = parseInt(el.dataset.cs, 10) || 1;
+    if(r + rs - 1 < bd.r0 || r > bd.r1 || c + cs - 1 < bd.c0 || c > bd.c1) return;
     el.classList.add('stbl-cell-selected');
-    if(r === bd.r0) el.classList.add('stbl-sel-top');
-    if(r === bd.r1) el.classList.add('stbl-sel-bottom');
-    if(c === bd.c0) el.classList.add('stbl-sel-left');
-    if(c === bd.c1) el.classList.add('stbl-sel-right');
+    if(r <= bd.r0) el.classList.add('stbl-sel-top');
+    if(r + rs - 1 >= bd.r1) el.classList.add('stbl-sel-bottom');
+    if(c <= bd.c0) el.classList.add('stbl-sel-left');
+    if(c + cs - 1 >= bd.c1) el.classList.add('stbl-sel-right');
   });
 }
 function clearStblSel(){
@@ -6507,11 +7192,16 @@ function stblRangeTSV(b, sel){
   const bd = stblSelBounds(sel);
   if(!b || !bd) return '';
   stblNormalize(b);
+  const mm = stblMergeMap(b);
   const lines = [];
   for(let r = bd.r0; r <= bd.r1; r++){
     const row = b.rows[r] || [];
     const cells = [];
-    for(let c = bd.c0; c <= bd.c1; c++) cells.push(row[c] == null ? '' : String(row[c]));
+    for(let c = bd.c0; c <= bd.c1; c++){
+      const m = mm[r + ',' + c];
+      if(m && (m.anchorR !== r || m.anchorC !== c)){ cells.push(''); continue; }
+      cells.push(row[c] == null ? '' : String(row[c]));
+    }
     lines.push(cells.join('\t'));
   }
   return lines.join('\n');
@@ -6522,10 +7212,28 @@ function stblClearRangeCells(pageId, blockId){
   const bd = stblSelBounds(s);
   const b = loc.block;
   stblNormalize(b);
+  const mm = stblMergeMap(b);
+  const done = {};
   let n = 0;
   for(let r = bd.r0; r <= bd.r1; r++){
-    const row = b.rows[r]; if(!row) continue;
-    for(let c = bd.c0; c <= bd.c1; c++){ if(c < row.length){ if(row[c] !== '') n++; row[c] = ''; } }
+    for(let c = bd.c0; c <= bd.c1; c++){
+      const m = mm[r + ',' + c];
+      if(m){
+        const key = m.anchorR + ',' + m.anchorC;
+        if(done[key]) continue;
+        done[key] = 1;
+        const aRow = b.rows[m.anchorR];
+        if(aRow && aRow[m.anchorC] !== '') n++;
+        for(let rr = m.anchorR; rr < m.anchorR + m.rs; rr++){
+          if(b.rows[rr]) for(let cc = m.anchorC; cc < m.anchorC + m.cs; cc++) b.rows[rr][cc] = '';
+        }
+        continue;
+      }
+      const row = b.rows[r];
+      if(!row || c >= row.length) continue;
+      if(row[c] !== '') n++;
+      row[c] = '';
+    }
   }
   flushBlockSaves();
   histFlush();
@@ -6544,6 +7252,46 @@ function stblCopyRange(pageId, blockId){
    Columns block (columns) — Notion-style 2~4 column layout
    ============================================================ */
 const COL_MIN = 2, COL_MAX = 4;
+const COL_MIN_RATIO = 15;
+const COL_RATIO_DRAG_THRESHOLD = 2;
+function colRatiosEqual(n){
+  n = Math.max(1, n | 0);
+  const base = Math.floor(100 / n), rem = 100 - base * n;
+  const out = [];
+  for(let i = 0; i < n; i++) out.push(base + (i < rem ? 1 : 0));
+  return out;
+}
+function colRatiosSync(b){
+  if(!b || typeof b !== 'object') return b;
+  const n = Array.isArray(b.columns) ? b.columns.length : 0;
+  if(b.colRatios === undefined || b.colRatios === null){ delete b.colRatios; return b; }
+  if(!Array.isArray(b.colRatios) || b.colRatios.length !== n || n < 1){ b.colRatios = colRatiosEqual(Math.max(1, n)); return b; }
+  const nums = b.colRatios.map(v => Number(v));
+  if(!nums.every(v => isFinite(v) && v >= COL_MIN_RATIO)){ b.colRatios = colRatiosEqual(n); return b; }
+  const sum = nums.reduce((a, v) => a + v, 0);
+  if(!(sum > 0)){ b.colRatios = colRatiosEqual(n); return b; }
+  const scaled = nums.map(v => Math.max(COL_MIN_RATIO, Math.round(v / sum * 100)));
+  let diff = 100 - scaled.reduce((a, v) => a + v, 0);
+  let guard = 0;
+  while(diff !== 0 && guard++ < 400){
+    let pick = -1;
+    for(let i = 0; i < n; i++){
+      if(diff > 0){ if(pick < 0 || scaled[i] > scaled[pick]) pick = i; }
+      else { if(scaled[i] > COL_MIN_RATIO && (pick < 0 || scaled[i] > scaled[pick])) pick = i; }
+    }
+    if(pick < 0) break;
+    scaled[pick] += (diff > 0 ? 1 : -1);
+    diff += (diff > 0 ? -1 : 1);
+  }
+  if(scaled.some(v => v < COL_MIN_RATIO) || scaled.reduce((a, v) => a + v, 0) !== 100){ b.colRatios = colRatiosEqual(n); return b; }
+  b.colRatios = scaled;
+  return b;
+}
+function colRatioOf(b){
+  colNormalize(b);
+  return Array.isArray(b.colRatios) ? b.colRatios.slice() : colRatiosEqual(b.columns.length);
+}
+function colHasRatio(b){ return !!(b && Array.isArray(b.colRatios)); }
 function colMakeColumn(){
   return { id: uid('col_'), blocks: [makeBlock('text')] };
 }
@@ -6556,6 +7304,7 @@ function colNormalize(b){
     if(!Array.isArray(c.blocks)) c.blocks = [];
   });
   while(b.columns.length < COL_MIN) b.columns.push(colMakeColumn());
+  colRatiosSync(b);
   return b;
 }
 function colMakeColumns(n){
@@ -6580,16 +7329,21 @@ function columnsHTML(b){
   colNormalize(b);
   const cols = b.columns;
   const n = cols.length;
+  const hasRatio = Array.isArray(b.colRatios);
+  const gridStyle = hasRatio
+    ? ` style="--cols:${n};grid-template-columns:${b.colRatios.map(r => 'minmax(0,' + r + 'fr)').join(' ')}"`
+    : ` style="--cols:${n}"`;
   let inner = '';
   for(let i = 0; i < n; i++){
     const col = cols[i];
     inner += `<div class="kw-col" data-col-id="${escA(col.id)}">
       <div class="kw-col-blocks">${renderBlockList(col.blocks)}</div>
-      <button type="button" class="kw-col-add" data-act="col-add-block" data-id="${escA(b.id)}" data-col="${escA(col.id)}" title="이 칸에 블록 추가" aria-label="이 칸에 블록 추가">${G('plus')}<span>추가</span></button>
+      <button type="button" class="kw-col-add" data-act="col-add-block" data-id="${escA(b.id)}" data-col="${escA(col.id)}" title="이 칸에 블록 추가" aria-label="이 칸에 블록 추가">${G('plus')}<span>추가</span></button>${i < n - 1 ? `
+      <span class="kw-col-rs" contenteditable="false" data-act="col-ratio-resize" data-cols="${escA(b.id)}" data-i="${i}" title="드래그해서 칸 너비 비율 조절 · 더블클릭하면 균등 너비" aria-label="칸 너비 비율 조절"></span>` : ''}
     </div>`;
   }
   return `<div class="kw-cols-wrap" data-cols="${escA(b.id)}">
-    <div class="kw-cols" style="--cols:${n}" data-cols-grid="${escA(b.id)}" role="group" aria-label="${n}단">${inner}</div>
+    <div class="kw-cols"${gridStyle} data-cols-grid="${escA(b.id)}"${hasRatio ? ' data-ratio="1"' : ''} role="group" aria-label="${n}단">${inner}</div>
     <div class="kw-col-ctl" role="toolbar" aria-label="다단 편집">
       <button type="button" class="kw-cb" data-act="col-add" data-id="${escA(b.id)}" title="칸 추가 (최대 ${COL_MAX}열)" aria-label="칸 추가"${n >= COL_MAX ? ' disabled' : ''}>${G('plus')}<span>칸</span></button>
       <button type="button" class="kw-cb" data-act="col-remove" data-id="${escA(b.id)}" title="마지막 칸 삭제 (최소 ${COL_MIN}열)" aria-label="칸 삭제"${n <= COL_MIN ? ' disabled' : ''}>${G('minus')}<span>칸</span></button>
@@ -6632,6 +7386,7 @@ function colAdd(pageId, blockId){
   if(b.columns.length >= COL_MAX){ toast('최대 ' + COL_MAX + '열까지 나눌 수 있어요'); return false; }
   histFlush();
   b.columns.push(colMakeColumn());
+  if(Array.isArray(b.colRatios)) delete b.colRatios;
   saveBlocks(pageId); renderBlocks(pageId);
   colFocusBlock(pageId, blockId, b.columns.length - 1, 'end');
   return true;
@@ -6643,6 +7398,7 @@ function colRemove(pageId, blockId){
   if(b.columns.length <= COL_MIN){ toast('최소 ' + COL_MIN + '열은 남겨야 해요'); return false; }
   histFlush();
   b.columns.pop();
+  if(Array.isArray(b.colRatios)) delete b.colRatios;
   saveBlocks(pageId); renderBlocks(pageId);
   toast('마지막 칸을 지웠어요 · ⌘Z로 되돌릴 수 있어요');
   return true;
@@ -6661,8 +7417,10 @@ function convertToColumns(pageId, blockId, n){
   histFlush();
   if(b.type === 'columns'){
     colNormalize(b);
+    const oldN = b.columns.length;
     while(b.columns.length < n) b.columns.push(colMakeColumn());
     while(b.columns.length > n) b.columns.pop();
+    if(b.columns.length !== oldN && Array.isArray(b.colRatios)) delete b.colRatios;
     saveBlocks(pageId); renderBlocks(pageId);
     return b;
   }
@@ -6675,6 +7433,127 @@ function convertToColumns(pageId, blockId, n){
   ensureTextBlockAfter(pageId, b.id);
   saveBlocks(pageId); renderBlocks(pageId);
   return b;
+}
+
+/* ---- columns: drag the gutter between columns to change width ratio (Pointer Events) ---- */
+let colRatioDrag = null;
+let colRatioDragSuppressClick = false;
+function colRatioDown(e){
+  if(colRatioDrag) return;
+  const h = e.target && e.target.closest ? e.target.closest('.kw-col-rs') : null;
+  if(!h) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const pageId = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  if(!pageId) return;
+  const blkEl = h.closest('.blk');
+  if(!blkEl || !blkEl.dataset || !blkEl.dataset.id) return;
+  const loc = colBlockLoc(pageId, blkEl.dataset.id);
+  if(!loc) return;
+  if(e.detail >= 2){ colResetRatios(pageId, blkEl.dataset.id); return; }
+  const b = loc.block;
+  const n = b.columns.length;
+  const i = parseInt(h.dataset.i, 10);
+  if(!(i >= 0 && i < n - 1)) return;
+  const grid = h.closest('.kw-cols');
+  let colEls = null;
+  try{ if(grid && grid.querySelectorAll) colEls = grid.querySelectorAll(':scope > .kw-col'); }catch(err){ colEls = null; }
+  if(!colEls || !colEls.length){
+    try{ if(grid && grid.querySelectorAll) colEls = grid.querySelectorAll('.kw-col'); }catch(err){ colEls = null; }
+  }
+  const widths = [];
+  for(let k = 0; k < n; k++){
+    let w = 0;
+    try{ if(colEls && colEls[k] && colEls[k].getBoundingClientRect) w = colEls[k].getBoundingClientRect().width || 0; }catch(err){ w = 0; }
+    widths.push(w > 0 ? w : 1);
+  }
+  const total = widths.reduce((a, x) => a + x, 0) || 1;
+  const ratios = colRatioOf(b);
+  if(e.cancelable && e.preventDefault) e.preventDefault();
+  try{ e.stopPropagation && e.stopPropagation(); }catch(err){}
+  try{ if(h.setPointerCapture) h.setPointerCapture(e.pointerId); }catch(err){}
+  colRatioDrag = {pointerId: e.pointerId, handle: h, grid, pageId, blockId: b.id, i,
+    startX: e.clientX || 0, totalW: total, startRatios: ratios.slice(), ratios: ratios.slice(), active: false, count: n};
+  try{
+    if(grid){
+      if(grid.setAttribute) grid.setAttribute('data-ratio', '1');
+      if(grid.style) grid.style.gridTemplateColumns = ratios.map(r => 'minmax(0,' + r + 'fr)').join(' ');
+    }
+    if(h.classList) h.classList.add('active');
+    document.body.classList.add('col-ratio-resizing');
+  }catch(err){}
+}
+function colRatioCalc(st, dx){
+  const dPct = dx / st.totalW * 100;
+  const pair = st.startRatios[st.i] + st.startRatios[st.i + 1];
+  let a = Math.round(st.startRatios[st.i] + dPct);
+  const lo = COL_MIN_RATIO, hi = pair - COL_MIN_RATIO;
+  if(a < lo) a = lo;
+  if(a > hi) a = hi;
+  const next = st.startRatios.slice();
+  next[st.i] = a;
+  next[st.i + 1] = pair - a;
+  return next;
+}
+function colRatioMove(e){
+  const st = colRatioDrag;
+  if(!st || e.pointerId !== st.pointerId) return;
+  const dx = (e.clientX || 0) - st.startX;
+  if(!st.active){
+    if(Math.abs(dx) < COL_RATIO_DRAG_THRESHOLD) return;
+    st.active = true;
+  }
+  if(e.cancelable && e.preventDefault) e.preventDefault();
+  st.ratios = colRatioCalc(st, dx);
+  try{
+    if(st.grid && st.grid.style) st.grid.style.gridTemplateColumns = st.ratios.map(r => 'minmax(0,' + r + 'fr)').join(' ');
+  }catch(err){}
+}
+function colRatioCleanup(st){
+  try{
+    if(st.handle && st.handle.releasePointerCapture && st.handle.hasPointerCapture && st.handle.hasPointerCapture(st.pointerId)) st.handle.releasePointerCapture(st.pointerId);
+    if(st.handle && st.handle.classList) st.handle.classList.remove('active');
+    document.body.classList.remove('col-ratio-resizing');
+  }catch(err){}
+}
+function colRatioEnd(e, commit){
+  const st = colRatioDrag;
+  if(!st) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+  colRatioDrag = null;
+  colRatioCleanup(st);
+  if(!st.active) return;
+  colRatioDragSuppressClick = true;
+  setTimeout(() => { colRatioDragSuppressClick = false; }, 450);
+  if(commit){
+    const loc = colBlockLoc(st.pageId, st.blockId);
+    if(loc){
+      histFlush();
+      loc.block.colRatios = st.ratios.slice();
+      colNormalize(loc.block);
+      saveBlocks(st.pageId); renderBlocks(st.pageId);
+      toast('칸 너비 비율을 ' + st.ratios[st.i] + '% : ' + st.ratios[st.i + 1] + '%로 조절했어요');
+    }
+  } else {
+    renderBlocks(st.pageId);
+  }
+}
+function colResetRatios(pageId, blockId){
+  const loc = colBlockLoc(pageId, blockId); if(!loc) return false;
+  if(!Array.isArray(loc.block.colRatios)){ toast('이미 균등 너비예요'); return false; }
+  histFlush();
+  delete loc.block.colRatios;
+  saveBlocks(pageId); renderBlocks(pageId);
+  toast('칸 너비를 균등하게 되돌렸어요');
+  return true;
+}
+function colRatioDblClick(e){
+  const h = e && e.target && e.target.closest ? e.target.closest('.kw-col-rs') : null;
+  if(!h) return false;
+  const pageId = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  if(!pageId) return false;
+  const blkEl = h.closest('.blk');
+  if(!blkEl || !blkEl.dataset || !blkEl.dataset.id) return false;
+  return colResetRatios(pageId, blkEl.dataset.id);
 }
 
 /* ---- empty text block right below a block (embed_db / simple_table / columns) ---- */
@@ -11248,10 +12127,19 @@ function blockToMdLines(b, depth, num){
     case 'simple_table': {
       stblNormalize(b);
       const rows = b.rows || [];
+      const mmap = stblMergeMap(b);
+      const headCol = !!b.headerCol;
+      const cellMd = (r, c) => {
+        let t = String(rows[r][c] == null ? '' : rows[r][c]);
+        const m = mmap[r + ',' + c];
+        if(m && (m.anchorR !== r || m.anchorC !== c)) return '';
+        if(headCol && c === 0 && r > 0 && t) t = '**' + t + '**';
+        return t;
+      };
       if(rows.length){
-        lines.push(pad + mdTableRow(rows[0]));
+        lines.push(pad + mdTableRow(rows[0].map((_, c) => cellMd(0, c))));
         if(b.headerRow) lines.push(pad + mdTableRow(rows[0].map(() => '---')));
-        for(let r = 1; r < rows.length; r++) lines.push(pad + mdTableRow(rows[r]));
+        for(let r = 1; r < rows.length; r++) lines.push(pad + mdTableRow(rows[r].map((_, c) => cellMd(r, c))));
       }
       break;
     }
@@ -11415,17 +12303,33 @@ function blockToExportHTML(b, depth, num){
       stblNormalize(b);
       const rows = b.rows || [];
       if(!rows.length) return kids;
+      const mmap = stblMergeMap(b);
       let t = '<div class="tbl-wrap"><table>';
       rows.forEach((row, ri) => {
-        const tag = (b.headerRow && ri === 0) ? 'th' : 'td';
-        t += '<tr>' + row.map(c => `<${tag}>${esc(String(c == null ? '' : c)).replace(/\n/g, '<br>')}</${tag}>`).join('') + '</tr>';
+        t += '<tr>';
+        for(let ci = 0; ci < row.length; ci++){
+          const m = mmap[ri + ',' + ci];
+          if(m && (m.anchorR !== ri || m.anchorC !== ci)) continue; /* covered by a merged cell */
+          const rs = m ? m.rs : 1, cs = m ? m.cs : 1;
+          const isHead = (b.headerRow && ri === 0) || (b.headerCol && ci === 0);
+          const tag = isHead ? 'th' : 'td';
+          const span = (rs > 1 ? ` rowspan="${rs}"` : '') + (cs > 1 ? ` colspan="${cs}"` : '');
+          const bg = stblNormColor(b.cellBg && b.cellBg[ri] ? b.cellBg[ri][ci] : '');
+          const fg = stblNormColor(b.cellFg && b.cellFg[ri] ? b.cellFg[ri][ci] : '');
+          const style = (bg ? `background:var(--rt-${bg}-bg);` : '') + (fg ? `color:var(--rt-${fg}-fg);` : '');
+          t += `<${tag}${span}${style ? ` style="${style}"` : ''}>${esc(String(row[ci] == null ? '' : row[ci])).replace(/\n/g, '<br>')}</${tag}>`;
+        }
+        t += '</tr>';
       });
       t += '</table></div>';
       return t + kids;
     }
     case 'columns': {
+      colNormalize(b);
       const cols = Array.isArray(b.columns) ? b.columns : [];
-      let h = `<div class="cols cols-${Math.max(2, Math.min(4, cols.length))}">`;
+      const hasRatio = Array.isArray(b.colRatios);
+      const ratioStyle = hasRatio ? ` style="grid-template-columns:${b.colRatios.map(r => 'minmax(0,' + r + 'fr)').join(' ')}"` : '';
+      let h = `<div class="cols cols-${Math.max(2, Math.min(4, cols.length))}"${ratioStyle}${hasRatio ? ' data-ratio="1"' : ''}>`;
       cols.forEach(c => { h += `<div class="col">${blockListToExportHTML((c && c.blocks) || [], depth || 0)}</div>`; });
       h += '</div>';
       return h + kids;
@@ -11454,7 +12358,7 @@ function exportHTMLDoc(pageId){
   if(tasks.length){
     body += '<h2>연결된 일정</h2><ul class="tasks">' + tasks.map(t => `<li>${t.status === 'done' ? '☑' : '☐'} ${esc(t.title || '제목 없음')}${t.startDate ? ' <small>' + esc(taskDateText(t)) + '</small>' : ''}</li>`).join('') + '</ul>';
   }
-  const css = `:root{ color-scheme:light dark; }
+  const css = `:root{ color-scheme:light dark; --rt-gray-fg:#5F5E5B; --rt-gray-bg:#E3E2E0; --rt-brown-fg:#9F6B53; --rt-brown-bg:#EEE0DA; --rt-orange-fg:#B85C00; --rt-orange-bg:#FADEC9; --rt-yellow-fg:#8F6A12; --rt-yellow-bg:#FDECC8; --rt-green-fg:#2E6B41; --rt-green-bg:#DBEDDB; --rt-blue-fg:#1F6C9F; --rt-blue-bg:#D3E5EF; --rt-purple-fg:#6940A5; --rt-purple-bg:#E8DEEE; --rt-pink-fg:#B03A75; --rt-pink-bg:#F5E0E9; }
 body{ margin:0; padding:48px 18px 80px; font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif; font-size:15px; line-height:1.65; color:#2F3437; background:#fff; }
 main{ max-width:760px; margin:0 auto; }
 .exp-title{ font-size:32px; line-height:1.25; letter-spacing:-.02em; margin:0 0 20px; }
@@ -11509,6 +12413,7 @@ summary.th3{ font-size:16.5px; }
 .subpages, .tasks{ padding-left:20px; }
 .exp-foot{ margin-top:40px; font-size:12px; color:#787774; border-top:1px solid rgba(55,53,47,.12); padding-top:12px; }
 @media (prefers-color-scheme: dark){
+  :root{ --rt-gray-fg:#B4B4B4; --rt-gray-bg:#373737; --rt-brown-fg:#C99B82; --rt-brown-bg:#3F2E25; --rt-orange-fg:#E5A468; --rt-orange-bg:#4A2E16; --rt-yellow-fg:#E0C06A; --rt-yellow-bg:#47391A; --rt-green-fg:#7BC48F; --rt-green-bg:#1C3829; --rt-blue-fg:#7CC3EE; --rt-blue-bg:#1F3442; --rt-purple-fg:#B9A3E8; --rt-purple-bg:#33284A; --rt-pink-fg:#EE9BC4; --rt-pink-bg:#472639; }
   body{ color:#EBEBEB; background:#191919; }
   a{ color:#6FB4EE; }
   blockquote{ border-color:#666; }
@@ -11519,7 +12424,7 @@ summary.th3{ font-size:16.5px; }
   hr, .exp-foot{ border-color:rgba(255,255,255,.16); }
   .pdf iframe{ background:#222; }
 }
-@media (max-width:640px){ .cols-3, .cols-4{ grid-template-columns:1fr; } }`;
+@media (max-width:640px){ .cols-3, .cols-4{ grid-template-columns:1fr; } .cols[data-ratio="1"]{ grid-template-columns:1fr !important; } }`;
   return `<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(title)}</title>\n<style>\n${css}\n</style>\n</head>\n<body>\n<main>\n<h1 class="exp-title">${esc(title)}</h1>\n${body}\n<footer class="exp-foot">${esc(wsName())} · ${esc(todayDS())} 내보냄</footer>\n</main>\n</body>\n</html>\n`;
 }
 function downloadTextFile(name, content, mime){
@@ -11705,11 +12610,70 @@ function renderPopover(){
     const b = loc.block;
     html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 214}px" role="menu">
       <button class="pop-item" data-act="stbl-act" data-stbl-act="header" data-id="${b.id}" role="menuitem">${G('kw-table')} 헤더 행 ${b.headerRow ? '끄기' : '켜기'}</button>
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="header-col" data-id="${b.id}" role="menuitem">${G('kw-table')} 헤더 열 ${b.headerCol ? '끄기' : '켜기'}</button>
+      <div class="pop-sep"></div>
       <button class="pop-item" data-act="stbl-act" data-stbl-act="row-del" data-id="${b.id}" role="menuitem">${G('minus')} 맨 끝 행 삭제</button>
       <button class="pop-item" data-act="stbl-act" data-stbl-act="col-del" data-id="${b.id}" role="menuitem">${G('minus')} 맨 끝 열 삭제</button>
       <div class="pop-sep"></div>
       <button class="pop-item danger" data-act="stbl-act" data-stbl-act="delete" data-id="${b.id}" role="menuitem">${G('trash')} 표 삭제</button>
+      <div class="pop-hint">셀을 Shift+방향키로 골라 병합 · 색상 · 순서 이동까지 할 수 있어요</div>
     </div>`;
+  } else if(st.kind === 'stbl-row-menu' || st.kind === 'stbl-col-menu'){
+    const loc = stblBlockLoc(st.pageId, st.blockId);
+    if(!loc){ S.popover = null; return; }
+    const b = loc.block;
+    const isRow = st.kind === 'stbl-row-menu';
+    const maxIdx = isRow ? (b.rows.length - 1) : (stblCols(b) - 1);
+    const i0 = Math.max(0, Math.min(maxIdx, isRow ? (st.r | 0) : (st.c | 0)));
+    const id = escA(b.id);
+    const scope = isRow ? 'row' : 'col';
+    const sw = `data-id="${id}" data-scope="${scope}" data-r="${i0}" data-c="${i0}"`;
+    html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 228}px" role="menu" aria-label="${isRow ? '행' : '열'} 메뉴">
+      <div class="pop-label">${isRow ? '행 ' + (i0 + 1) : '열 ' + (i0 + 1)}</div>
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="${isRow ? 'row-ins-above' : 'col-ins-left'}" data-id="${id}" data-r="${i0}" data-c="${i0}" role="menuitem">${G('plus')} ${isRow ? '위에 행 삽입' : '왼쪽에 열 삽입'}</button>
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="${isRow ? 'row-ins-below' : 'col-ins-right'}" data-id="${id}" data-r="${i0}" data-c="${i0}" role="menuitem">${G('plus')} ${isRow ? '아래에 행 삽입' : '오른쪽에 열 삽입'}</button>
+      <button class="pop-item" data-act="stbl-act" data-stbl-act="${isRow ? 'row-dup' : 'col-dup'}" data-id="${id}" data-r="${i0}" data-c="${i0}" role="menuitem">${G('repeat')} ${isRow ? '행 복제' : '열 복제'}</button>
+      <button class="pop-item danger" data-act="stbl-act" data-stbl-act="${isRow ? 'row-del-at' : 'col-del-at'}" data-id="${id}" data-r="${i0}" data-c="${i0}" role="menuitem"${(isRow ? b.rows.length : stblCols(b)) <= 1 ? ' disabled' : ''}>${G('trash')} ${isRow ? '행 삭제' : '열 삭제'}</button>
+      <div class="pop-sep"></div>
+      <div class="pop-label">${isRow ? '행 배경색' : '열 배경색'}</div>
+      <div class="pop-swatches">${stblColorSwatchRow('bg', '', sw)}</div>
+      <div class="pop-label">${isRow ? '행 글자색' : '열 글자색'}</div>
+      <div class="pop-swatches">${stblColorSwatchRow('fg', '', sw)}</div>
+      <div class="pop-hint">${isRow ? '행' : '열'} 핸들을 드래그하면 순서를 바꿀 수 있어요 (병합 셀이 있으면 먼저 분할)</div>
+    </div>`;
+  } else if(st.kind === 'stbl-cell-menu'){
+    const loc = stblBlockLoc(st.pageId, st.blockId);
+    if(!loc){ S.popover = null; return; }
+    const b = loc.block;
+    const r = Math.max(0, Math.min(b.rows.length - 1, st.r | 0));
+    const c = Math.max(0, Math.min(stblCols(b) - 1, st.c | 0));
+    const id = escA(b.id);
+    const sw = `data-id="${id}" data-scope="cell" data-r="${r}" data-c="${c}"`;
+    const bg = (b.cellBg && b.cellBg[r] && stblNormColor(b.cellBg[r][c])) || '';
+    const fg = (b.cellFg && b.cellFg[r] && stblNormColor(b.cellFg[r][c])) || '';
+    const selCnt = (S.stblSel && S.stblSel.blockId === b.id) ? stblSelCellCount(S.stblSel) : 0;
+    const mm0 = stblMergeAt(b, r, c);
+    html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 236}px" role="menu" aria-label="셀 메뉴">
+      <div class="pop-label">셀 배경색</div>
+      <div class="pop-swatches">${stblColorSwatchRow('bg', bg, sw)}</div>
+      <div class="pop-label">셀 글자색</div>
+      <div class="pop-swatches">${stblColorSwatchRow('fg', fg, sw)}</div>
+      <div class="pop-sep"></div>
+      <button class="pop-item" data-act="stbl-merge" data-id="${id}" role="menuitem"${selCnt >= 2 ? '' : ' disabled'}>${G('kw-table')} 선택 범위 병합${selCnt >= 2 ? ' (' + selCnt + '칸)' : ' · Shift+방향키로 선택'}</button>
+      <button class="pop-item" data-act="stbl-split" data-id="${id}" data-r="${r}" data-c="${c}" role="menuitem"${mm0 ? '' : ' disabled'}>${G('kw-table')} 셀 분할</button>
+    </div>`;
+  } else if(st.kind === 'stbl-color'){
+    const loc = stblBlockLoc(st.pageId, st.blockId);
+    if(!loc){ S.popover = null; return; }
+    const id = escA(st.blockId);
+    const sw = `data-id="${id}" data-scope="sel" data-r="0" data-c="0"`;
+    html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 236}px" role="menu" aria-label="선택 셀 색상">
+      <div class="pop-label">선택 셀 배경색</div>
+      <div class="pop-swatches">${stblColorSwatchRow('bg', '', sw)}</div>
+      <div class="pop-label">선택 셀 글자색</div>
+      <div class="pop-swatches">${stblColorSwatchRow('fg', '', sw)}</div>
+    </div>`;
+  } else if(st.kind === 'ws-switcher'){
   } else if(st.kind === 'ws-switcher'){
     html = `<div class="popover ws-pop" style="left:${st.x}px;top:${st.y}px;width:${st.w || 304}px" role="menu" aria-label="워크스페이스">${wsSwitcherHTML()}</div>`;
   } else if(st.kind === 'img-size'){
@@ -12656,8 +13620,11 @@ document.addEventListener('click', function(e){
   if(typeof imgResizeSuppressClick !== 'undefined' && imgResizeSuppressClick){ imgResizeSuppressClick = false; e.preventDefault(); return; }
   if(typeof stblResizeSuppressClick !== 'undefined' && stblResizeSuppressClick){ stblResizeSuppressClick = false; e.preventDefault(); return; }
   if(typeof stblAddDragSuppressClick !== 'undefined' && stblAddDragSuppressClick){ stblAddDragSuppressClick = false; e.preventDefault(); return; }
-  /* a plain click anywhere outside a column resizer leaves table range-selection mode */
-  if(S.stblSel && !(e.target && e.target.closest && e.target.closest('.stbl-col-resizer'))) clearStblSel();
+  if(typeof stblMoveDragSuppressClick !== 'undefined' && stblMoveDragSuppressClick){ stblMoveDragSuppressClick = false; e.preventDefault(); return; }
+  if(typeof colRatioDragSuppressClick !== 'undefined' && colRatioDragSuppressClick){ colRatioDragSuppressClick = false; e.preventDefault(); return; }
+  /* a plain click anywhere outside the table's own controls leaves table range-selection mode */
+  const stblSelKeep = !!(e.target && e.target.closest && (e.target.closest('.stbl-col-resizer') || e.target.closest('.stbl-selbar') || e.target.closest('.popover') || e.target.closest('.stbl-row-grip') || e.target.closest('.stbl-col-grip')));
+  if(S.stblSel && !stblSelKeep) clearStblSel();
   /* inline link click: ⌘/Ctrl+click opens · plain click shows link editor / open popover */
   if(S.route && S.route.type === 'page' && e.target && e.target.closest){
     const linkEl = e.target.closest('#blocksList .blk-text a[href]');
@@ -12686,7 +13653,7 @@ document.addEventListener('click', function(e){
   }
   if(S.popover){
     const insidePop = e.target.closest && e.target.closest('.popover');
-    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"], [data-act="mb-color-open"]');
+    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"], [data-act="mb-color-open"], [data-act="stbl-row-menu"], [data-act="stbl-col-menu"], [data-act="stbl-cell-menu"], [data-act="stbl-color-open"]');
     if(!insidePop && !isTrigger) closePopover();
   }
   if(S.emojiPicker){
@@ -13012,11 +13979,97 @@ document.addEventListener('click', function(e){
       const pageId = S.route.pageId; if(!pageId) break;
       const id = el.dataset.id;
       const sa = el.dataset.stblAct;
+      const rv = parseInt(el.dataset.r, 10) || 0;
+      const cv = parseInt(el.dataset.c, 10) || 0;
       closePopover();
       if(sa === 'header'){ if(stblToggleHeader(pageId, id)) toast('헤더 행 스타일을 바꿨어요'); }
+      else if(sa === 'header-col'){ if(stblToggleHeaderCol(pageId, id)) toast('헤더 열 스타일을 바꿨어요'); }
       else if(sa === 'row-del'){ if(stblDeleteLastRow(pageId, id)) toast('맨 끝 행을 삭제했어요'); }
       else if(sa === 'col-del'){ if(stblDeleteLastCol(pageId, id)) toast('맨 끝 열을 삭제했어요'); }
+      else if(sa === 'row-ins-above'){ if(stblInsertRow(pageId, id, rv)){ toast('위에 행을 삽입했어요'); focusStblCell(pageId, id, rv, 0, 'end'); } }
+      else if(sa === 'row-ins-below'){ if(stblInsertRow(pageId, id, rv + 1)){ toast('아래에 행을 삽입했어요'); focusStblCell(pageId, id, rv + 1, 0, 'end'); } }
+      else if(sa === 'row-dup'){ if(stblDuplicateRow(pageId, id, rv)) toast('행을 복제했어요'); }
+      else if(sa === 'row-del-at'){ if(stblDeleteRow(pageId, id, rv)) toast('행을 삭제했어요'); }
+      else if(sa === 'col-ins-left'){ if(stblInsertCol(pageId, id, cv)){ toast('왼쪽에 열을 삽입했어요'); focusStblCell(pageId, id, 0, cv, 'end'); } }
+      else if(sa === 'col-ins-right'){ if(stblInsertCol(pageId, id, cv + 1)){ toast('오른쪽에 열을 삽입했어요'); focusStblCell(pageId, id, 0, cv + 1, 'end'); } }
+      else if(sa === 'col-dup'){ if(stblDuplicateCol(pageId, id, cv)) toast('열을 복제했어요'); }
+      else if(sa === 'col-del-at'){ if(stblDeleteCol(pageId, id, cv)) toast('열을 삭제했어요'); }
       else if(sa === 'delete'){ if(deleteBlock(pageId, id)) toast('표를 삭제했어요'); }
+      break;
+    }
+    case 'stbl-row-menu': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id || el.dataset.stbl;
+      const rv = parseInt(el.dataset.r, 10) || 0;
+      if(e.preventDefault) e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'stbl-row-menu' && S.popover.blockId === id && S.popover.r === rv;
+      closePopover();
+      if(wasOpen) break;
+      openPopover({kind:'stbl-row-menu', pageId, blockId: id, r: rv, x: Math.max(8, rect.left), y: rect.bottom + 4, w: 228, anchor: rect});
+      break;
+    }
+    case 'stbl-col-menu': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id || el.dataset.stbl;
+      const cv = parseInt(el.dataset.c, 10) || 0;
+      if(e.preventDefault) e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'stbl-col-menu' && S.popover.blockId === id && S.popover.c === cv;
+      closePopover();
+      if(wasOpen) break;
+      openPopover({kind:'stbl-col-menu', pageId, blockId: id, c: cv, x: Math.max(8, Math.min(window.innerWidth - 236, rect.left)), y: rect.bottom + 4, w: 228, anchor: rect});
+      break;
+    }
+    case 'stbl-cell-menu': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id || el.dataset.stbl;
+      const rv = parseInt(el.dataset.r, 10) || 0;
+      const cv = parseInt(el.dataset.c, 10) || 0;
+      if(e.preventDefault) e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'stbl-cell-menu' && S.popover.blockId === id && S.popover.r === rv && S.popover.c === cv;
+      closePopover();
+      if(wasOpen) break;
+      openPopover({kind:'stbl-cell-menu', pageId, blockId: id, r: rv, c: cv, x: Math.max(8, Math.min(window.innerWidth - 244, rect.left - 80)), y: rect.bottom + 4, w: 236, anchor: rect});
+      break;
+    }
+    case 'stbl-merge': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      closePopover();
+      stblMergeCells(pageId, el.dataset.id);
+      break;
+    }
+    case 'stbl-split': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      closePopover();
+      const hasRC = el.dataset.r != null && el.dataset.c != null && el.dataset.r !== '' && el.dataset.c !== '';
+      stblSplitCell(pageId, el.dataset.id, hasRC ? (parseInt(el.dataset.r, 10) || 0) : null, hasRC ? (parseInt(el.dataset.c, 10) || 0) : null);
+      break;
+    }
+    case 'stbl-sel-clear': clearStblSel(); break;
+    case 'stbl-color-open': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id;
+      const ck = el.dataset.kind === 'fg' ? 'fg' : 'bg';
+      if(e.preventDefault) e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const wasOpen = S.popover && S.popover.kind === 'stbl-color' && S.popover.blockId === id && S.popover.colorKind === ck;
+      closePopover();
+      if(wasOpen) break;
+      openPopover({kind:'stbl-color', pageId, blockId: id, colorKind: ck, x: Math.max(8, Math.min(window.innerWidth - 244, rect.left - 40)), y: rect.bottom + 4, w: 236, anchor: rect});
+      break;
+    }
+    case 'stbl-color': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const id = el.dataset.id;
+      const ck = el.dataset.kind === 'fg' ? 'fg' : 'bg';
+      const scope = el.dataset.scope || 'cell';
+      const rv = parseInt(el.dataset.r, 10) || 0;
+      const cv = parseInt(el.dataset.c, 10) || 0;
+      closePopover();
+      const n = stblApplyColor(pageId, id, ck, el.dataset.color || '', scope, rv, cv);
+      if(n > 0) toast(ck === 'fg' ? '셀 글자색을 바꿨어요' : '셀 배경색을 바꿨어요');
       break;
     }
     case 'stbl-exit': {
@@ -13759,6 +14812,8 @@ view.addEventListener('pointerdown', blkDragDown);
 view.addEventListener('pointerdown', imgResizeDown);
 view.addEventListener('pointerdown', stblResizerDown);
 view.addEventListener('pointerdown', stblAddDragDown);
+view.addEventListener('pointerdown', stblMoveDragDown);
+view.addEventListener('pointerdown', colRatioDown);
 view.addEventListener('pointerdown', coverPosDown);
 document.addEventListener('pointermove', coverPosMove, {passive:false});
 document.addEventListener('pointerup', function(){ coverPosUp(); });
@@ -13775,9 +14830,17 @@ document.addEventListener('pointercancel', e => stblResizeEnd(e, false));
 document.addEventListener('pointermove', stblAddDragMove, {passive:false});
 document.addEventListener('pointerup', e => stblAddDragEnd(e, true));
 document.addEventListener('pointercancel', e => stblAddDragEnd(e, false));
+document.addEventListener('pointermove', stblMoveDragMove, {passive:false});
+document.addEventListener('pointerup', e => stblMoveDragEnd(e, true));
+document.addEventListener('pointercancel', e => stblMoveDragEnd(e, false));
+document.addEventListener('pointermove', colRatioMove, {passive:false});
+document.addEventListener('pointerup', e => colRatioEnd(e, true));
+document.addEventListener('pointercancel', e => colRatioEnd(e, false));
+view.addEventListener('dblclick', e => { colRatioDblClick(e); });
 document.addEventListener('pointerover', e => {
   const h = e.target && e.target.closest ? e.target.closest('.stbl-col-resizer') : null;
   if(h) stblSetColHot(h, true);
+  stblHoverCell(e);
 });
 document.addEventListener('pointerout', e => {
   const h = e.target && e.target.closest ? e.target.closest('.stbl-col-resizer') : null;
@@ -14278,12 +15341,19 @@ window.__KW = {
   createLinkedPageBlock, blockRowHTML, renderBlockList, makeBlock, getPage, saveBlocks, renderBlocks,
   simpleTableHTML, stblNormalize, stblCols, stblBlockLoc, stblCellText, focusStblCell, stblToggleHeader, stblAddRow, stblAddCol,
   stblDeleteLastRow, stblDeleteLastCol, onStblCellInput, onStblCellKeydown,
+  STBL_MAX_ROWS, STBL_MAX_COLS, stblHasMerges, stblMergeMap, stblMergeAt, stblAnchorAt, stblAnchorList, stblNormColor, stblCellEl,
+  stblToggleHeaderCol, stblInsertRow, stblDeleteRow, stblInsertCol, stblDeleteCol, stblDuplicateRow, stblDuplicateCol,
+  stblMoveRow, stblMoveCol, stblApplyColor, stblMergeCells, stblSplitCell, stblColorSwatchRow,
+  stblMoveDragDown, stblMoveDragMove, stblMoveDragEnd, stblHoverCell,
+  stblGetMoveDrag: function(){ return stblMoveDrag; }, stblGetMoveSuppress: function(){ return stblMoveDragSuppressClick; },
   STBL_MIN_W, STBL_MAX_W, STBL_DEF_W, stblClampW, stblWidths, stblHasWidths,
   stblResizerDown, stblResizeMove, stblResizeEnd, stblSetColHot, stblGetResize: function(){ return stblResize; },
   stblSelBounds, stblSelCellCount, applyStblSelection, clearStblSel, stblSelStart, stblSelExtend,
   stblRangeTSV, stblClearRangeCells, stblCopyRange,
   columnsHTML, colNormalize, colMakeColumn, colMakeColumns, colCount, colBlockLoc, colFindCol,
   colFocusBlock, colAddBlock, colAdd, colRemove, colDelete, convertToColumns, COL_MIN, COL_MAX,
+  COL_MIN_RATIO, colRatiosEqual, colRatiosSync, colRatioOf, colHasRatio, colRatioDown, colRatioMove, colRatioEnd, colRatioCalc, colResetRatios, colRatioDblClick,
+  colGetRatioDrag: function(){ return colRatioDrag; }, colGetRatioSuppress: function(){ return colRatioDragSuppressClick; },
   ensureTextBlockAfter, focusBlockBelow, exitSimpleTable,
   selectBlock, clearBlockSelection, applyBlockSelection, selectedBlockLoc, cloneBlockWithNewIds,
   copySelectedBlock, pasteBlockClipboard, duplicateBlockById, duplicateSelectedBlock, deleteSelectedBlock, addTextBlockBelowSelected,
