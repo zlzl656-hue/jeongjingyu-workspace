@@ -1242,6 +1242,73 @@ body.stbl-resizing .stbl-col-resizer::after{ opacity:.3; }
 }
 
 /* ============================================================
+   Package A — inline markdown · links · mentions · block colors · multi-select · toggle headings · backlinks
+   ============================================================ */
+.bt-th1{ font-size:25px; font-weight:700; line-height:1.3; letter-spacing:-.015em; padding:2px; }
+.bt-th2{ font-size:19px; font-weight:700; line-height:1.35; letter-spacing:-.01em; padding:2px; }
+.bt-th3{ font-size:16px; font-weight:600; line-height:1.4; padding:2px; }
+.blk[data-type="toggle_h1"]{ margin-top:18px; }
+.blk[data-type="toggle_h2"]{ margin-top:14px; }
+.blk[data-type="toggle_h3"]{ margin-top:10px; }
+.blk.bk-fg-gray > .blk-row .blk-content{ color:var(--rt-gray-fg); }
+.blk.bk-fg-brown > .blk-row .blk-content{ color:var(--rt-brown-fg); }
+.blk.bk-fg-orange > .blk-row .blk-content{ color:var(--rt-orange-fg); }
+.blk.bk-fg-yellow > .blk-row .blk-content{ color:var(--rt-yellow-fg); }
+.blk.bk-fg-green > .blk-row .blk-content{ color:var(--rt-green-fg); }
+.blk.bk-fg-blue > .blk-row .blk-content{ color:var(--rt-blue-fg); }
+.blk.bk-fg-purple > .blk-row .blk-content{ color:var(--rt-purple-fg); }
+.blk.bk-fg-pink > .blk-row .blk-content{ color:var(--rt-pink-fg); }
+.blk[class*="bk-fg-"] .blk-text, .blk[class*="bk-fg-"] .bt-quote, .blk[class*="bk-fg-"] .blk-bullet{ color:inherit; }
+.blk.bk-bg-gray > .blk-row{ background:var(--rt-gray-bg); border-radius:6px; }
+.blk.bk-bg-brown > .blk-row{ background:var(--rt-brown-bg); border-radius:6px; }
+.blk.bk-bg-orange > .blk-row{ background:var(--rt-orange-bg); border-radius:6px; }
+.blk.bk-bg-yellow > .blk-row{ background:var(--rt-yellow-bg); border-radius:6px; }
+.blk.bk-bg-green > .blk-row{ background:var(--rt-green-bg); border-radius:6px; }
+.blk.bk-bg-blue > .blk-row{ background:var(--rt-blue-bg); border-radius:6px; }
+.blk.bk-bg-purple > .blk-row{ background:var(--rt-purple-bg); border-radius:6px; }
+.blk.bk-bg-pink > .blk-row{ background:var(--rt-pink-bg); border-radius:6px; }
+.blk[class*="bk-bg-"] > .blk-row{ padding:2px 4px; }
+.blk-text a, .blk-text a:visited{ color:var(--blue-text); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.blk-text a:hover{ color:var(--blue); }
+.rt-mention{ display:inline-flex; align-items:center; gap:3px; padding:1px 5px; border-radius:4px; background:var(--blue-soft); color:var(--blue-text); font-weight:600; cursor:pointer; white-space:nowrap; text-decoration:none; vertical-align:baseline; }
+.rt-mention::before{ content:'📄'; font-size:.88em; line-height:1; }
+.rt-mention:hover{ filter:brightness(.96); }
+.multi-bar{ position:fixed; left:50%; bottom:calc(68px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:70; display:flex; align-items:center; gap:3px; padding:6px 8px; background:var(--bg); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); max-width:calc(100vw - 16px); flex-wrap:wrap; justify-content:center; }
+.multi-bar[hidden]{ display:none; }
+.mb-count{ font-size:12px; font-weight:700; color:var(--blue-text); background:var(--blue-soft); border-radius:6px; padding:4px 8px; margin-right:2px; white-space:nowrap; }
+.mb-btn{ display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 8px; border-radius:6px; font-size:12px; font-weight:500; white-space:nowrap; }
+.mb-btn:hover{ background:var(--hover); }
+.mb-btn.danger{ color:var(--c-red-fg); }
+.mb-btn .glyph{ width:14px; height:14px; }
+.pop-swatches{ display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; padding:0 6px 4px; }
+.pop-sw{ height:24px; border-radius:5px; border:1px solid var(--line); background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:var(--text); min-width:0; }
+.pop-sw:hover{ filter:brightness(.96); }
+.pop-sw.on{ box-shadow:0 0 0 2px var(--blue); border-color:transparent; }
+.pop-sw.none{ color:var(--muted); background:repeating-linear-gradient(135deg, var(--bg) 0 5px, var(--hover) 5px 7px); }
+.fmt-link-pop{ position:fixed; z-index:9991; width:290px; max-width:calc(100vw - 12px); padding:10px; background:var(--bg); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); -webkit-user-select:none; user-select:none; }
+.fmt-link-pop[hidden]{ display:none; }
+.flp-title{ font-size:11.5px; font-weight:700; color:var(--muted); margin:0 2px 6px; }
+.flp-input{ width:100%; height:34px; border:1px solid var(--line); border-radius:6px; padding:0 8px; font-size:13px; background:var(--bg); color:var(--text); outline:none; }
+.flp-input:focus{ border-color:var(--blue); }
+.flp-acts{ display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
+.flp-btn{ height:30px; padding:0 9px; border-radius:6px; font-size:12px; font-weight:600; border:1px solid var(--line); background:var(--bg); }
+.flp-btn.primary{ background:var(--blue-btn); color:#fff; border-color:transparent; }
+.flp-btn.danger{ color:var(--c-red-fg); }
+.mention-menu{ width:252px; }
+.mention-empty{ font-size:12.5px; color:var(--muted); padding:10px 8px; }
+.pg-backlinks{ margin-top:22px; }
+.pg-backlinks > summary{ cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--muted); padding:4px 0; }
+.pg-backlinks > summary::-webkit-details-marker{ display:none; }
+.pg-backlinks > summary .glyph{ width:14px; height:14px; }
+.pg-backlinks > summary:hover{ color:var(--text); }
+.bl-list{ display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+.bl-item{ display:flex; flex-direction:column; gap:1px; text-align:left; padding:7px 10px; border:1px solid var(--line); border-radius:7px; background:var(--bg); width:100%; }
+.bl-item:hover{ background:var(--hover); }
+.bl-item-title{ font-size:13px; font-weight:600; display:flex; align-items:center; gap:5px; }
+.bl-item-title .glyph{ width:13px; height:13px; color:var(--muted); }
+.bl-item-snippet{ font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ============================================================
    Block gutter — Notion-style left alignment (depth 0 = flush left)
    ============================================================ */
 .icon-btn:disabled{ opacity:.32; cursor:default; }
@@ -1424,6 +1491,9 @@ const BLOCK_TYPES = [
   {type:'bullet', label:'글머리 기호', icon:'list', hint:'불릿 목록 •'},
   {type:'number', label:'번호 매기기', icon:'list', hint:'번호 목록 1. 2. 3.'},
   {type:'toggle', label:'토글', icon:'chevron-right', hint:'하위 블록 접기/펼치기'},
+  {type:'toggle_h1', label:'토글 제목 1', icon:'chevron-right', hint:'H1 제목이 접히는 토글'},
+  {type:'toggle_h2', label:'토글 제목 2', icon:'chevron-right', hint:'H2 제목이 접히는 토글'},
+  {type:'toggle_h3', label:'토글 제목 3', icon:'chevron-right', hint:'H3 제목이 접히는 토글'},
   {type:'quote', label:'인용', icon:'info', hint:'인용구 · 왼쪽 세로선'},
   {type:'callout', label:'콜아웃', icon:'info', hint:'강조 박스'},
   {type:'code', label:'코드', icon:'pencil', hint:'모노스페이스 코드 블록'},
@@ -1450,6 +1520,9 @@ const BLOCK_KEYWORDS = {
   bullet: '불릿 글머리 글머리기호 목록 bullet list ul',
   number: '번호 번호매기기 숫자 목록 number ordered list ol',
   toggle: '토글 toggle 접기 펼치기',
+  toggle_h1: '토글 제목1 토글제목1 토글 h1 toggle heading 접기 제목1',
+  toggle_h2: '토글 제목2 토글제목2 토글 h2 toggle heading 접기 제목2',
+  toggle_h3: '토글 제목3 토글제목3 토글 h3 toggle heading 접기 제목3',
   quote: '인용 인용구 quote blockquote',
   callout: '콜아웃 callout 강조 박스',
   code: '코드 코드블록 code monospace',
@@ -1514,7 +1587,9 @@ function highlight(text, q){
    ============================================================ */
 const RT_COLORS = ['gray','brown','orange','yellow','green','blue','purple','pink'];
 const RT_COLOR_LABELS = {gray:'회색', brown:'갈색', orange:'주황', yellow:'노랑', green:'초록', blue:'파랑', purple:'보라', pink:'분홍'};
-const RT_TAG = { B:'b', STRONG:'b', I:'i', EM:'i', U:'u', S:'s', STRIKE:'s', DEL:'s', CODE:'code', SPAN:'span' };
+const RT_TAG = { B:'b', STRONG:'b', I:'i', EM:'i', U:'u', S:'s', STRIKE:'s', DEL:'s', CODE:'code', SPAN:'span', A:'a' };
+const RT_INLINE_TYPES = { text:1, h1:1, h2:1, h3:1, todo:1, bullet:1, number:1, toggle:1, toggle_h1:1, toggle_h2:1, toggle_h3:1, quote:1, callout:1 };
+function isToggleType(t){ return t === 'toggle' || (typeof t === 'string' && t.indexOf('toggle_h') === 0); }
 const RT_FMT_TAGS = { bold:['B','STRONG'], italic:['I','EM'], underline:['U'], strike:['S','STRIKE','DEL'], code:['CODE'] };
 const RT_FMT_WRAP = { bold:'b', italic:'i', underline:'u', strike:'s', code:'code' };
 const RT_DROP_VOID = { IMG:1, INPUT:1, LINK:1, META:1, BASE:1, EMBED:1, SOURCE:1, TRACK:1, AREA:1, WBR:1, PARAM:1, COL:1 };
@@ -1555,6 +1630,26 @@ function rtSpanClasses(attrs){
   if(fg) parts.push('rt-fg-' + fg);
   if(bg) parts.push('rt-bg-' + bg);
   return parts.join(' ');
+}
+function rtSafeHref(raw){
+  let s = String(raw == null ? '' : raw).trim();
+  if(!s) return '';
+  s = s.replace(/[\u0000-\u001F\u007F]+/g, '');
+  if(/["'<>`\\\s]/.test(s)) return '';
+  const low = s.toLowerCase();
+  if(low.indexOf('https://') === 0 || low.indexOf('http://') === 0 || low.indexOf('mailto:') === 0) return s;
+  if(s.charAt(0) === '#') return s;
+  return '';
+}
+function rtNormalizeHref(raw){
+  let s = String(raw == null ? '' : raw).trim();
+  if(!s) return '';
+  if(s.charAt(0) === '#') return rtSafeHref(s);
+  if(s.indexOf('//') === 0) return '';
+  if(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return rtSafeHref(s);
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return 'mailto:' + s;
+  if(!/\s/.test(s) && s.indexOf('.') > 0 && s.indexOf('.') < s.length - 1) return rtSafeHref('https://' + s);
+  return '';
 }
 function sanitizeRichHTML(html){
   const src = String(html == null ? '' : html);
@@ -1613,8 +1708,21 @@ function sanitizeRichHTML(html){
     if(!closing){
       if(selfClose) continue;
       if(name === 'SPAN'){
-        const cls = rtSpanClasses(attrs);
-        if(cls){ out += '<span class="' + cls + '">'; stack.push('span:' + cls); }
+        const clsRaw = rtAttrValue(attrs, 'class') || '';
+        if(/(^|\s)rt-mention(\s|$)/.test(clsRaw)){
+          const mpid = rtAttrValue(attrs, 'data-page') || '';
+          if(/^[A-Za-z0-9_\-]+$/.test(mpid)){
+            out += '<span class="rt-mention" data-page="' + escA(mpid) + '" contenteditable="false">';
+            stack.push('span:rt-mention');
+          } else stack.push(null);
+        } else {
+          const cls = rtSpanClasses(attrs);
+          if(cls){ out += '<span class="' + cls + '">'; stack.push('span:' + cls); }
+          else stack.push(null);
+        }
+      } else if(name === 'A'){
+        const href = rtSafeHref(rtAttrValue(attrs, 'href'));
+        if(href){ out += '<a href="' + escA(href) + '" target="_blank" rel="noopener noreferrer">'; stack.push('a'); }
         else stack.push(null);
       } else {
         out += '<' + outTag + '>';
@@ -1640,7 +1748,7 @@ function sanitizeRichHTML(html){
   return out;
 }
 function rtHasFormatting(clean){
-  return /<(b|i|u|s|code)[ >]|<span class="rt-/.test(String(clean || ''));
+  return /<(b|i|u|s|code)[ >]|<span class="rt-|<a href="/.test(String(clean || ''));
 }
 function rtBlockHTML(b){
   if(b && typeof b.html === 'string' && b.html){
@@ -1965,6 +2073,10 @@ const S = {
   tlStart: null,
   boardCol: 'doing',
   selectedBlockId: null,
+  selectedBlockIds: [],
+  blockSelAnchor: null,
+  mention: null,
+  _cmdA: null,
   blockClipboard: null,
   stblSel: null,
   peek: null,
@@ -2808,6 +2920,7 @@ function renderView(){
   const v = document.getElementById('view');
   if(!v) return;
   rtHideBar();
+  if(typeof renderMultiBar === 'function') renderMultiBar();
   const r = S.route;
   if(r.type === 'page'){
     const p = getPage(r.pageId);
@@ -2905,7 +3018,7 @@ function blockRowHTML(b, opts){
     <button class="blk-btn blk-handle" draggable="false" data-act="block-menu" data-id="${b.id}" title="드래그해서 이동 · 클릭하면 메뉴" aria-label="블록 메뉴"><span class="handle-dots"></span></button>
   </div>`;
   let inner = '';
-  const ph = (type) => ({text:'내용을 입력하세요. ‘/’로 블록 변경', h1:'제목 1', h2:'제목 2', h3:'제목 3', todo:'할 일', bullet:'목록 항목', number:'목록 항목', toggle:'토글 제목', quote:'인용', callout:'강조할 내용', code:'코드'}[type] || '');
+  const ph = (type) => ({text:'내용을 입력하세요. ‘/’로 블록 변경', h1:'제목 1', h2:'제목 2', h3:'제목 3', todo:'할 일', bullet:'목록 항목', number:'목록 항목', toggle:'토글 제목', toggle_h1:'토글 제목 1', toggle_h2:'토글 제목 2', toggle_h3:'토글 제목 3', quote:'인용', callout:'강조할 내용', code:'코드'}[type] || '');
   switch(b.type){
     case 'h1': case 'h2': case 'h3':
       inner = `<div class="blk-text bt-${b.type}" contenteditable="true" spellcheck="false" data-ph="${ph(b.type)}">${rtBlockHTML(b)}</div>`;
@@ -2913,9 +3026,11 @@ function blockRowHTML(b, opts){
     case 'todo':
       inner = `<div class="blk-todo"><button class="chk${b.checked ? ' on' : ''}" data-act="toggle-blk-check" data-id="${b.id}" aria-label="할 일 체크">${b.checked ? G('check') : ''}</button><div class="blk-text bt-todo${b.checked ? ' done' : ''}" contenteditable="true" spellcheck="false" data-ph="${ph('todo')}">${rtBlockHTML(b)}</div></div>`;
       break;
-    case 'toggle':
-      inner = `<div class="blk-toggle"><button class="tw-caret" data-act="toggle-toggle" data-id="${b.id}" aria-label="접기/펼치기">${G(b.collapsed ? 'chevron-right' : 'chevron-down')}</button><div class="blk-text bt-toggle" contenteditable="true" spellcheck="false" data-ph="${ph('toggle')}">${rtBlockHTML(b)}</div>${b.collapsed && b.children && b.children.length ? `<span class="tw-count">${b.children.length}</span>` : ''}</div>`;
+    case 'toggle': case 'toggle_h1': case 'toggle_h2': case 'toggle_h3': {
+      const thCls = b.type === 'toggle' ? 'bt-toggle' : ('bt-toggle bt-th' + b.type.slice(8));
+      inner = `<div class="blk-toggle"><button class="tw-caret" data-act="toggle-toggle" data-id="${b.id}" aria-label="접기/펼치기">${G(b.collapsed ? 'chevron-right' : 'chevron-down')}</button><div class="blk-text ${thCls}" contenteditable="true" spellcheck="false" data-ph="${ph(b.type)}">${rtBlockHTML(b)}</div>${b.collapsed && b.children && b.children.length ? `<span class="tw-count">${b.children.length}</span>` : ''}</div>`;
       break;
+    }
     case 'callout':
       inner = `<div class="blk-callout">${G('info')}<div class="blk-text bt-callout" contenteditable="true" spellcheck="false" data-ph="${ph('callout')}">${rtBlockHTML(b)}</div></div>`;
       break;
@@ -2980,8 +3095,11 @@ function blockRowHTML(b, opts){
     default:
       inner = `<div class="blk-text bt-text" contenteditable="true" spellcheck="false" data-ph="${ph('text')}">${rtBlockHTML(b)}</div>`;
   }
-  const showKids = b.children && b.children.length && !(b.type === 'toggle' && b.collapsed);
-  return `<div class="blk${b.type === 'divider' ? ' blk-div' : ''}" data-id="${b.id}" data-type="${b.type}"${b.indent ? ` style="margin-left:${Math.min(6, b.indent) * 26}px"` : ''}>
+  const showKids = b.children && b.children.length && !(isToggleType(b.type) && b.collapsed);
+  const fgOk = b.colorFg && RT_COLORS.indexOf(b.colorFg) >= 0;
+  const bgOk = b.colorBg && RT_COLORS.indexOf(b.colorBg) >= 0;
+  const colorCls = (fgOk ? ' bk-fg-' + b.colorFg : '') + (bgOk ? ' bk-bg-' + b.colorBg : '');
+  return `<div class="blk${b.type === 'divider' ? ' blk-div' : ''}${colorCls}" data-id="${b.id}" data-type="${b.type}"${b.indent ? ` style="margin-left:${Math.min(6, b.indent) * 26}px"` : ''}>
     <div class="blk-row">${gutter}<div class="blk-content">${inner}</div></div>
     ${showKids ? `<div class="blk-children">${renderBlockList(b.children)}</div>` : ''}
   </div>`;
@@ -3042,7 +3160,52 @@ function pageHTML(p){
       <div class="lk-prog"><div class="bar"><i class="c-blue" style="width:${agg}%"></i></div><span>완료 ${doneCount}/${tasks.length} · 평균 진행률 ${agg}%</span></div>
       <div class="lk-list">${tasks.map(t => taskRowHTML(t, {showGroup: t.pageId !== pageId})).join('')}</div>
     </section>` : ''}
+    ${backlinksHTML(pageId)}
   </div>`;
+}
+function blockMentionsPage(b, pageId){
+  if(!b) return false;
+  if(b.type === 'page' && b.pageId === pageId) return true;
+  if(typeof b.html === 'string' && b.html.indexOf('data-page="' + pageId + '"') >= 0) return true;
+  return false;
+}
+function collectPageBacklinks(targetPageId){
+  const out = [];
+  if(!targetPageId) return out;
+  for(const p of store.pages){
+    if(!p || p.id === targetPageId) continue;
+    const blocks = getBlocks(p.id);
+    let snippet = '';
+    const walk = (arr) => {
+      for(const b of (arr || [])){
+        if(!b) continue;
+        if(blockMentionsPage(b, targetPageId)){
+          snippet = String(b.text || b.title || b.caption || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+          return true;
+        }
+        if(b.children && b.children.length && walk(b.children)) return true;
+        if(Array.isArray(b.columns)){
+          for(const c of b.columns){ if(c && Array.isArray(c.blocks) && walk(c.blocks)) return true; }
+        }
+      }
+      return false;
+    };
+    if(walk(blocks)) out.push({pageId: p.id, title: p.title || '제목 없음', snippet});
+  }
+  return out;
+}
+function backlinksHTML(pageId){
+  const links = collectPageBacklinks(pageId);
+  if(!links.length) return '';
+  return `<details class="pg-sec pg-backlinks">
+    <summary>${G('arrow-left')} 백링크 <span class="muted">${links.length}</span></summary>
+    <div class="bl-list">
+      ${links.map(l => `<button class="bl-item" type="button" data-act="open-page" data-page="${escA(l.pageId)}">
+        <span class="bl-item-title">${G('bookmark')}${esc(l.title)}</span>
+        ${l.snippet ? `<span class="bl-item-snippet">${esc(l.snippet)}</span>` : ''}
+      </button>`).join('')}
+    </div>
+  </details>`;
 }
 
 /* ============================================================
@@ -3657,7 +3820,7 @@ function pickSearch(item){
         if(b.id === id) return true;
         if(b.children && b.children.length){
           if(expand(b.children, id)){
-            if(b.type === 'toggle' && b.collapsed){ b.collapsed = false; changed = true; }
+            if(isToggleType(b.type) && b.collapsed){ b.collapsed = false; changed = true; }
             return true;
           }
         }
@@ -3912,7 +4075,8 @@ function applyImport(data){
   const w = document.getElementById('peekWrap');
   if(w){ w.innerHTML = ''; w.classList.remove('open'); }
   S.filter = {q:'', status:'all', priority:'all', group:'all'};
-  S.selectedBlockId = null;
+  clearBlockSelectionState();
+  if(S.mention) closeMention();
   S.popover = null;
   S.slash = null;
   S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
@@ -3950,7 +4114,8 @@ function resetData(){
   loadStore();
   S.filter = {q:'', status:'all', priority:'all', group:'all'};
   S.sort = {key:'endDate', dir:'asc'};
-  S.selectedBlockId = null;
+  clearBlockSelectionState();
+  if(S.mention) closeMention();
   S.popover = null;
   S.slash = null;
   S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
@@ -5094,7 +5259,7 @@ function indentBlock(pageId, id){
   loc.arr.splice(loc.index, 1);
   if(!prev.children) prev.children = [];
   prev.children.push(loc.block);
-  if(prev.type === 'toggle') prev.collapsed = false;
+  if(isToggleType(prev.type)) prev.collapsed = false;
   saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, id, 'end');
 }
 function outdentBlock(pageId, id){
@@ -5143,7 +5308,7 @@ function moveBlockTo(pageId, dragId, targetId, pos){
   if(pos === 'inside'){
     if(!tgt.block.children) tgt.block.children = [];
     tgt.block.children.push(block);
-    if(tgt.block.type === 'toggle') tgt.block.collapsed = false;
+    if(isToggleType(tgt.block.type)) tgt.block.collapsed = false;
   } else if(pos === 'before'){
     tgt.arr.splice(tgt.index, 0, block);
   } else {
@@ -5246,7 +5411,7 @@ function changeBlockType(pageId, id, type){
     return;
   }
   if(type === 'divider'){ b.type = 'divider'; b.text = ''; delete b.html; }
-  else { b.type = type; if(type === 'toggle') b.collapsed = false; if(type === 'code') delete b.html; }
+  else { b.type = type; if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; } if(type === 'code') delete b.html; }
   delete b.pageId;
   saveBlocks(pageId); renderBlocks(pageId);
   if(type !== 'divider') focusBlock(pageId, id, 'end');
@@ -5472,6 +5637,26 @@ function onStblCellKeydown(e, el){
         e.preventDefault();
         stblCommitCell(pageId, blockId, el);
         focusStblCell(pageId, blockId, nr, nc, (dr < 0 || dc < 0) ? 'end' : 'start');
+        return;
+      }
+      /* table boundary: leave the table instead of getting stuck */
+      if(e.key === 'ArrowUp' && r === 0){
+        stblCommitCell(pageId, blockId, el);
+        if(navBlock(blkEl, -1)){ e.preventDefault(); return; }
+      } else if(e.key === 'ArrowDown' && r === rowCount - 1){
+        stblCommitCell(pageId, blockId, el);
+        stblFlushPending(pageId);
+        e.preventDefault();
+        if(!navBlock(blkEl, 1)) focusBlockBelow(pageId, blockId, 'end');
+        return;
+      } else if(e.key === 'ArrowLeft' && c === 0 && r === 0){
+        stblCommitCell(pageId, blockId, el);
+        if(navBlock(blkEl, -1)){ e.preventDefault(); return; }
+      } else if(e.key === 'ArrowRight' && c === cols - 1 && r === rowCount - 1){
+        stblCommitCell(pageId, blockId, el);
+        stblFlushPending(pageId);
+        e.preventDefault();
+        if(!navBlock(blkEl, 1)) focusBlockBelow(pageId, blockId, 'end');
         return;
       }
     }
@@ -5903,23 +6088,172 @@ function exitSimpleTable(pageId, blockId){
 /* ============================================================
    Block selection · copy / paste / duplicate / delete
    ============================================================ */
+function blockSelectedIds(){
+  const ids = Array.isArray(S.selectedBlockIds) ? S.selectedBlockIds.filter(Boolean) : [];
+  if(!ids.length && S.selectedBlockId) return [S.selectedBlockId];
+  return ids.slice();
+}
+function clearBlockSelectionState(){
+  S.selectedBlockId = null;
+  S.selectedBlockIds = [];
+  S.blockSelAnchor = null;
+  S._cmdA = null;
+}
 function selectBlock(blockId){
   if(!blockId || !S.route || S.route.type !== 'page') return;
   S.selectedBlockId = blockId;
+  S.selectedBlockIds = [blockId];
+  S.blockSelAnchor = blockId;
+  S._cmdA = null;
   applyBlockSelection();
 }
 function clearBlockSelection(){
-  if(!S.selectedBlockId) return;
-  S.selectedBlockId = null;
+  if(!S.selectedBlockId && !(S.selectedBlockIds && S.selectedBlockIds.length)) return;
+  clearBlockSelectionState();
   applyBlockSelection();
 }
 function applyBlockSelection(){
   if(typeof document === 'undefined' || !document.querySelectorAll) return;
   document.querySelectorAll('#blocksList .blk.is-selected').forEach(el => el.classList.remove('is-selected'));
-  if(!S.selectedBlockId) return;
-  const el = document.querySelector('#blocksList .blk[data-id="' + S.selectedBlockId + '"]');
-  if(!el){ S.selectedBlockId = null; return; }
-  el.classList.add('is-selected');
+  const ids = blockSelectedIds();
+  if(!ids.length){ renderMultiBar(); return; }
+  let any = false;
+  for(const id of ids){
+    const el = document.querySelector('#blocksList .blk[data-id="' + id + '"]');
+    if(el){ el.classList.add('is-selected'); any = true; }
+  }
+  if(!any && ids.length === 1 && S.selectedBlockId === ids[0]){ S.selectedBlockId = null; S.selectedBlockIds = []; }
+  renderMultiBar();
+}
+function renderMultiBar(){
+  if(typeof document === 'undefined' || !document.getElementById) return;
+  let bar = document.getElementById('multiBar');
+  const ids = blockSelectedIds();
+  if(!ids.length || !S.route || S.route.type !== 'page'){
+    if(bar) bar.hidden = true;
+    return;
+  }
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'multiBar';
+    bar.className = 'multi-bar';
+    try{ document.body.appendChild(bar); }catch(err){}
+  }
+  bar.hidden = false;
+  bar.innerHTML = `<span class="mb-count">${ids.length}개 블록 선택</span>`
+    + `<button type="button" class="mb-btn" data-act="mb-dup" title="복제 (⌘D)">${G('repeat')} 복제</button>`
+    + `<button type="button" class="mb-btn" data-act="mb-copy" title="복사 (⌘C)">${G('copy')} 복사</button>`
+    + `<button type="button" class="mb-btn" data-act="mb-color-open" aria-haspopup="true">색상 ▾</button>`
+    + `<button type="button" class="mb-btn danger" data-act="mb-del" title="삭제 (Delete)">${G('trash')} 삭제</button>`
+    + `<button type="button" class="mb-btn" data-act="mb-clear" title="선택 해제 (Esc)">×</button>`;
+}
+function extendBlockSelectionTo(blockId){
+  if(!blockId) return;
+  const order = blockElsInOrder().map(el => (el.dataset ? el.dataset.id : '')).filter(Boolean);
+  let anchor = S.blockSelAnchor || S.selectedBlockId;
+  if(!anchor || order.indexOf(anchor) < 0) anchor = blockId;
+  const a = order.indexOf(anchor), b = order.indexOf(blockId);
+  if(a < 0 || b < 0){ selectBlock(blockId); return; }
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  S.blockSelAnchor = anchor;
+  S.selectedBlockIds = order.slice(lo, hi + 1);
+  S.selectedBlockId = blockId;
+  S._cmdA = null;
+  applyBlockSelection();
+}
+function extendBlockSelectionBy(delta){
+  const order = blockElsInOrder().map(el => (el.dataset ? el.dataset.id : '')).filter(Boolean);
+  if(!order.length) return false;
+  let idx = order.indexOf(S.selectedBlockId || S.blockSelAnchor || '');
+  if(idx < 0){ idx = 0; S.blockSelAnchor = order[0]; S.selectedBlockId = order[0]; }
+  const ni = Math.max(0, Math.min(order.length - 1, idx + delta));
+  if(!S.blockSelAnchor || order.indexOf(S.blockSelAnchor) < 0) S.blockSelAnchor = order[idx];
+  const a = order.indexOf(S.blockSelAnchor);
+  const lo = Math.min(a, ni), hi = Math.max(a, ni);
+  S.selectedBlockIds = order.slice(lo, hi + 1);
+  S.selectedBlockId = order[ni];
+  applyBlockSelection();
+  return true;
+}
+function selectAllBlocks(){
+  if(!S.route || S.route.type !== 'page' || !S.route.pageId) return false;
+  let ids = [];
+  try{ ids = blockElsInOrder().map(el => (el.dataset ? el.dataset.id : '')).filter(Boolean); }catch(err){ ids = []; }
+  if(!ids.length){
+    const walk = arr => { (arr || []).forEach(b => { ids.push(b.id); if(b.children) walk(b.children); if(Array.isArray(b.columns)) b.columns.forEach(c => { if(c && Array.isArray(c.blocks)) walk(c.blocks); }); }); };
+    walk(getBlocks(S.route.pageId));
+  }
+  if(!ids.length) return false;
+  S.selectedBlockIds = ids.slice();
+  S.selectedBlockId = ids[0];
+  S.blockSelAnchor = ids[0];
+  S._cmdA = null;
+  try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(err){}
+  applyBlockSelection();
+  return true;
+}
+function selectedTopLocs(pageId){
+  const blocks = getBlocks(pageId);
+  const ids = blockSelectedIds();
+  const locs = [];
+  for(const id of ids){ const loc = findBlock(blocks, id); if(loc) locs.push({id, loc}); }
+  /* keep only top-most selected blocks (a nested child whose ancestor is also selected is handled via the ancestor) */
+  const tops = locs.filter(a => !locs.some(b => b.id !== a.id && isDescendantBlock(b.loc.block, a.id)));
+  let orderIds = [];
+  try{ orderIds = blockElsInOrder().map(el => (el.dataset ? el.dataset.id : '')); }catch(err){ orderIds = []; }
+  if(orderIds.length) tops.sort((a, b) => orderIds.indexOf(a.id) - orderIds.indexOf(b.id));
+  return tops;
+}
+function applyBlockColor(pageId, ids, kind, color){
+  if(!pageId || !Array.isArray(ids) || !ids.length) return false;
+  if(kind !== 'fg' && kind !== 'bg') return false;
+  const blocks = getBlocks(pageId);
+  histFlush();
+  let changed = false;
+  for(const id of ids){
+    const loc = findBlock(blocks, id);
+    if(!loc || !loc.block) continue;
+    if(color && RT_COLORS.indexOf(color) >= 0){
+      if(kind === 'fg') loc.block.colorFg = color; else loc.block.colorBg = color;
+    } else {
+      if(kind === 'fg') delete loc.block.colorFg; else delete loc.block.colorBg;
+    }
+    changed = true;
+  }
+  if(changed){ saveBlocks(pageId); renderBlocks(pageId); }
+  return changed;
+}
+function moveBlocksTo(pageId, ids, targetId, pos){
+  if(!Array.isArray(ids) || ids.length < 2) return moveBlockTo(pageId, ids && ids[0], targetId, pos);
+  if(ids.indexOf(targetId) >= 0) return;
+  const blocks = getBlocks(pageId);
+  const locs = [];
+  ids.forEach(id => { const loc = findBlock(blocks, id); if(loc) locs.push(loc); });
+  const tops = locs.filter(a => !locs.some(b => b.block !== a.block && isDescendantBlock(b.block, a.block.id)));
+  if(!tops.length) return;
+  if(tops.some(t => t.block.id === targetId || isDescendantBlock(t.block, targetId))) return;
+  let orderIds = [];
+  try{ orderIds = blockElsInOrder().map(el => (el.dataset ? el.dataset.id : '')); }catch(err){ orderIds = []; }
+  if(orderIds.length) tops.sort((a, b) => orderIds.indexOf(a.block.id) - orderIds.indexOf(b.block.id));
+  histFlush();
+  const moved = tops.map(t => t.block);
+  const groups = [];
+  tops.forEach(t => { let g = groups.find(g => g.arr === t.arr); if(!g){ g = {arr:t.arr, items:[]}; groups.push(g); } g.items.push(t); });
+  groups.forEach(g => g.items.sort((a, b) => b.index - a.index).forEach(t => t.arr.splice(t.index, 1)));
+  const tgt = findBlock(blocks, targetId);
+  if(!tgt){ blocks.push(...moved); }
+  else if(pos === 'inside'){
+    if(!tgt.block.children) tgt.block.children = [];
+    tgt.block.children.push(...moved);
+    if(isToggleType(tgt.block.type)) tgt.block.collapsed = false;
+  } else {
+    const at = pos === 'before' ? tgt.index : tgt.index + 1;
+    tgt.arr.splice(at, 0, ...moved);
+  }
+  S.selectedBlockIds = moved.map(b => b.id);
+  S.selectedBlockId = moved[moved.length - 1].id;
+  S.blockSelAnchor = moved[0].id;
+  saveBlocks(pageId); renderBlocks(pageId);
 }
 function selectedBlockLoc(){
   if(!S.route || S.route.type !== 'page' || !S.route.pageId || !S.selectedBlockId) return null;
@@ -5949,12 +6283,28 @@ function copySelectedBlock(){
   toast('블록 복사됨');
   return true;
 }
+function copySelectedBlocks(){
+  const ids = blockSelectedIds();
+  if(ids.length > 1){
+    const cur = selectedBlockLoc();
+    if(!cur) return false;
+    const tops = selectedTopLocs(cur.pageId);
+    if(!tops.length) return false;
+    S.blockClipboard = tops.map(t => JSON.parse(JSON.stringify(t.loc.block)));
+    toast(tops.length + '개 블록 복사됨');
+    return true;
+  }
+  return copySelectedBlock();
+}
 function pasteBlockClipboard(){
   const pageId = S.route && S.route.type === 'page' ? S.route.pageId : null;
   if(!pageId || !S.blockClipboard) return false;
   const blocks = getBlocks(pageId);
+  const isMany = Array.isArray(S.blockClipboard);
+  const srcList = isMany ? S.blockClipboard : [S.blockClipboard];
+  if(!srcList.length) return false;
+  const clones = srcList.map(b => cloneBlockWithNewIds(b));
   histFlush();
-  const nb = cloneBlockWithNewIds(S.blockClipboard);
   /* insert next to the selected/focused block — inside the same column when the base block lives in a columns block */
   let host = blocks, at = blocks.length;
   const baseId = S.selectedBlockId || focusedBlockId();
@@ -5962,10 +6312,12 @@ function pasteBlockClipboard(){
     const loc = findBlock(blocks, baseId);
     if(loc){ host = loc.arr; at = loc.index + 1; }
   }
-  host.splice(at, 0, nb);
-  S.selectedBlockId = nb.id;
+  host.splice(at, 0, ...clones);
+  S.selectedBlockIds = clones.map(b => b.id);
+  S.selectedBlockId = clones[clones.length - 1].id;
+  S.blockSelAnchor = clones[0].id;
   saveBlocks(pageId); renderBlocks(pageId);
-  toast('블록 붙여넣기 완료');
+  toast(isMany ? (clones.length + '개 블록 붙여넣기 완료') : '블록 붙여넣기 완료');
   return true;
 }
 function duplicateBlockById(pageId, blockId){
@@ -5976,12 +6328,30 @@ function duplicateBlockById(pageId, blockId){
   const nb = cloneBlockWithNewIds(loc.block);
   loc.arr.splice(loc.index + 1, 0, nb);
   S.selectedBlockId = nb.id;
+  S.selectedBlockIds = [nb.id];
+  S.blockSelAnchor = nb.id;
   saveBlocks(pageId); renderBlocks(pageId);
   return nb;
 }
 function duplicateSelectedBlock(){
   const cur = selectedBlockLoc();
   if(!cur) return false;
+  const ids = blockSelectedIds();
+  if(ids.length > 1){
+    const pageId = cur.pageId;
+    const tops = selectedTopLocs(pageId);
+    if(!tops.length) return false;
+    histFlush();
+    const pairs = tops.map(t => ({ arr: t.loc.arr, index: t.loc.index, nb: cloneBlockWithNewIds(t.loc.block) }));
+    pairs.slice().sort((a, b) => (a.arr === b.arr ? b.index - a.index : 0)).forEach(x => x.arr.splice(x.index + 1, 0, x.nb));
+    const newIds = pairs.map(x => x.nb.id);
+    S.selectedBlockIds = newIds;
+    S.selectedBlockId = newIds[newIds.length - 1];
+    S.blockSelAnchor = newIds[0];
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast(newIds.length + '개 블록 복제됨');
+    return true;
+  }
   const nb = duplicateBlockById(cur.pageId, cur.loc.block.id);
   if(!nb) return false;
   toast('블록 복제됨');
@@ -5990,8 +6360,22 @@ function duplicateSelectedBlock(){
 function deleteSelectedBlock(){
   const cur = selectedBlockLoc();
   if(!cur) return false;
-  const pageId = cur.pageId, id = cur.loc.block.id;
-  S.selectedBlockId = null;
+  const pageId = cur.pageId;
+  const ids = blockSelectedIds();
+  if(ids.length > 1){
+    const tops = selectedTopLocs(pageId);
+    if(!tops.length) return false;
+    histFlush();
+    const groups = [];
+    tops.forEach(t => { let g = groups.find(g => g.arr === t.loc.arr); if(!g){ g = {arr:t.loc.arr, items:[]}; groups.push(g); } g.items.push(t.loc); });
+    groups.forEach(g => g.items.sort((a, b) => b.index - a.index).forEach(l => g.arr.splice(l.index, 1)));
+    clearBlockSelectionState();
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast(tops.length + '개 블록 삭제됨');
+    return true;
+  }
+  const id = cur.loc.block.id;
+  clearBlockSelectionState();
   deleteBlock(pageId, id);
   toast('블록 삭제됨');
   return true;
@@ -6006,7 +6390,7 @@ function addTextBlockBelowSelected(){
   if(!loc) return false;
   const nb = makeBlock('text');
   loc.arr.splice(loc.index + 1, 0, nb);
-  S.selectedBlockId = null;
+  clearBlockSelectionState();
   saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
   return true;
 }
@@ -6036,13 +6420,15 @@ function landOnBlockEl(blkEl, where){
   const type = blkEl.dataset ? (blkEl.dataset.type || '') : '';
   if(type === 'image') return selectImageBlock(blkEl);
   if(type === 'divider') return false;
-  if(type === 'embed_db' || type === 'simple_table' || type === 'columns') return false; /* skip over these (they have their own exit moves) */
+  /* simple_table / embed_db / columns: skipped from outside (they have their own inside-edge exit moves).
+     inner blocks of columns are listed in DOM order by blockElsInOrder(), so Arrow keys enter and leave them naturally. */
+  if(type === 'embed_db' || type === 'simple_table' || type === 'columns') return false;
   const row = blkEl.querySelector(':scope > .blk-row');
   if(!row) return false;
   const ed = row.querySelector('.blk-text[contenteditable="true"]');
   if(!ed) return false;
   const bid = blkEl.dataset ? blkEl.dataset.id : '';
-  if(S.selectedBlockId && S.selectedBlockId !== bid){ S.selectedBlockId = null; applyBlockSelection(); }
+  if(S.selectedBlockId && S.selectedBlockId !== bid){ clearBlockSelectionState(); applyBlockSelection(); }
   try{ ed.focus(); }catch(err){}
   placeCaret(ed, where || 'end');
   return true;
@@ -6279,6 +6665,116 @@ function closeSlash(){
   const el = document.querySelector('.slash-menu');
   if(el) el.remove();
 }
+/* ---- @ page mention menu ---- */
+function mentionItems(q, excludeId){
+  q = String(q || '').toLowerCase().trim();
+  const list = store.pages.filter(p => p && p.id !== excludeId);
+  list.sort((a, b) => {
+    const at = String(a.title || '').toLowerCase(), bt = String(b.title || '').toLowerCase();
+    const as = (q && at.indexOf(q) === 0) ? 0 : 1, bs = (q && bt.indexOf(q) === 0) ? 0 : 1;
+    return as - bs || (a.order || 0) - (b.order || 0);
+  });
+  return list.filter(p => !q || (String(p.title || '제목 없음').toLowerCase().indexOf(q) >= 0)).slice(0, 8);
+}
+function openMention(pageId, blockId, query, anchorEl){
+  if(!anchorEl) return;
+  const r = anchorEl.getBoundingClientRect();
+  S.mention = {pageId, blockId, query: query || '', index: 0, x: r.left, y: r.bottom + 4};
+  renderMention();
+}
+function closeMention(){
+  if(!S.mention) return;
+  S.mention = null;
+  const el = document.querySelector('.mention-menu');
+  if(el) el.remove();
+}
+function renderMention(){
+  const root = document.getElementById('overlayRoot');
+  const old = root.querySelector('.mention-menu');
+  if(old) old.remove();
+  const mt = S.mention;
+  if(!mt) return;
+  const items = mentionItems(mt.query, mt.pageId);
+  if(mt.index >= items.length) mt.index = 0;
+  let left = mt.x;
+  if(left + 252 > window.innerWidth - 8) left = Math.max(8, window.innerWidth - 252 - 8);
+  let top = mt.y;
+  if(top + 280 > window.innerHeight - 8) top = Math.max(8, window.innerHeight - 280 - 8);
+  root.insertAdjacentHTML('beforeend', `<div class="slash-menu mention-menu" style="left:${left}px;top:${top}px" role="listbox" aria-label="페이지 멘션">
+    <div class="slash-head">페이지 멘션${mt.query ? ' · “' + esc(mt.query) + '”' : ''}</div>
+    ${items.length ? items.map((p, i) => `<button class="slash-item${i === mt.index ? ' on' : ''}" data-act="mention-pick" data-page="${escA(p.id)}" role="option">
+      <span class="si-ico">${G('bookmark')}</span>
+      <span class="si-txt"><strong>${esc(p.title || '제목 없음')}</strong><small>@${esc(p.title || '제목 없음')}</small></span>
+    </button>`).join('') : '<div class="mention-empty">일치하는 페이지가 없습니다.</div>'}
+  </div>`);
+}
+function applyMention(targetPageId){
+  const mt = S.mention;
+  if(!mt) return false;
+  const pageId = mt.pageId, blockId = mt.blockId, query = mt.query || '';
+  const target = getPage(targetPageId);
+  closeMention();
+  if(!target) return false;
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block) return false;
+  const b = loc.block;
+  if(b.type === 'code') return false;
+  const title = target.title || '제목 없음';
+  histFlush();
+  const el = blockTextEl(blockId);
+  let done = false;
+  if(el && document.createRange && typeof document.createTreeWalker === 'function'){
+    try{
+      const parts = mdCaretText(el);
+      if(parts){
+        const end = parts.prefix.length;
+        const start = end - query.length - 1;
+        const token = start >= 0 ? parts.prefix.slice(start, end) : '';
+        if(start >= 0 && token === '@' + query){
+          const rng = mdDomRangeAtOffsets(el, start, end);
+          if(rng && String(rng.toString()) === '@' + query){
+            rng.deleteContents();
+            const chip = document.createElement('span');
+            chip.className = 'rt-mention';
+            chip.setAttribute('data-page', target.id);
+            chip.setAttribute('contenteditable', 'false');
+            chip.textContent = title;
+            rng.insertNode(chip);
+            const sp = document.createTextNode(' ');
+            const after = document.createRange();
+            after.setStartAfter(chip);
+            after.insertNode(sp);
+            const nr = document.createRange();
+            nr.setStartAfter(sp); nr.collapse(true);
+            const sel = window.getSelection ? window.getSelection() : null;
+            if(sel && sel.removeAllRanges){ sel.removeAllRanges(); sel.addRange(nr); }
+            done = true;
+          }
+        }
+      }
+    }catch(err){ done = false; }
+  }
+  if(done){
+    b.text = String(el.innerText || '').replace(/\n$/, '');
+    rtStoreHTML(b, el.innerHTML);
+    saveBlocks(pageId);
+    return true;
+  }
+  /* model fallback when no live DOM selection is available */
+  const txt = String(b.text || '');
+  const idx = txt.lastIndexOf('@' + query);
+  if(idx < 0) return false;
+  const before = txt.slice(0, idx), after = txt.slice(idx + query.length + 1);
+  const chipHtml = '<span class="rt-mention" data-page="' + escA(target.id) + '" contenteditable="false">' + esc(title) + '</span> ';
+  const baseHtml = b.html ? sanitizeRichHTML(b.html) : '';
+  let html = '';
+  if(baseHtml && baseHtml.indexOf('@' + query) >= 0) html = baseHtml.replace('@' + query, chipHtml);
+  else html = esc(before) + chipHtml + esc(after);
+  b.html = sanitizeRichHTML(html);
+  b.text = before + title + ' ' + after;
+  saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, blockId, 'end');
+  return true;
+}
 function renderSlash(){
   const root = document.getElementById('overlayRoot');
   const old = root.querySelector('.slash-menu');
@@ -6376,7 +6872,7 @@ function applySlashType(type){
   } else {
     b.type = type;
     if(type === 'code') delete b.html;
-    if(type === 'toggle') b.collapsed = false;
+    if(isToggleType(type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
     saveBlocks(pageId); renderBlocks(pageId);
     focusBlock(pageId, b.id, 'end');
   }
@@ -6439,7 +6935,7 @@ function focusFirstBlock(pageId){
   };
   let b = firstEditable(blocks);
   if(!b){ b = makeBlock('text'); blocks.push(b); saveBlocks(pageId); renderBlocks(pageId); }
-  else if(b.type === 'toggle' && b.collapsed){ b.collapsed = false; saveBlocks(pageId); renderBlocks(pageId); }
+  else if(isToggleType(b.type) && b.collapsed){ b.collapsed = false; saveBlocks(pageId); renderBlocks(pageId); }
   focusBlock(pageId, b.id, 'end');
 }
 function focusPageTitle(){
@@ -6460,7 +6956,7 @@ function focusPageTitle(){
 /* ============================================================
    Rich text: floating format toolbar (Notion-style)
    ============================================================ */
-const fmtState = { el:null, range:null, pressingUntil:0, popOpen:false, bar:null, pop:null, selRaf:0, scrollRaf:0 };
+const fmtState = { el:null, range:null, pressingUntil:0, popOpen:false, bar:null, pop:null, selRaf:0, scrollRaf:0, linkOpen:false, linkPop:null, linkAnchorEl:null };
 
 function rtRootOf(node){
   let n = node;
@@ -6585,7 +7081,7 @@ function rtNormalizeRange(range, root){
   }catch(err){}
   return range;
 }
-function rtWrapText(container, filterFn, tag, cls){
+function rtWrapText(container, filterFn, tag, cls, attrs){
   const nodes = [];
   try{
     const w = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
@@ -6598,6 +7094,7 @@ function rtWrapText(container, filterFn, tag, cls){
     if(!node.parentNode) continue;
     const wrap = document.createElement(tag);
     if(cls) wrap.className = cls;
+    if(attrs){ for(const k in attrs){ if(Object.prototype.hasOwnProperty.call(attrs, k)) wrap.setAttribute(k, attrs[k]); } }
     node.parentNode.insertBefore(wrap, node);
     wrap.appendChild(node);
   }
@@ -6617,7 +7114,8 @@ function rtUnwrapAllFormatting(container){
     const el = els[i];
     if(!el.parentNode) continue;
     const tn = el.tagName ? el.tagName.toUpperCase() : '';
-    if(tn === 'B' || tn === 'STRONG' || tn === 'I' || tn === 'EM' || tn === 'U' || tn === 'S' || tn === 'STRIKE' || tn === 'DEL' || tn === 'CODE' || tn === 'SPAN') rtUnwrapEl(el);
+    if(tn === 'SPAN' && el.classList && el.classList.contains('rt-mention')) continue;
+    if(tn === 'B' || tn === 'STRONG' || tn === 'I' || tn === 'EM' || tn === 'U' || tn === 'S' || tn === 'STRIKE' || tn === 'DEL' || tn === 'CODE' || tn === 'SPAN' || tn === 'A') rtUnwrapEl(el);
   }
 }
 function rtClearColorIn(container, which){
@@ -6637,7 +7135,10 @@ function rtFmtSig(el){
   if(!el || el.nodeType !== 1) return '';
   const tn = el.tagName;
   if(tn === 'BR') return '';
-  if(tn === 'SPAN') return 'SPAN.' + (el.getAttribute('class') || '');
+  if(tn === 'SPAN'){
+    if(el.classList && el.classList.contains('rt-mention')) return '';
+    return 'SPAN.' + (el.getAttribute('class') || '');
+  }
   if(tn === 'B' || tn === 'STRONG' || tn === 'I' || tn === 'EM' || tn === 'U' || tn === 'S' || tn === 'STRIKE' || tn === 'DEL' || tn === 'CODE') return tn;
   return '';
 }
@@ -6724,7 +7225,7 @@ function rtFormatAncestors(node, root, matchFn){
 function rtIsFormatEl(n){
   if(!n || n.nodeType !== 1) return false;
   const tn = n.tagName ? n.tagName.toUpperCase() : '';
-  if(tn === 'B' || tn === 'STRONG' || tn === 'I' || tn === 'EM' || tn === 'U' || tn === 'S' || tn === 'STRIKE' || tn === 'DEL' || tn === 'CODE') return true;
+  if(tn === 'B' || tn === 'STRONG' || tn === 'I' || tn === 'EM' || tn === 'U' || tn === 'S' || tn === 'STRIKE' || tn === 'DEL' || tn === 'CODE' || tn === 'A') return true;
   if(tn === 'SPAN'){
     const cls = rtClassTokens(n);
     return cls.length > 0 && cls.every(c => !!rtColorClassType(c));
@@ -6736,6 +7237,15 @@ function rtCloneShallow(el){
   if(el.tagName === 'SPAN'){
     const cls = el.getAttribute('class');
     if(cls) c.setAttribute('class', cls);
+    const dp = el.getAttribute('data-page');
+    if(dp) c.setAttribute('data-page', dp);
+    if(el.getAttribute('contenteditable')) c.setAttribute('contenteditable', 'false');
+  }
+  if(el.tagName === 'A'){
+    const href = el.getAttribute('href');
+    if(href) c.setAttribute('href', href);
+    c.setAttribute('target', '_blank');
+    c.setAttribute('rel', 'noopener noreferrer');
   }
   return c;
 }
@@ -6824,6 +7334,14 @@ function rtApplyFormat(kind, value){
     rtClearColorIn(frag, kind);
     if(cls && !allSame) rtWrapText(frag, null, 'span', cls);
     ins = rtReinsert(sel, range, frag);
+  } else if(kind === 'link'){
+    const url = value ? rtNormalizeHref(value) : '';
+    if(value && !url) return false;
+    wrapAnc = rtFormatAncestors(range.commonAncestorContainer, el, n => n.nodeType === 1 && String(n.tagName || '').toUpperCase() === 'A');
+    const frag = range.extractContents();
+    rtUnwrapTags(frag, ['A']);
+    if(url) rtWrapText(frag, null, 'a', '', {href:url, target:'_blank', rel:'noopener noreferrer'});
+    ins = rtReinsert(sel, range, frag);
   } else return false;
 
   if(ins && wrapAnc && wrapAnc.length){
@@ -6843,6 +7361,25 @@ function rtSyncStateFromSelection(el){
   if(r.collapsed || !el.contains(r.commonAncestorContainer)) return;
   fmtState.el = el;
   fmtState.range = r.cloneRange();
+}
+function rtShortcutLink(){
+  if(!S.route || S.route.type !== 'page') return false;
+  const sel = window.getSelection ? window.getSelection() : null;
+  if(!sel || sel.rangeCount === 0) return false;
+  const range = sel.getRangeAt(0);
+  const root = rtRootOf(range.commonAncestorContainer);
+  if(!root) return false;
+  if(!root.contains(range.startContainer) || !root.contains(range.endContainer)) return false;
+  if(range.collapsed){
+    const anc = rtFormatAncestors(range.commonAncestorContainer, root, n => n.nodeType === 1 && String(n.tagName || '').toUpperCase() === 'A');
+    if(!anc.length) return false;
+  }
+  fmtState.el = root;
+  fmtState.range = range.cloneRange();
+  let rect = null;
+  try{ rect = range.getBoundingClientRect(); }catch(err){}
+  rtOpenLinkPop({rect: rect});
+  return true;
 }
 function rtShortcut(kind){
   if(!S.route || S.route.type !== 'page') return;
@@ -6865,6 +7402,7 @@ const RT_BAR_HTML = [
   '<button type="button" class="fmt-btn" data-fmt="underline" title="밑줄 (⌘U)" aria-label="밑줄"><u>U</u></button>',
   '<button type="button" class="fmt-btn" data-fmt="strike" title="취소선 (⌘⇧X)" aria-label="취소선"><s>S</s></button>',
   '<button type="button" class="fmt-btn" data-fmt="code" title="인라인 코드 (⌘E)" aria-label="인라인 코드"><span class="fmt-code-ico">&lt;/&gt;</span></button>',
+  '<button type="button" class="fmt-btn fmt-link-btn" data-fmt="link" title="링크 (⌘K)" aria-label="링크" aria-haspopup="true" aria-expanded="false"><span class="fmt-link-ico">🔗</span></button>',
   '<span class="fmt-sep" aria-hidden="true"></span>',
   '<button type="button" class="fmt-btn fmt-color-btn" data-fmt="color" title="글씨색 · 배경색" aria-label="글씨색과 배경색" aria-haspopup="true" aria-expanded="false"><span class="fmt-a">A</span><span class="fmt-caret" aria-hidden="true">▾</span></button>',
   '<button type="button" class="fmt-btn fmt-clear" data-fmt="clear" title="서식 지우기" aria-label="서식 지우기">지우기</button>'
@@ -6962,6 +7500,127 @@ function rtPositionPop(){
   pop.style.left = Math.round(left) + 'px';
   pop.style.top = Math.round(top) + 'px';
 }
+function rtPositionLinkPop(rect){
+  const pop = fmtState.linkPop, bar = fmtState.bar;
+  if(!pop || pop.hidden) return;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  pop.style.left = '0px'; pop.style.top = '0px';
+  const pr = pop.getBoundingClientRect();
+  let left = 0, top = 0;
+  if(rect){ left = rect.left; top = rect.bottom + 8; if(top + pr.height > vh - 8) top = Math.max(8, rect.top - pr.height - 8); }
+  else if(bar){ const br = bar.getBoundingClientRect(); left = br.left; top = br.bottom + 6; if(top + pr.height > vh - 8) top = Math.max(8, br.top - pr.height - 6); }
+  if(left + pr.width > vw - 8) left = vw - pr.width - 8;
+  if(left < 8) left = 8;
+  if(top < 8) top = 8;
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(top) + 'px';
+}
+function rtEnsureLinkPop(){
+  if(fmtState.linkPop) return fmtState.linkPop;
+  const pop = document.createElement('div');
+  pop.className = 'fmt-link-pop';
+  pop.id = 'fmtLinkPop';
+  pop.hidden = true;
+  pop.innerHTML = '<div class="flp-title">링크</div>'
+    + '<input type="text" class="flp-input" id="fmtLinkInput" placeholder="https://example.com 또는 #주소" autocomplete="off" spellcheck="false">'
+    + '<div class="flp-acts">'
+    + '<button type="button" class="flp-btn primary" data-link-act="apply">적용</button>'
+    + '<button type="button" class="flp-btn" data-link-act="open">열기</button>'
+    + '<button type="button" class="flp-btn danger" data-link-act="remove">링크 제거</button>'
+    + '</div>';
+  document.body.appendChild(pop);
+  pop.addEventListener('mousedown', e => { if(e.target && e.target.tagName !== 'INPUT') e.preventDefault(); });
+  pop.addEventListener('click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-link-act]') : null;
+    if(!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    fmtState.pressingUntil = Date.now() + 500;
+    rtLinkPopAct(btn.getAttribute('data-link-act'));
+  });
+  pop.addEventListener('keydown', e => {
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.key === 'Enter'){ e.preventDefault(); rtLinkPopAct('apply'); }
+    else if(e.key === 'Escape'){ e.preventDefault(); rtCloseLinkPop(); rtAfterApply(); }
+  });
+  fmtState.linkPop = pop;
+  return pop;
+}
+function rtCloseLinkPop(){
+  if(fmtState.linkPop) fmtState.linkPop.hidden = true;
+  fmtState.linkOpen = false;
+  fmtState.linkAnchorEl = null;
+  const lb = fmtState.bar ? fmtState.bar.querySelector('[data-fmt="link"]') : null;
+  if(lb) lb.setAttribute('aria-expanded', 'false');
+}
+function rtLinkPopAct(act){
+  const st = fmtState;
+  const pop = st.linkPop;
+  const inp = pop ? pop.querySelector('#fmtLinkInput') : null;
+  const val = inp ? String(inp.value || '').trim() : '';
+  const collapsedAnchor = !!(st.range && st.range.collapsed && st.linkAnchorEl && st.linkAnchorEl.parentNode);
+  if(act === 'remove' || (act === 'apply' && !rtNormalizeHref(val))){
+    st.pressingUntil = Date.now() + 500;
+    if(collapsedAnchor){
+      const a = st.linkAnchorEl, p = a.parentNode;
+      while(a.firstChild) p.insertBefore(a.firstChild, a);
+      p.removeChild(a);
+      rtCommitFromDOM(st.el);
+      rtCloseLinkPop(); rtAfterApply(); toast('링크를 제거했어요');
+      return;
+    }
+    if(st.el && st.range){
+      if(rtApplyFormat('link', '')) toast('링크를 제거했어요');
+    }
+    rtCloseLinkPop();
+    rtAfterApply();
+    return;
+  }
+  if(act === 'open'){
+    const href = rtNormalizeHref(val || (st.linkAnchorEl && st.linkAnchorEl.getAttribute ? st.linkAnchorEl.getAttribute('href') : ''));
+    if(href){ try{ window.open(href, '_blank', 'noopener,noreferrer'); }catch(err){} }
+    return;
+  }
+  if(!st.el || !st.range){ rtCloseLinkPop(); return; }
+  st.pressingUntil = Date.now() + 500;
+  if(collapsedAnchor){
+    const url = rtNormalizeHref(val);
+    if(!url){ toast('링크 주소를 확인해 주세요'); return; }
+    st.linkAnchorEl.setAttribute('href', url);
+    rtCommitFromDOM(st.el);
+    rtCloseLinkPop(); rtAfterApply(); toast('링크를 걸었어요');
+    return;
+  }
+  const ok = rtApplyFormat('link', val);
+  if(!ok){ toast(val ? '링크 주소를 확인해 주세요' : '링크를 적용할 내용을 선택해 주세요'); }
+  else toast(val ? '링크를 걸었어요' : '링크를 제거했어요');
+  rtCloseLinkPop();
+  rtAfterApply();
+}
+function rtOpenLinkPop(opts){
+  opts = opts || {};
+  const st = fmtState;
+  if(!st.el || !st.range) return false;
+  const pop = rtEnsureLinkPop();
+  let cur = '';
+  if(opts.anchorEl && opts.anchorEl.getAttribute){
+    cur = opts.anchorEl.getAttribute('href') || '';
+    st.linkAnchorEl = opts.anchorEl;
+  } else {
+    const ancs = rtFormatAncestors(st.range.commonAncestorContainer, st.el, n => n.nodeType === 1 && String(n.tagName || '').toUpperCase() === 'A');
+    if(ancs.length){ cur = ancs[0].getAttribute('href') || ''; st.linkAnchorEl = ancs[0]; }
+    else st.linkAnchorEl = null;
+  }
+  const inp = pop.querySelector('#fmtLinkInput');
+  if(inp) inp.value = cur;
+  pop.hidden = false;
+  st.linkOpen = true;
+  const lb = st.bar ? st.bar.querySelector('[data-fmt="link"]') : null;
+  if(lb) lb.setAttribute('aria-expanded', 'true');
+  if(st.bar){ st.bar.hidden = false; rtPositionBar(st.range); rtUpdateBarState(); }
+  rtPositionLinkPop(opts.rect);
+  try{ if(inp){ inp.focus(); try{ inp.select(); }catch(e2){} } }catch(err){}
+  return true;
+}
 function rtPositionBar(range){
   const bar = fmtState.bar;
   if(!bar || bar.hidden || !range) return;
@@ -6991,6 +7650,7 @@ function rtShowBar(){
 function rtHideBar(){
   if(fmtState.bar) fmtState.bar.hidden = true;
   rtClosePop();
+  if(fmtState.linkOpen) return;
   fmtState.el = null;
   fmtState.range = null;
 }
@@ -7021,6 +7681,19 @@ function rtUpdateBarState(){
       a.style.backgroundColor = bg ? 'var(--rt-' + bg + '-bg)' : '';
       a.style.padding = bg ? '0 3px' : '';
     }
+  }
+  const lb = st.bar.querySelector('[data-fmt="link"]');
+  if(lb){
+    let inLink = false;
+    try{
+      inLink = nodes.length > 0 && nodes.every(n => rtHasTagAncestor(n, ['A'], st.el));
+      if(!inLink && st.range){
+        const ca = st.range.commonAncestorContainer;
+        const startEl = ca && ca.nodeType === 1 ? ca : (ca && ca.parentNode);
+        inLink = !!(startEl && startEl.closest && startEl.closest('a'));
+      }
+    }catch(err){}
+    lb.classList.toggle('on', !!inLink);
   }
 }
 function rtUpdatePopState(){
@@ -7057,6 +7730,7 @@ function rtHandleAction(fmt){
   if(!st.el || !st.range) return;
   st.pressingUntil = Date.now() + 450;
   if(fmt === 'color'){ rtTogglePop(); return; }
+  if(fmt === 'link'){ if(fmtState.linkOpen) rtCloseLinkPop(); else rtOpenLinkPop(); return; }
   if(fmt === 'clear') rtApplyFormat('clear');
   else rtApplyFormat(fmt);
   rtAfterApply();
@@ -7106,16 +7780,18 @@ function rtInit(){
   window.addEventListener('scroll', rtOnScroll, true);
   window.addEventListener('resize', rtOnScroll);
   document.addEventListener('pointerdown', e => {
-    if(e.target && e.target.closest && e.target.closest('.fmt-bar, .fmt-color-pop')){
+    if(e.target && e.target.closest && e.target.closest('.fmt-bar, .fmt-color-pop, .fmt-link-pop')){
       fmtState.pressingUntil = Date.now() + 500;
     }
   }, true);
   document.addEventListener('click', e => {
     if(!e.target || !e.target.closest) return;
     if(fmtState.popOpen && !e.target.closest('.fmt-color-pop') && !e.target.closest('.fmt-bar')) rtClosePop();
+    if(fmtState.linkOpen && !e.target.closest('.fmt-link-pop') && !e.target.closest('.fmt-bar') && !e.target.closest('#blocksList .blk-text a')) rtCloseLinkPop();
   });
   rtEnsureBar();
   rtEnsurePop();
+  rtEnsureLinkPop();
 }
 
 /* ============================================================
@@ -7147,7 +7823,8 @@ function mdMatchShortcut(prefix, key){
   if(p === '#') return {type:'h1'};
   if(p === '##') return {type:'h2'};
   if(p === '###') return {type:'h3'};
-  if(p === '>') return {type:'quote'};
+  if(p === '>') return {type:'toggle'};
+  if(p === '"' || p === '\u201c' || p === '\u201d') return {type:'quote'};
   if(/^\d{1,3}\.$/.test(p)) return {type:'number'};
   return null;
 }
@@ -7216,6 +7893,7 @@ function mdApplyMatch(pageId, blockId, match, rest, snapshotText){
   }
   b.type = match.type;
   b.checked = (match.type === 'todo') ? !!match.checked : false;
+  if(isToggleType(b.type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
   saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, blockId, 'end');
   return true;
 }
@@ -7231,6 +7909,218 @@ function mdTryKeydown(e, el, b){
   if(match.type === 'divider' && parts.suffix.trim() !== '') return false;
   e.preventDefault();
   return mdRunShortcut(S.route.pageId, el.closest('.blk').dataset.id, el, match, parts.suffix);
+}
+/* ---- Inline markdown live conversion (**bold** *italic* `code` ~strike~ / ~~strike~~) ---- */
+function mdInlineMatch(prefix){
+  if(typeof prefix !== 'string' || !prefix) return null;
+  const nl = prefix.lastIndexOf('\n');
+  const seg = nl >= 0 ? prefix.slice(nl + 1) : prefix;
+  if(!seg) return null;
+  const base = prefix.length - seg.length;
+  let m;
+  m = /\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*$/.exec(seg);
+  if(m) return {kind:'bold', tag:'b', content:m[1], raw:m[0], start: base + m.index};
+  m = /~~([^\s~](?:[^~\n]*[^\s~])?)~~$/.exec(seg);
+  if(m) return {kind:'strike', tag:'s', content:m[1], raw:m[0], start: base + m.index};
+  m = /`([^\s`](?:[^`\n]*[^\s`])?)`$/.exec(seg);
+  if(m){
+    const prev = seg.charAt(m.index - 1);
+    if(prev !== '`') return {kind:'code', tag:'code', content:m[1], raw:m[0], start: base + m.index};
+  }
+  m = /~([^\s~](?:[^~\n]*[^\s~])?)~$/.exec(seg);
+  if(m){
+    const prev = seg.charAt(m.index - 1);
+    if(prev !== '~') return {kind:'strike', tag:'s', content:m[1], raw:m[0], start: base + m.index};
+  }
+  m = /\*([^\s*](?:[^*\n]*[^\s*])?)\*$/.exec(seg);
+  if(m){
+    const prev = seg.charAt(m.index - 1);
+    if(prev !== '*') return {kind:'italic', tag:'i', content:m[1], raw:m[0], start: base + m.index};
+  }
+  return null;
+}
+function mdDomPosAt(root, offset){
+  try{
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let rem = offset, last = null, n;
+    while((n = w.nextNode())){
+      const len = n.nodeValue ? n.nodeValue.length : 0;
+      if(rem <= len) return {node:n, offset:rem};
+      rem -= len; last = n;
+    }
+    if(last) return {node:last, offset:last.nodeValue ? last.nodeValue.length : 0};
+  }catch(err){}
+  return null;
+}
+function mdDomRangeAtOffsets(root, start, end){
+  const a = mdDomPosAt(root, start), b = mdDomPosAt(root, end);
+  if(!a || !b) return null;
+  const r = document.createRange();
+  r.setStart(a.node, a.offset);
+  r.setEnd(b.node, b.offset);
+  return r;
+}
+function mdInlineApply(pageId, blockId, el, match){
+  if(!pageId || !blockId || !match || !match.kind) return false;
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block) return false;
+  const b = loc.block;
+  if(!RT_INLINE_TYPES[b.type]) return false;
+  /* 1) commit the literal markdown as its own undo step */
+  const fullText = (el && typeof el.innerText === 'string') ? el.innerText.replace(/\n$/, '') : String(b.text || '');
+  b.text = fullText;
+  if(blockSaveTimers[pageId]){ clearTimeout(blockSaveTimers[pageId]); blockSaveTimers[pageId] = null; }
+  saveBlocks(pageId);
+  histFlush();
+  /* 2) DOM surgery when possible (preserves earlier formatting) */
+  let done = false;
+  if(el && typeof document !== 'undefined' && document.createRange){
+    try{
+      if(typeof document.createTreeWalker === 'function'){
+        const rng = mdDomRangeAtOffsets(el, match.start, match.start + match.raw.length);
+        if(rng && String(rng.toString()) === match.raw){
+          rng.deleteContents();
+          const wrap = document.createElement(match.tag);
+          wrap.textContent = match.content;
+          rng.insertNode(wrap);
+          const nr = document.createRange();
+          nr.setStartAfter(wrap); nr.collapse(true);
+          const sel = window.getSelection ? window.getSelection() : null;
+          if(sel && sel.removeAllRanges){ sel.removeAllRanges(); sel.addRange(nr); }
+          done = true;
+        }
+      }
+    }catch(err){ done = false; }
+  }
+  if(done){
+    b.text = String(el.innerText || '').replace(/\n$/, '');
+    rtStoreHTML(b, el.innerHTML);
+    saveBlocks(pageId);
+  } else {
+    const txt = String(b.text || '');
+    const beforeRaw = txt.slice(0, match.start);
+    const afterRaw = txt.slice(match.start + match.raw.length);
+    const html = esc(beforeRaw) + '<' + match.tag + '>' + esc(match.content) + '</' + match.tag + '>' + esc(afterRaw);
+    b.html = sanitizeRichHTML(html);
+    b.text = beforeRaw + match.content + afterRaw;
+    saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, blockId, 'end');
+  }
+  return true;
+}
+function mdInlineTry(pageId, blockId, el){
+  if(!pageId || !blockId || !el || !el.isConnected) return false;
+  const loc = findBlock(getBlocks(pageId), blockId);
+  if(!loc || !loc.block || !RT_INLINE_TYPES[loc.block.type]) return false;
+  const parts = mdCaretText(el);
+  if(!parts) return false;
+  const match = mdInlineMatch(parts.prefix);
+  if(!match) return false;
+  return mdInlineApply(pageId, blockId, el, match);
+}
+/* ---- Markdown -> inline HTML for pasted lines ---- */
+function mdInlineToHTML(s){
+  const src = String(s == null ? '' : s);
+  const re = /\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|`([^`\n]+)`|\*([^*\n]+)\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+  let out = '', last = 0, m;
+  while((m = re.exec(src))){
+    out += esc(src.slice(last, m.index));
+    if(m[1] != null) out += '<b>' + esc(m[1]) + '</b>';
+    else if(m[2] != null) out += '<s>' + esc(m[2]) + '</s>';
+    else if(m[3] != null) out += '<code>' + esc(m[3]) + '</code>';
+    else if(m[4] != null) out += '<i>' + esc(m[4]) + '</i>';
+    else if(m[5] != null){
+      const href = rtNormalizeHref(m[6]);
+      out += href ? '<a href="' + escA(href) + '">' + esc(m[5]) + '</a>' : esc(m[0]);
+    }
+    last = m.index + m[0].length;
+  }
+  out += esc(src.slice(last));
+  return out;
+}
+function mdStripInline(s){
+  return String(s == null ? '' : s)
+    .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, '$1')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/~~([^~\n]+)~~/g, '$1')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/\*([^*\n]+)\*/g, '$1');
+}
+function mdParsePaste(txt){
+  let src = String(txt == null ? '' : txt).replace(/\r\n?/g, '\n');
+  if(!src.trim()) return null;
+  const lines = src.split('\n');
+  while(lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+  if(!lines.length) return null;
+  const hasNewline = lines.length > 1;
+  const hasBlockMd = lines.some(l => /^\s*(#{1,3}\s|[-*+]\s|\d{1,3}[.)]\s|>\s?|---+\s*$|```)/.test(l));
+  if(!hasNewline && !hasBlockMd) return null;
+  const out = [];
+  let inCode = false, codeBuf = [];
+  const mk = (type, raw, indent, extra) => {
+    extra = extra || {};
+    const text = mdStripInline(raw);
+    const item = {type, text, checked: !!extra.checked, indent: indent || 0};
+    if(type !== 'code'){
+      const html = mdInlineToHTML(raw);
+      if(html && html !== esc(text)) item.html = sanitizeRichHTML(html);
+    }
+    out.push(item);
+  };
+  for(const rawLine of lines){
+    if(/^\s*```/.test(rawLine)){
+      if(inCode){ out.push({type:'code', text: codeBuf.join('\n'), indent:0}); codeBuf = []; inCode = false; }
+      else inCode = true;
+      continue;
+    }
+    if(inCode){ codeBuf.push(rawLine); continue; }
+    const lead = (rawLine.match(/^\s*/) || [''])[0].replace(/\t/g, '  ');
+    const indent = Math.min(6, Math.floor(lead.length / 2));
+    const line = rawLine.slice(lead.length);
+    if(/^(---|\*\*\*|___)\s*$/.test(line)){ out.push({type:'divider', text:'', indent:0}); continue; }
+    let m;
+    if((m = /^(#{1,3})\s+(.*)$/.exec(line))){ mk('h' + m[1].length, m[2], indent); continue; }
+    if((m = /^[-*+]\s+\[([ xX])\]\s+(.*)$/.exec(line))){ mk('todo', m[2], indent, {checked: m[1].toLowerCase() === 'x'}); continue; }
+    if((m = /^\[([ xX]?)\]\s+(.*)$/.exec(line))){ mk('todo', m[2], indent, {checked: m[1].toLowerCase() === 'x'}); continue; }
+    if((m = /^[-*+]\s+(.*)$/.exec(line))){ mk('bullet', m[1], indent); continue; }
+    if((m = /^\d{1,3}[.)]\s+(.*)$/.exec(line))){ mk('number', m[1], indent); continue; }
+    if((m = /^>\s?(.*)$/.exec(line))){ mk('quote', m[1], indent); continue; }
+    mk('text', line, indent);
+  }
+  if(inCode || codeBuf.length) out.push({type:'code', text: codeBuf.join('\n'), indent:0});
+  if(!out.length) return null;
+  return out;
+}
+function parsedPasteToBlock(p){
+  const b = makeBlock(p.type || 'text');
+  b.text = p.text || '';
+  b.checked = !!p.checked;
+  if(isToggleType(b.type)){ b.collapsed = false; if(!Array.isArray(b.children)) b.children = []; }
+  if(p.indent) b.indent = p.indent;
+  if(p.html) b.html = sanitizeRichHTML(p.html);
+  if(b.type === 'divider'){ b.text = ''; }
+  return b;
+}
+function pasteBlocksFromMarkdown(pageId, blockId, parsed){
+  if(!pageId || !Array.isArray(parsed) || !parsed.length) return false;
+  const blocks = getBlocks(pageId);
+  const newBlocks = parsed.map(parsedPasteToBlock);
+  histFlush();
+  const loc = blockId ? findBlock(blocks, blockId) : null;
+  let inserted = newBlocks;
+  if(loc && loc.block && loc.block.type === 'text' && !(loc.block.text || '').trim() && !loc.block.html && !(loc.block.children && loc.block.children.length) && !loc.column){
+    loc.arr.splice(loc.index, 1, newBlocks[0]);
+    if(newBlocks.length > 1) loc.arr.splice(loc.index + 1, 0, ...newBlocks.slice(1));
+  } else if(loc){
+    loc.arr.splice(loc.index + 1, 0, ...newBlocks);
+  } else {
+    blocks.push(...newBlocks);
+  }
+  clearBlockSelectionState();
+  saveBlocks(pageId); renderBlocks(pageId);
+  const lastNb = newBlocks[newBlocks.length - 1];
+  if(lastNb && lastNb.type !== 'divider' && lastNb.type !== 'image') focusBlock(pageId, lastNb.id, 'end');
+  toast(newBlocks.length + '개 블록을 붙여넣었어요');
+  return true;
 }
 function onBlockInput(e){
   const el = e.target;
@@ -7250,18 +8140,48 @@ function onBlockInput(e){
   loc.block.text = text;
   rtStoreHTML(loc.block, el.innerHTML);
   scheduleBlocksSave(pageId);
+  S._cmdA = null;
   if(!e.isComposing && text === '' && el.innerHTML !== '') el.innerHTML = '';
-  if(S.slash && S.slash.blockId === blockId && S.slash.mode === 'new' && text !== '') closeSlash();
-  if(loc.block.type === 'code') return;
-  const m = text.match(/^\/([^\s]*)$/);
-  if(m){
-    if(S.slash && S.slash.blockId === blockId && S.slash.mode === 'typed'){
-      S.slash.query = m[1]; S.slash.index = 0; renderSlash();
-    } else {
-      openSlash(pageId, blockId, 'typed', m[1], el);
+  if(loc.block.type === 'code'){
+    if(S.slash && S.slash.blockId === blockId) closeSlash();
+    if(S.mention && S.mention.blockId === blockId) closeMention();
+    return;
+  }
+  const slashMatch = text.match(/^\/([^\s]*)$/);
+  if(S.slash && S.slash.blockId === blockId){
+    if(S.slash.mode === 'new'){
+      /* opened from the + button: typing now filters live instead of closing the menu */
+      if(text === ''){ /* keep open until the user types or dismisses */ }
+      else if(slashMatch){ S.slash.mode = 'typed'; S.slash.fromPlus = false; S.slash.query = slashMatch[1]; S.slash.index = 0; renderSlash(); }
+      else if(text.indexOf('\n') < 0){ S.slash.mode = 'typed'; S.slash.fromPlus = true; S.slash.query = text.trim(); S.slash.index = 0; renderSlash(); }
+      else closeSlash();
+    } else if(S.slash.mode === 'typed'){
+      if(S.slash.fromPlus){
+        if(text.indexOf('\n') < 0){ S.slash.query = text.trim(); S.slash.index = 0; renderSlash(); }
+        else closeSlash();
+      } else if(slashMatch){ S.slash.query = slashMatch[1]; S.slash.index = 0; renderSlash(); }
+      else closeSlash();
     }
-  } else if(S.slash && S.slash.blockId === blockId && S.slash.mode === 'typed'){
-    closeSlash();
+  } else if(slashMatch){
+    openSlash(pageId, blockId, 'typed', slashMatch[1], el);
+  }
+  /* @ 페이지 멘션 */
+  if(!S.slash){
+    const parts = mdCaretText(el);
+    const pre = parts ? parts.prefix : '';
+    const mm = /(?:^|\s)@([^\s@]{0,40})$/.exec(pre);
+    if(mm){
+      if(S.mention && S.mention.blockId === blockId){ S.mention.query = mm[1]; S.mention.index = 0; renderMention(); }
+      else openMention(pageId, blockId, mm[1], el);
+    } else if(S.mention && S.mention.blockId === blockId){
+      closeMention();
+    }
+  } else if(S.mention){
+    closeMention();
+  }
+  /* 인라인 마크다운 실시간 변환 (IME 조합 중에는 건너뜀) */
+  if(!e.isComposing && !S.slash && !S.mention && !(e.inputType && String(e.inputType).indexOf('Composition') >= 0)){
+    mdInlineTry(pageId, blockId, el);
   }
 }
 function onBlockKeydown(e){
@@ -7277,6 +8197,7 @@ function onBlockKeydown(e){
   const loc = findBlock(blocks, blockId);
   if(!loc) return;
   const b = loc.block;
+  if(!((e.metaKey || e.ctrlKey) && String(e.key || '').toLowerCase() === 'a')) S._cmdA = null;
   if(e.key === 'Tab' && b.type !== 'code'){
     e.preventDefault();
     if(b.text !== el.innerText.replace(/\n$/, '')){ b.text = el.innerText.replace(/\n$/, ''); }
@@ -7288,8 +8209,20 @@ function onBlockKeydown(e){
     const items = slashItems(S.slash.query);
     if(e.key === 'ArrowDown'){ e.preventDefault(); if(items.length){ S.slash.index = (S.slash.index + 1) % items.length; renderSlash(); } return; }
     if(e.key === 'ArrowUp'){ e.preventDefault(); if(items.length){ S.slash.index = (S.slash.index - 1 + items.length) % items.length; renderSlash(); } return; }
-    if(e.key === 'Enter'){ e.preventDefault(); const it = items[S.slash.index]; if(it) applySlashType(it.type); return; }
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      if(S.slash.mode === 'new' && !String(S.slash.query || '').trim()){ closeSlash(); return; }
+      const it = items[S.slash.index]; if(it) applySlashType(it.type); return;
+    }
     if(e.key === 'Escape'){ e.preventDefault(); closeSlash(); return; }
+    if(e.key === 'Backspace' && !String(el.innerText || '').replace(/\n$/, '')){ closeSlash(); }
+  }
+  if(S.mention && S.mention.blockId === blockId){
+    const mitems = mentionItems(S.mention.query, pageId);
+    if(e.key === 'ArrowDown'){ e.preventDefault(); if(mitems.length){ S.mention.index = (S.mention.index + 1) % mitems.length; renderMention(); } return; }
+    if(e.key === 'ArrowUp'){ e.preventDefault(); if(mitems.length){ S.mention.index = (S.mention.index - 1 + mitems.length) % mitems.length; renderMention(); } return; }
+    if(e.key === 'Enter'){ e.preventDefault(); const it = mitems[S.mention.index]; if(it) applyMention(it.id); else closeMention(); return; }
+    if(e.key === 'Escape'){ e.preventDefault(); closeMention(); return; }
   }
   if(b.type === 'code'){
     if(e.key === 'Enter' && e.shiftKey){
@@ -7322,6 +8255,7 @@ function onBlockKeydown(e){
     else if(e.shiftKey && k === 'x') kind = 'strike';
     else if(!e.shiftKey && k === 'e') kind = 'code';
     if(kind){ e.preventDefault(); rtShortcut(kind); return; }
+    if(!e.shiftKey && k === 'k'){ if(rtShortcutLink()){ e.preventDefault(); return; } }
   }
   if(mdTryKeydown(e, el, b)) return;
   if(e.key === 'Tab'){
@@ -7342,7 +8276,7 @@ function onBlockKeydown(e){
     const nbType = (b.type === 'todo' || b.type === 'bullet' || b.type === 'number') ? b.type : 'text';
     const nb = makeBlock(nbType);
     histFlush();
-    if(b.type === 'toggle' && !b.collapsed){
+    if(isToggleType(b.type) && !b.collapsed){
       if(!b.children) b.children = [];
       b.children.unshift(nb);
       saveBlocks(pageId); renderBlocks(pageId); focusBlock(pageId, nb.id, 'end');
@@ -7409,6 +8343,15 @@ function onBlockKeydown(e){
    ============================================================ */
 function openPopover(st){ S.popover = st; renderPopover(); }
 function closePopover(){ if(S.popover){ S.popover = null; renderPopover(); } }
+function blockColorSwatchesHTML(act, kind, current){
+  const dataAttr = act === 'block-color' ? 'data-kind' : 'data-bm-color';
+  let html = `<button type="button" class="pop-sw none${!current ? ' on' : ''}" data-act="${act}" ${dataAttr}="${kind}" data-color="" aria-label="${kind === 'fg' ? '기본 글씨색' : '배경색 없음'}" title="${kind === 'fg' ? '기본' : '없음'}">${kind === 'fg' ? 'A' : '∅'}</button>`;
+  RT_COLORS.forEach(c => {
+    const st = kind === 'fg' ? ('color:var(--rt-' + c + '-fg)') : ('background:var(--rt-' + c + '-bg);color:var(--rt-' + c + '-fg)');
+    html += `<button type="button" class="pop-sw${current === c ? ' on' : ''}" data-act="${act}" ${dataAttr}="${kind}" data-color="${c}" style="${st}" aria-label="${RT_COLOR_LABELS[c] || c}" title="${RT_COLOR_LABELS[c] || c}">${kind === 'fg' ? 'A' : '가'}</button>`;
+  });
+  return html;
+}
 function renderPopover(){
   const root = document.getElementById('overlayRoot');
   const old = root.querySelector('.popover');
@@ -7449,7 +8392,21 @@ function renderPopover(){
       <div class="pop-label">블록 타입</div>
       <div class="pop-types">${BLOCK_TYPES.map(t => `<button class="pop-type${t.type === embTypeKey(b) ? ' on' : ''}" data-act="bm-action" data-bm="type" data-type="${t.type}">${G(t.icon)}<span>${t.label}</span></button>`).join('')}</div>
       <div class="pop-sep"></div>
+      <div class="pop-label">블록 글씨색</div>
+      <div class="pop-swatches">${blockColorSwatchesHTML('bm-color', 'fg', b.colorFg)}</div>
+      <div class="pop-label">블록 배경색</div>
+      <div class="pop-swatches">${blockColorSwatchesHTML('bm-color', 'bg', b.colorBg)}</div>
+      <div class="pop-sep"></div>
       <button class="pop-item danger" data-act="bm-action" data-bm="delete" role="menuitem">${G('trash')} 삭제</button>
+    </div>`;
+  } else if(st.kind === 'block-color'){
+    const loc = st.blockId ? findBlock(getBlocks(st.pageId), st.blockId) : null;
+    const b = loc ? loc.block : {};
+    html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 236}px" role="menu" aria-label="블록 색상">
+      <div class="pop-label">글씨색</div>
+      <div class="pop-swatches">${blockColorSwatchesHTML('block-color', 'fg', b.colorFg)}</div>
+      <div class="pop-label">배경색</div>
+      <div class="pop-swatches">${blockColorSwatchesHTML('block-color', 'bg', b.colorBg)}</div>
     </div>`;
   } else if(st.kind === 'stbl-menu'){
     const loc = stblBlockLoc(st.pageId, st.blockId);
@@ -7624,7 +8581,8 @@ function wsSwitch(id, opts){
     if(pw){ pw.innerHTML = ''; pw.classList.remove('open'); try{ pw.setAttribute('aria-hidden', 'true'); }catch(err){} }
   }
   /* 2) reset per-page/UI state so nothing from the old workspace leaks in */
-  S.selectedBlockId = null;
+  clearBlockSelectionState();
+  if(S.mention) closeMention();
   S.popover = null;
   S.drag = null;
   S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
@@ -7691,7 +8649,7 @@ function wsDelete(id){
   if(wasActive){
     LS.set(WS_ACTIVE_KEY, remain[0].id);
     loadStore();
-    S.selectedBlockId = null;
+    clearBlockSelectionState();
     S.drag = null;
     S.emb = {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}};
     S.embEdit = null;
@@ -8135,9 +9093,9 @@ function navigate(route){
     }
   }
   S.route = route;
-  S.selectedBlockId = null;
+  clearBlockSelectionState();
   S.stblSel = null;
-  closeSlash(); closePopover();
+  closeSlash(); closePopover(); closeMention(); rtCloseLinkPop();
   if(route.type === 'page') histEnsure(route.pageId); else { histCommitPending(); histUpdateUI(); }
   if(window.innerWidth < 900) document.body.classList.remove('sb-open');
   saveSession();
@@ -8229,7 +9187,8 @@ function blkDragDown(e){
   const touch = (e.pointerType === 'touch');
   blkPtr = {pointerId:e.pointerId, handle, blkEl, blockId:blkEl.dataset.id, pageId:S.route.pageId,
     x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, touch, active:false, timer:null, ghost:null,
-    targetId:null, pos:null};
+    targetId:null, pos:null,
+    multiIds:(Array.isArray(S.selectedBlockIds) && S.selectedBlockIds.length > 1 && S.selectedBlockIds.indexOf(blkEl.dataset.id) >= 0) ? S.selectedBlockIds.slice() : null};
   if(touch){
     blkPtr.timer = setTimeout(() => { if(blkPtr && !blkPtr.active) blkDragActivate(); }, BLK_TOUCH_HOLD_MS);
   }
@@ -8247,7 +9206,7 @@ function blkDragActivate(){
   try{
     const g = document.createElement('div');
     g.className = 'sb-drag-ghost blk-drag-ghost';
-    g.innerHTML = G('list') + '<span>' + esc(blkGhostLabel(st.blockId)) + '</span>';
+    g.innerHTML = G('list') + '<span>' + esc(st.multiIds ? (st.multiIds.length + '개 블록 이동') : blkGhostLabel(st.blockId)) + '</span>';
     g.style.transform = 'translate(' + (st.x + 12) + 'px,' + (st.y + 12) + 'px)';
     document.body.appendChild(g);
     st.ghost = g;
@@ -8258,7 +9217,7 @@ function blkDragOverX(x, y){
   if(!st) return;
   const under = document.elementFromPoint(x, y);
   const tgt = under && under.closest ? under.closest('#blocksList .blk') : null;
-  if(!tgt || tgt === st.blkEl || isBlockInside(st.pageId, st.blockId, tgt.dataset.id)){
+  if(!tgt || tgt === st.blkEl || (st.multiIds && st.multiIds.indexOf(tgt.dataset.id) >= 0) || isBlockInside(st.pageId, st.blockId, tgt.dataset.id)){
     st.targetId = null; st.pos = null;
     setDropBlk(null);
     return;
@@ -8308,10 +9267,14 @@ function blkDragEnd(e, commit){
   if(!st || (e && e.pointerId !== st.pointerId)) return;
   if(!st.active){ blkDragCleanup(); return; }
   const targetId = st.targetId, pos = st.pos, pageId = st.pageId, dragId = st.blockId;
+  const multiIds = (st.multiIds && st.multiIds.length > 1) ? st.multiIds.slice() : null;
   blkDragCleanup();
   blkDragSuppressClick = true;
   setTimeout(() => { blkDragSuppressClick = false; }, 450);
-  if(commit && targetId && pos) moveBlockTo(pageId, dragId, targetId, pos);
+  if(commit && targetId && pos){
+    if(multiIds) moveBlocksTo(pageId, multiIds, targetId, pos);
+    else moveBlockTo(pageId, dragId, targetId, pos);
+  }
 }
 
 /* ---- Image block free resize (Notion-style side handles · Pointer Events) ---- */
@@ -8397,9 +9360,35 @@ document.addEventListener('click', function(e){
   if(typeof stblResizeSuppressClick !== 'undefined' && stblResizeSuppressClick){ stblResizeSuppressClick = false; e.preventDefault(); return; }
   /* a plain click anywhere outside a column resizer leaves table range-selection mode */
   if(S.stblSel && !(e.target && e.target.closest && e.target.closest('.stbl-col-resizer'))) clearStblSel();
+  /* inline link click: ⌘/Ctrl+click opens · plain click shows link editor / open popover */
+  if(S.route && S.route.type === 'page' && e.target && e.target.closest){
+    const linkEl = e.target.closest('#blocksList .blk-text a[href]');
+    if(linkEl){
+      const href = linkEl.getAttribute('href') || '';
+      if(e.metaKey || e.ctrlKey){ e.preventDefault(); try{ window.open(href, '_blank', 'noopener,noreferrer'); }catch(err){} return; }
+      e.preventDefault();
+      const root = linkEl.closest('.blk-text');
+      if(root && href){
+        const range = document.createRange();
+        range.selectNodeContents(linkEl);
+        fmtState.el = root;
+        fmtState.range = range.cloneRange();
+        fmtState.pressingUntil = Date.now() + 450;
+        let rect = null;
+        try{ rect = linkEl.getBoundingClientRect(); }catch(err){}
+        rtOpenLinkPop({anchorEl: linkEl, rect: rect});
+      }
+      return;
+    }
+    const mnEl = e.target.closest('.rt-mention[data-page]');
+    if(mnEl){
+      const mpid = mnEl.getAttribute('data-page');
+      if(mpid && getPage(mpid)){ e.preventDefault(); navigate({type:'page', pageId: mpid}); return; }
+    }
+  }
   if(S.popover){
     const insidePop = e.target.closest && e.target.closest('.popover');
-    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"]');
+    const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"], [data-act="mb-color-open"]');
     if(!insidePop && !isTrigger) closePopover();
   }
   if(S.slash){
@@ -8407,17 +9396,26 @@ document.addEventListener('click', function(e){
     const inBlockText = e.target.closest && e.target.closest('.blk-text');
     if(!inSlash && !inBlockText) closeSlash();
   }
-  /* block selection: divider click or handle click selects the block; clicking elsewhere clears it */
+  if(S.mention){
+    const inMen = e.target.closest && e.target.closest('.mention-menu');
+    const inBlockText = e.target.closest && e.target.closest('.blk-text');
+    if(!inMen && !inBlockText) closeMention();
+  }
+  /* block selection: divider click or handle click selects the block; Shift+click extends a range; clicking elsewhere clears it */
   if(S.route && S.route.type === 'page' && e.target && e.target.closest){
     const divEl = e.target.closest('.blk-divider');
     const handleEl = e.target.closest('[data-act="block-menu"], .blk-img-handle');
     if(divEl){
       const blk = divEl.closest('.blk');
-      if(blk) selectBlock(blk.dataset.id);
+      if(blk){ if(e.shiftKey) extendBlockSelectionTo(blk.dataset.id); else selectBlock(blk.dataset.id); }
     } else if(handleEl && !(S.drag && S.drag.type === 'block')){
       const blk = handleEl.closest('.blk');
-      if(blk) selectBlock(blk.dataset.id);
-    } else if(S.selectedBlockId && !e.target.closest('.popover') && !e.target.closest('.slash-menu')){
+      if(blk){
+        const keepMulti = Array.isArray(S.selectedBlockIds) && S.selectedBlockIds.length > 1 && S.selectedBlockIds.indexOf(blk.dataset.id) >= 0;
+        if(e.shiftKey) extendBlockSelectionTo(blk.dataset.id);
+        else if(!keepMulti) selectBlock(blk.dataset.id);
+      }
+    } else if(S.selectedBlockId && !e.target.closest('.popover') && !e.target.closest('.slash-menu') && !e.target.closest('.mention-menu') && !e.target.closest('.multi-bar')){
       clearBlockSelection();
     }
   }
@@ -8517,6 +9515,7 @@ document.addEventListener('click', function(e){
       break;
     }
     case 'block-menu': {
+      if(e.shiftKey) break; /* Shift+click is for range selection, not the menu */
       const pageId = S.route.pageId; if(!pageId) break;
       const id = el.dataset.id;
       const row = el.closest('.blk-row');
@@ -8543,6 +9542,39 @@ document.addEventListener('click', function(e){
       else if(bm === 'dup'){ const dup = duplicateBlockById(pageId, blockId); if(dup) toast('블록 복제됨'); }
       else if(bm === 'delete'){ deleteBlock(pageId, blockId); toast('블록을 삭제했습니다'); }
       else if(bm === 'type') changeBlockType(pageId, blockId, el.dataset.type);
+      break;
+    }
+    case 'bm-color': {
+      const st = S.popover;
+      if(!st || st.kind !== 'block-menu') break;
+      const ids = (Array.isArray(S.selectedBlockIds) && S.selectedBlockIds.length > 1 && S.selectedBlockIds.indexOf(st.blockId) >= 0) ? S.selectedBlockIds.slice() : [st.blockId];
+      applyBlockColor(st.pageId, ids, el.dataset.bmColor || 'fg', el.dataset.color || '');
+      closePopover();
+      toast('블록 색상을 바꿨어요');
+      break;
+    }
+    case 'block-color': {
+      const st = S.popover;
+      if(!st || st.kind !== 'block-color') break;
+      const ids = (Array.isArray(st.ids) && st.ids.length) ? st.ids.slice() : [st.blockId];
+      applyBlockColor(st.pageId, ids, el.dataset.kind || 'fg', el.dataset.color || '');
+      closePopover();
+      toast('블록 색상을 바꿨어요');
+      break;
+    }
+    case 'mb-dup': duplicateSelectedBlock(); break;
+    case 'mb-copy': copySelectedBlocks(); break;
+    case 'mb-del': deleteSelectedBlock(); break;
+    case 'mb-clear': clearBlockSelection(); break;
+    case 'mb-color-open': {
+      const pageId = S.route.pageId; if(!pageId) break;
+      const ids = blockSelectedIds();
+      if(!ids.length) break;
+      const wasOpen = S.popover && S.popover.kind === 'block-color';
+      closePopover();
+      if(wasOpen) break;
+      const r = el.getBoundingClientRect();
+      openPopover({kind:'block-color', pageId, ids, blockId: ids[0], x: Math.max(8, Math.min(window.innerWidth - 244, r.left - 70)), y: Math.max(8, r.top - 250), w: 236, anchor: r});
       break;
     }
     case 'stbl-add-col': {
@@ -8630,6 +9662,7 @@ document.addEventListener('click', function(e){
       break;
     }
     case 'slash-pick': applySlashType(el.dataset.type); break;
+    case 'mention-pick': if(el.dataset.page) applyMention(el.dataset.page); break;
     case 'img-zoom': {
       const pid = S.route.type === 'page' ? S.route.pageId : null;
       if(!pid) break;
@@ -9238,6 +10271,48 @@ document.addEventListener('paste', function(e){
   }
   const t = e.target;
   const inCell = !!(t && t.classList && t.classList.contains('stbl-cell'));
+  const isBlkText = !!(t && t.classList && t.classList.contains('blk-text'));
+  const inCode = !!(isBlkText && t.classList && t.classList.contains('bt-code'));
+  if(cd && cd.getData && !inCell){
+    const rawTxt = cd.getData('text/plain');
+    if(rawTxt){
+      /* single URL over selected text → turn the selection into a link */
+      const urlOne = /^\s*(https?:\/\/[^\s]+)\s*$/.exec(rawTxt);
+      if(urlOne && isBlkText && !inCode){
+        let applied = false;
+        try{
+          const sel = window.getSelection ? window.getSelection() : null;
+          if(sel && sel.rangeCount && !sel.isCollapsed){
+            const rng = sel.getRangeAt(0);
+            const root = rtRootOf(rng.commonAncestorContainer);
+            if(root && root === t && root.contains(rng.startContainer) && root.contains(rng.endContainer)){
+              fmtState.el = root;
+              fmtState.range = rng.cloneRange();
+              if(rtApplyFormat('link', urlOne[1])){ rtAfterApply(); applied = true; }
+            }
+          }
+        }catch(err){ applied = false; }
+        if(applied){ e.preventDefault(); return; }
+      }
+      /* multi-line plain text or markdown → split into individual blocks */
+      const parsed = mdParsePaste(rawTxt);
+      if(parsed){
+        if(isBlkText && !inCode){
+          e.preventDefault();
+          const blk = t.closest ? t.closest('.blk') : null;
+          pasteBlocksFromMarkdown(S.route.pageId, blk && blk.dataset ? blk.dataset.id : '', parsed);
+          return;
+        }
+        const tag0 = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+        const editish = !!(t && (t.isContentEditable || tag0 === 'INPUT' || tag0 === 'TEXTAREA' || tag0 === 'SELECT'));
+        if(!editish){
+          e.preventDefault();
+          pasteBlocksFromMarkdown(S.route.pageId, S.selectedBlockId || '', parsed);
+          return;
+        }
+      }
+    }
+  }
   if(t && t.classList && (t.classList.contains('blk-text') || inCell) && cd && cd.getData){
     const txt = cd.getData('text/plain');
     if(txt){
@@ -9490,7 +10565,7 @@ document.addEventListener('keydown', e => {
     const kl = String(e.key || '').toLowerCase();
     if(mod && kl === 'c' && !e.shiftKey){
       if(hasTextSel){ /* keep the browser's own text copy */ }
-      else if(!inField){ e.preventDefault(); copySelectedBlock(); return; }
+      else if(!inField){ e.preventDefault(); copySelectedBlocks(); return; }
     } else if(mod && kl === 'v' && !e.shiftKey){
       if(!inField && !isEditable && S.blockClipboard){ e.preventDefault(); pasteBlockClipboard(); return; }
     } else if(mod && kl === 'd' && !e.shiftKey){
@@ -9501,13 +10576,43 @@ document.addEventListener('keydown', e => {
       if(!inField && !isEditable){ e.preventDefault(); addTextBlockBelowSelected(); return; }
     }
   }
+  /* Multi-select: Shift+Arrow extends · ⌘A 2-step (1st: block text, 2nd: all blocks) */
+  if(S.route && S.route.type === 'page' && S.route.pageId && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
+    const mt = e.target;
+    const mTag = mt && mt.tagName ? String(mt.tagName).toUpperCase() : '';
+    const mEditable = !!(mt && (mt.isContentEditable || mTag === 'INPUT' || mTag === 'TEXTAREA' || mTag === 'SELECT'));
+    const mMod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    if(e.shiftKey && !mMod && !e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && S.selectedBlockId && !mEditable){
+      if(extendBlockSelectionBy(e.key === 'ArrowDown' ? 1 : -1)){ e.preventDefault(); return; }
+    }
+    if(mMod && !e.shiftKey && String(e.key || '').toLowerCase() === 'a'){
+      const btEl = (mt && mt.closest) ? mt.closest('.blk-text[contenteditable="true"]') : null;
+      if(btEl){
+        const bid = (btEl.closest('.blk') || {dataset:{}}).dataset.id || '';
+        if(S._cmdA && S._cmdA.blockId === bid){
+          e.preventDefault();
+          selectAllBlocks();
+          return;
+        }
+        S._cmdA = {blockId: bid}; /* 1st press: browser selects all text inside this block */
+      } else if(!mEditable){
+        e.preventDefault();
+        selectAllBlocks();
+        return;
+      }
+    }
+  }
   if((e.metaKey || e.ctrlKey) && (k === 'k' || k === 'K')){
+    if(e.defaultPrevented) return;
+    if(S.route && S.route.type === 'page' && rtShortcutLink()) return;
     e.preventDefault();
     if(S.search.open) closeSearch(); else openSearch();
     return;
   }
   if(k === 'Escape'){
+    if(fmtState.linkOpen){ rtCloseLinkPop(); return; }
     if(fmtState.popOpen){ rtClosePop(); return; }
+    if(S.mention){ closeMention(); return; }
     if(S.slash){ closeSlash(); return; }
     if(S.popover){ closePopover(); return; }
     if(S.search.open){ closeSearch(); return; }
@@ -9598,7 +10703,13 @@ window.__KW = {
   ensureTextBlockAfter, focusBlockBelow, exitSimpleTable,
   selectBlock, clearBlockSelection, applyBlockSelection, selectedBlockLoc, cloneBlockWithNewIds,
   copySelectedBlock, pasteBlockClipboard, duplicateBlockById, duplicateSelectedBlock, deleteSelectedBlock, addTextBlockBelowSelected,
-  sanitizeRichHTML, rtBlockHTML, rtHasFormatting, rtStoreHTML, rtApplyFormat, rtShortcut, rtHideBar, rtCheckSelection, rtRootOf,
+  blockSelectedIds, clearBlockSelectionState, extendBlockSelectionTo, extendBlockSelectionBy, selectAllBlocks, selectedTopLocs,
+  copySelectedBlocks, applyBlockColor, moveBlocksTo, renderMultiBar, blockColorSwatchesHTML, isToggleType,
+  sanitizeRichHTML, rtSafeHref, rtNormalizeHref, rtBlockHTML, rtHasFormatting, rtStoreHTML, rtApplyFormat, rtShortcut, rtShortcutLink, rtHideBar, rtCheckSelection, rtRootOf,
+  rtOpenLinkPop, rtCloseLinkPop, rtLinkPopAct, rtAfterApply, rtHandleAction, rtEnsureLinkPop, rtEnsureBar, fmtState,
+  mdInlineMatch, mdInlineApply, mdInlineTry, mdInlineToHTML, mdStripInline, mdParsePaste, parsedPasteToBlock, pasteBlocksFromMarkdown,
+  mentionItems, openMention, closeMention, renderMention, applyMention, collectPageBacklinks, blockMentionsPage, backlinksHTML,
+  RT_COLORS, RT_INLINE_TYPES,
   histUndo, histRedo, histCanUndo, histCanRedo, histFlush, histReset, blockTextEl,
   mdMatchShortcut, mdKeyHint, mdCaretText, mdRunShortcut, mdApplyMatch, mdTryKeydown,
   EMBED_VIEWS, EMBED_SCOPES, EMBED_VIEW_LABEL, EMBED_TYPE_TO_VIEW, EMBED_VIEW_TO_TYPE, embTypeKey,
