@@ -393,8 +393,18 @@ body.sb-page-dragging .sb-tree{ touch-action:none; }
 .blk-row{ display:flex; align-items:flex-start; gap:2px; border-radius:6px; padding:1px 0; }
 .blk-content{ flex:1; min-width:0; }
 .blk-gutter{ display:flex; align-items:center; width:46px; flex:0 0 46px; height:28px; margin-top:2px; opacity:0; transition:opacity .12s; }
-.blk-row:hover > .blk-gutter, .blk-row:focus-within > .blk-gutter{ opacity:1; }
-@media (hover:none){ .blk-gutter{ opacity:.45; } .blk-row:focus-within > .blk-gutter{ opacity:1; } }
+/* Notion-style: only ONE block's (+ ⠿) gutter is visible at a time.
+   Desktop (hover): the single hovered block — a nested block inside a columns block hides the outer columns block's gutter.
+   Touch (hover:none): the single focused block (focus-within), same nesting rule. */
+@media (hover:hover){
+  .blk-row:hover:not(:has(.blk-row:hover)) > .blk-gutter{ opacity:1; }
+}
+@media (hover:none){
+  .blk-row:focus-within:not(:has(.blk-row:focus-within)) > .blk-gutter{ opacity:1; }
+}
+/* the block whose menu is open, or is being dragged, keeps its gutter visible */
+.blocks .blk.menu-open > .blk-row > .blk-gutter,
+.blocks .blk.dragging > .blk-row > .blk-gutter{ opacity:1; }
 .blk-btn{ width:23px; height:26px; display:grid; place-items:center; color:var(--muted); border-radius:4px; flex:0 0 23px; }
 .blk-btn:hover{ background:var(--hover); color:var(--text); }
 .blk-btn .glyph{ width:15px; height:15px; }
@@ -5643,21 +5653,21 @@ function onStblCellKeydown(e, el){
       /* table boundary: leave the table instead of getting stuck */
       if(e.key === 'ArrowUp' && r === 0){
         stblCommitCell(pageId, blockId, el);
-        if(navBlock(blkEl, -1)){ e.preventDefault(); return; }
+        if(navBlock(blkEl, -1, e.key)){ e.preventDefault(); return; }
       } else if(e.key === 'ArrowDown' && r === rowCount - 1){
         stblCommitCell(pageId, blockId, el);
         stblFlushPending(pageId);
         e.preventDefault();
-        if(!navBlock(blkEl, 1)) focusBlockBelow(pageId, blockId, 'end');
+        if(!navBlock(blkEl, 1, e.key)) focusBlockBelow(pageId, blockId, 'end');
         return;
       } else if(e.key === 'ArrowLeft' && c === 0 && r === 0){
         stblCommitCell(pageId, blockId, el);
-        if(navBlock(blkEl, -1)){ e.preventDefault(); return; }
+        if(navBlock(blkEl, -1, e.key)){ e.preventDefault(); return; }
       } else if(e.key === 'ArrowRight' && c === cols - 1 && r === rowCount - 1){
         stblCommitCell(pageId, blockId, el);
         stblFlushPending(pageId);
         e.preventDefault();
-        if(!navBlock(blkEl, 1)) focusBlockBelow(pageId, blockId, 'end');
+        if(!navBlock(blkEl, 1, e.key)) focusBlockBelow(pageId, blockId, 'end');
         return;
       }
     }
@@ -6416,14 +6426,81 @@ function selectImageBlock(blkEl){
   }
   return true;
 }
-function landOnBlockEl(blkEl, where){
+/* ---- simple_table: enter the table with arrow keys from a neighbouring block ---- */
+function stblCellElAt(blkEl, r, c){
+  if(!blkEl || !blkEl.querySelector) return null;
+  try{ return blkEl.querySelector('.stbl-cell[data-r="' + r + '"][data-c="' + c + '"]'); }catch(err){ return null; }
+}
+function stblCaretClientX(){
+  /* x position of the caret in the block the user is leaving (null when it can't be measured) */
+  try{
+    const ae = document.activeElement;
+    if(ae && ae.isContentEditable === false) return null;
+    const sel = (typeof window !== 'undefined' && window.getSelection) ? window.getSelection() : null;
+    if(!sel || !sel.rangeCount) return null;
+    const rg0 = sel.getRangeAt(0);
+    if(!rg0 || !rg0.getBoundingClientRect) return null;
+    const rg = rg0.cloneRange ? rg0.cloneRange() : rg0;
+    if(!rg || !rg.getBoundingClientRect) return null;
+    try{ rg.collapse(true); }catch(err){}
+    const r = rg.getBoundingClientRect();
+    if(!r || !isFinite(r.left)) return null;
+    if(r.width === 0 && r.height === 0 && r.left === 0) return null; /* no layout info available */
+    return r.left;
+  }catch(err){ return null; }
+}
+function stblNearestCol(blkEl, row, cols, x){
+  if(x == null || cols <= 1) return 0;
+  let best = 0, bestD = Infinity;
+  for(let c = 0; c < cols; c++){
+    const cell = stblCellElAt(blkEl, row, c);
+    if(!cell || !cell.getBoundingClientRect) continue;
+    const rc = cell.getBoundingClientRect();
+    if(!rc || !isFinite(rc.left) || !isFinite(rc.right) || rc.right <= rc.left) continue;
+    const d = (x < rc.left) ? (rc.left - x) : ((x > rc.right) ? (x - rc.right) : 0);
+    if(d < bestD){ bestD = d; best = c; if(d === 0) break; }
+  }
+  return best;
+}
+function landOnSimpleTable(blkEl, where, key){
+  if(!blkEl) return false;
+  const bid = blkEl.dataset ? (blkEl.dataset.id || '') : '';
+  const pageId = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+  const loc = (pageId && bid) ? findBlock(getBlocks(pageId), bid) : null;
+  if(!loc || !loc.block || loc.block.type !== 'simple_table') return false;
+  stblNormalize(loc.block);
+  const rows = loc.block.rows.length, cols = stblCols(loc.block);
+  if(!rows || !cols) return false;
+  const k = key || (where === 'end' ? 'ArrowLeft' : 'ArrowRight');
+  const up = (k === 'ArrowUp' || k === 'ArrowLeft');
+  let r, c, caret;
+  if(up){
+    r = rows - 1;
+    if(k === 'ArrowLeft'){ c = cols - 1; caret = 'end'; }            /* ← from below → bottom-right cell, end */
+    else { c = stblNearestCol(blkEl, r, cols, stblCaretClientX()); caret = 'end'; } /* ↑ from below → last row, nearest column */
+  } else {
+    r = 0;
+    if(k === 'ArrowRight'){ c = 0; caret = 'start'; }                /* → from above → top-left cell, start */
+    else { c = stblNearestCol(blkEl, r, cols, stblCaretClientX()); caret = 'start'; } /* ↓ from above → first row, nearest column */
+  }
+  const cell = stblCellElAt(blkEl, r, c) || stblCellElAt(blkEl, r, 0);
+  if(!cell) return false;
+  if(S.stblSel) clearStblSel();
+  if(S.selectedBlockId){ clearBlockSelectionState(); applyBlockSelection(); }
+  try{ cell.focus(); }catch(err){}
+  placeCaret(cell, caret);
+  return true;
+}
+function landOnBlockEl(blkEl, where, key){
   if(!blkEl) return false;
   const type = blkEl.dataset ? (blkEl.dataset.type || '') : '';
   if(type === 'image') return selectImageBlock(blkEl);
   if(type === 'divider') return false;
-  /* simple_table / embed_db / columns: skipped from outside (they have their own inside-edge exit moves).
+  /* simple_table: arrows enter the nearest edge cell (←/↑ from below → last row, →/↓ from above → first row).
+     embed_db / columns: skipped from outside (they have their own inside-edge exit moves).
      inner blocks of columns are listed in DOM order by blockElsInOrder(), so Arrow keys enter and leave them naturally. */
-  if(type === 'embed_db' || type === 'simple_table' || type === 'columns') return false;
+  if(type === 'simple_table') return landOnSimpleTable(blkEl, where, key);
+  if(type === 'embed_db' || type === 'columns') return false;
   const row = blkEl.querySelector(':scope > .blk-row');
   if(!row) return false;
   const ed = row.querySelector('.blk-text[contenteditable="true"]');
@@ -6434,13 +6511,13 @@ function landOnBlockEl(blkEl, where){
   placeCaret(ed, where || 'end');
   return true;
 }
-function navBlock(blkEl, dir){
+function navBlock(blkEl, dir, key){
   if(!blkEl) return false;
   const list = blockElsInOrder();
   const i = list.indexOf(blkEl);
   if(i < 0) return false;
   for(let j = i + dir; j >= 0 && j < list.length; j += dir){
-    if(landOnBlockEl(list[j], dir < 0 ? 'end' : 'start')) return true;
+    if(landOnBlockEl(list[j], dir < 0 ? 'end' : 'start', key)) return true;
   }
   return false;
 }
@@ -6907,6 +6984,37 @@ function isCaretAtEnd(el){
     r.setStart(sel.anchorNode, sel.anchorOffset);
     return r.toString().length === 0;
   }catch(err){ return false; }
+}
+/* visual-line edges of the caret (Notion-style ↑/↓ move between blocks on the first/last line).
+   null when the layout can't be measured (e.g. headless test DOM) → callers fall back to start/end-of-text. */
+function caretLineEdge(el){
+  try{
+    const sel = window.getSelection ? window.getSelection() : null;
+    if(!sel || !sel.rangeCount) return null;
+    const rg = sel.getRangeAt(0);
+    const cr = rg && rg.getBoundingClientRect ? rg.getBoundingClientRect() : null;
+    const er = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if(!cr || !er) return null;
+    if(!(cr.height > 0) || !(er.height > 0)) return null;
+    const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    const padTop = cs ? (parseFloat(cs.paddingTop) || 0) : 0;
+    const padBottom = cs ? (parseFloat(cs.paddingBottom) || 0) : 0;
+    const lh = cr.height;
+    return {
+      first: (cr.top - (er.top + padTop)) < lh * 0.6,
+      last: ((er.bottom - padBottom) - cr.bottom) < lh * 0.6
+    };
+  }catch(err){ return null; }
+}
+function caretAtFirstLine(el){
+  if(isCaretAtStart(el)) return true;
+  const edge = caretLineEdge(el);
+  return !!(edge && edge.first);
+}
+function caretAtLastLine(el){
+  if(isCaretAtEnd(el)) return true;
+  const edge = caretLineEdge(el);
+  return !!(edge && edge.last);
 }
 function focusBlock(pageId, blockId, where){
   requestAnimationFrame(() => {
@@ -8349,9 +8457,11 @@ function onBlockKeydown(e){
     const blk = el.closest('.blk');
     if(!blk) return;
     if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){
-      if(isCaretAtStart(el) && navBlock(blk, -1)) e.preventDefault();
+      const atTop = (e.key === 'ArrowLeft') ? isCaretAtStart(el) : caretAtFirstLine(el);
+      if(atTop && navBlock(blk, -1, e.key)) e.preventDefault();
     } else {
-      if(isCaretAtEnd(el) && navBlock(blk, 1)) e.preventDefault();
+      const atBottom = (e.key === 'ArrowRight') ? isCaretAtEnd(el) : caretAtLastLine(el);
+      if(atBottom && navBlock(blk, 1, e.key)) e.preventDefault();
     }
     return;
   }
@@ -8362,6 +8472,18 @@ function onBlockKeydown(e){
    ============================================================ */
 function openPopover(st){ S.popover = st; renderPopover(); }
 function closePopover(){ if(S.popover){ S.popover = null; renderPopover(); } }
+function syncBlockMenuOpenClass(){
+  /* keep the (+ ⠿) gutter of the block whose block-menu is open visible */
+  const openId = (S.popover && S.popover.kind === 'block-menu') ? S.popover.blockId : null;
+  let list = [];
+  try{ list = Array.prototype.slice.call(document.querySelectorAll('#blocksList .blk')); }catch(err){ list = []; }
+  for(let i = 0; i < list.length; i++){
+    const el = list[i];
+    if(!el || !el.classList) continue;
+    if(openId && el.dataset && el.dataset.id === openId) el.classList.add('menu-open');
+    else el.classList.remove('menu-open');
+  }
+}
 function blockColorSwatchesHTML(act, kind, current){
   const dataAttr = act === 'block-color' ? 'data-kind' : 'data-bm-color';
   let html = `<button type="button" class="pop-sw none${!current ? ' on' : ''}" data-act="${act}" ${dataAttr}="${kind}" data-color="" aria-label="${kind === 'fg' ? '기본 글씨색' : '배경색 없음'}" title="${kind === 'fg' ? '기본' : '없음'}">${kind === 'fg' ? 'A' : '∅'}</button>`;
@@ -8378,6 +8500,7 @@ function renderPopover(){
   const st = S.popover;
   const swBtn = document.getElementById('wsSwitcher');
   if(swBtn) swBtn.setAttribute('aria-expanded', (st && st.kind === 'ws-switcher') ? 'true' : 'false');
+  syncBlockMenuOpenClass();
   if(!st) return;
   let html = '';
   if(st.kind === 'page-menu'){
@@ -8397,7 +8520,7 @@ function renderPopover(){
     </div>`;
   } else if(st.kind === 'block-menu'){
     const loc = findBlock(getBlocks(st.pageId), st.blockId);
-    if(!loc){ S.popover = null; return; }
+    if(!loc){ S.popover = null; syncBlockMenuOpenClass(); return; }
     const b = loc.block;
     html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 240}px" role="menu">
       <button class="pop-item" data-act="bm-action" data-bm="up" role="menuitem">${G('chevron-up')} 위로 이동</button>
@@ -10065,9 +10188,9 @@ view.addEventListener('keydown', e => {
     if(!editing && selBlk && selBlk.classList.contains('is-selected')){
       const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
       if(plain && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')){
-        if(navBlock(selBlk, -1)){ e.preventDefault(); return; }
+        if(navBlock(selBlk, -1, e.key)){ e.preventDefault(); return; }
       } else if(plain && (e.key === 'ArrowDown' || e.key === 'ArrowRight')){
-        if(navBlock(selBlk, 1)){ e.preventDefault(); return; }
+        if(navBlock(selBlk, 1, e.key)){ e.preventDefault(); return; }
       }
     }
   }
@@ -10079,7 +10202,7 @@ view.addEventListener('keydown', e => {
       try{ t.blur(); }catch(err){}
       if(pid && capBlk){
         flushBlockSaves();
-        if(navBlock(capBlk, 1)) return;
+        if(navBlock(capBlk, 1, e.key)) return;
         focusBlockBelow(pid, capBlk.dataset.id, 'end');
       }
       return;
@@ -10094,7 +10217,7 @@ view.addEventListener('keydown', e => {
     if((e.key === 'ArrowDown' || e.key === 'ArrowRight') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
       if(!isCaretAtEnd(t)) return;
       e.preventDefault();
-      if(capBlk && navBlock(capBlk, 1)) return;
+      if(capBlk && navBlock(capBlk, 1, e.key)) return;
       if(pid && capBlk){
         try{ t.blur(); }catch(err){}
         flushBlockSaves();
