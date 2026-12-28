@@ -1445,6 +1445,9 @@ body.col-ratio-resizing *{ cursor:col-resize !important; }
 .fs-status-box strong{ font-size:13.5px; display:block; }
 .fs-status-box p{ margin:1px 0 0 !important; font-size:12px !important; }
 .fs-warn{ margin:10px 0 0 !important; color:var(--c-amber-fg) !important; font-size:12.5px !important; }
+.gd-diag{ font-size:11.5px !important; color:var(--muted) !important; }
+.gd-diag code{ font-family:var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size:11px; background:var(--hover); padding:1px 4px; border-radius:4px; }
+.gd-diag .gd-dup{ color:var(--c-amber-fg); font-weight:700; }
 .fs-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .fs-actions-col{ flex-direction:column; align-items:stretch; }
 .fs-wide{ width:100%; height:38px; }
@@ -5921,6 +5924,8 @@ function fsInit(){
 const GD_CLIENT_KEY = 'kw:gdriveClientId';
 const GD_FILEID_KEY = 'kw:gdriveFileId';
 const GD_SAVED_KEY = 'kw:gdriveLastSavedAt';
+const GD_MOD_KEY = 'kw:gdriveFileModifiedAt';
+const GD_COUNT_KEY = 'kw:gdriveFoundCount';
 const GD_FILE_NAME = 'jeongjingyu-workspace-data.json';
 const GD_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const GD_GIS_SRC = 'https://accounts.google.com/gsi/client';
@@ -5931,7 +5936,9 @@ const GD_FILE_MSG = '구글 보안 정책상 file://에선 로그인할 수 없�
 const GD = {
   status: 'off', token: null, tokenExp: 0, fileId: null, fileName: GD_FILE_NAME,
   lastSavedAt: null, lastError: '', timer: 0, writing: false, pending: false,
-  suspend: false, gisLoaded: false, loadingGis: false, loadingPromise: null
+  suspend: false, gisLoaded: false, loadingGis: false, loadingPromise: null,
+  /* diagnostics + empty-overwrite guard: which Drive file we use, when Drive says it changed, how many same-name files exist */
+  fileModifiedAt: null, foundCount: 0, fileHasData: false
 };
 
 function gdHHMM(d){ return fsHHMM(d); }
@@ -5967,6 +5974,10 @@ function gdRestoreState(){
       GD.fileId = String(fid).trim();
       const saved = localStorage.getItem(GD_SAVED_KEY);
       GD.lastSavedAt = saved ? fsParseDate(saved) : null;
+      const mod = localStorage.getItem(GD_MOD_KEY);
+      GD.fileModifiedAt = mod || null;
+      const cnt = parseInt(localStorage.getItem(GD_COUNT_KEY) || '0', 10);
+      GD.foundCount = (cnt > 0) ? cnt : 0;
       if(GD.status === 'off') GD.status = 'needs';
     }
   }catch(err){}
@@ -5975,6 +5986,8 @@ function gdPersistState(){
   try{
     if(GD.fileId) localStorage.setItem(GD_FILEID_KEY, GD.fileId); else localStorage.removeItem(GD_FILEID_KEY);
     if(GD.lastSavedAt) localStorage.setItem(GD_SAVED_KEY, GD.lastSavedAt.toISOString()); else localStorage.removeItem(GD_SAVED_KEY);
+    if(GD.fileModifiedAt) localStorage.setItem(GD_MOD_KEY, String(GD.fileModifiedAt)); else localStorage.removeItem(GD_MOD_KEY);
+    if(GD.foundCount > 0) localStorage.setItem(GD_COUNT_KEY, String(GD.foundCount)); else localStorage.removeItem(GD_COUNT_KEY);
   }catch(err){}
 }
 function gdParkForLocal(){
@@ -5982,8 +5995,9 @@ function gdParkForLocal(){
   if(GD.status === 'off' && !GD.fileId && !GD.token) return;
   gdCancelPending();
   GD.token = null; GD.tokenExp = 0; GD.fileId = null; GD.lastSavedAt = null; GD.lastError = '';
+  GD.fileModifiedAt = null; GD.foundCount = 0; GD.fileHasData = false;
   GD.status = 'off';
-  try{ localStorage.removeItem(GD_FILEID_KEY); localStorage.removeItem(GD_SAVED_KEY); }catch(err){}
+  try{ localStorage.removeItem(GD_FILEID_KEY); localStorage.removeItem(GD_SAVED_KEY); localStorage.removeItem(GD_MOD_KEY); localStorage.removeItem(GD_COUNT_KEY); }catch(err){}
 }
 function fsParkForDrive(){
   /* switching to Google Drive: stop local-file sync quietly (file itself untouched, IDB handle forgotten) */
@@ -6011,10 +6025,29 @@ function gdBadgeHTML(){
 function syncBadgeHTML(){
   return GD.status !== 'off' ? gdBadgeHTML() : fsBadgeHTML();
 }
+function gdShortId(id){
+  const s = String(id == null ? '' : id);
+  return s ? (s.slice(0, 8) + (s.length > 8 ? '…' : '')) : '';
+}
+function gdDiagTime(v){
+  if(!v) return '';
+  const d = (v instanceof Date) ? v : new Date(v);
+  if(isNaN(d.getTime())) return '';
+  return (d.getMonth() + 1) + '.' + d.getDate() + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
 function gdModalStatusHTML(){
   const v = gdStatusView();
   const detail = 'Google Drive · ' + esc(GD.fileName || GD_FILE_NAME) + (GD.lastSavedAt ? ' · 마지막 저장 ' + gdHHMM(GD.lastSavedAt) : '');
-  return `<div class="fs-status-box"><span class="fs-dot fs-dot-${v.cls}" aria-hidden="true"></span><div><strong>${esc(v.label)}</strong><p>${detail}</p></div></div>`;
+  const fid = gdShortId(GD.fileId);
+  const modT = gdDiagTime(GD.fileModifiedAt) || (GD.lastSavedAt ? gdDiagTime(GD.lastSavedAt) : '');
+  const dupN = Math.max(0, GD.foundCount || 0);
+  const bits = [];
+  if(fid) bits.push('파일 ID <code>' + esc(fid) + '</code>');
+  if(modT) bits.push('파일 수정 ' + esc(modT));
+  if(dupN > 1) bits.push('<span class="gd-dup">같은 이름 파일 ' + dupN + '개 발견</span>');
+  const diag = bits.length ? `<p class="gd-diag" id="gdDiag">${bits.join(' · ')}</p>` : '';
+  const dupWarn = dupN > 1 ? `<p class="fs-warn gd-dup-warn" id="gdDupWarn">같은 이름의 Drive 파일이 ${dupN}개 있어 데이터가 있는 최신 파일을 불러왔어요.</p>` : '';
+  return `<div class="fs-status-box"><span class="fs-dot fs-dot-${v.cls}" aria-hidden="true"></span><div><strong>${esc(v.label)}</strong><p>${detail}</p>${diag}</div></div>${dupWarn}`;
 }
 function gdSetStatus(s){
   GD.status = s;
@@ -6047,6 +6080,20 @@ function gdHandleError(err, where){
 async function gdSaveNow(reason){
   if(!GD.fileId || !GD.token){ gdSetStatus('needs'); return false; }
   if(GD.writing){ GD.pending = true; return false; }
+  /* EMPTY-OVERWRITE GUARD: an empty browser (no local pages/tasks) must never PATCH empty data over a Drive file that holds data. */
+  if(!fsHasLocalData()){
+    let remoteHasData = (GD.fileHasData === true);
+    if(!remoteHasData && GD.fileId && GD.token){
+      try{ const chk = await gdDownloadFile(GD.fileId); if(chk && chk.ok && gdFileHasContent(chk.data)) remoteHasData = true; }
+      catch(err){ if(err && (err.status === 401 || err.status === 403)){ gdHandleError(err, reason || 'save'); return false; } }
+    }
+    if(remoteHasData){
+      GD.lastError = 'empty-guard';
+      gdSetStatus('paused');
+      toast('이 브라우저에는 아직 데이터가 없어 Google Drive 파일을 덮어쓰지 않았어요. Drive에서 최신 불러오기를 눌러 주세요');
+      return false;
+    }
+  }
   GD.writing = true;
   if(GD.status === 'connected' || GD.status === 'saving') gdSetStatus('saving');
   const touchAtStart = FS.localTouchedAt;
@@ -6060,6 +6107,7 @@ async function gdSaveNow(reason){
     if(!res.ok) throw gdErrFromRes(res);
     GD.lastSavedAt = new Date();
     GD.lastError = '';
+    GD.fileHasData = gdFileHasContent(JSON.parse(json));
     GD.writing = false;
     if(FS.localTouchedAt === touchAtStart) fsClearLocalDirty();
     else fsPersistTouch();
@@ -6092,17 +6140,63 @@ async function gdFetch(url, opts){
   if(res.status === 401) throw gdErrFromRes(res);
   return res;
 }
-async function gdFindFile(){
+function gdConsoleWarn(msg){ try{ if(typeof console !== 'undefined' && console && typeof console.warn === 'function') console.warn(msg); }catch(err){} }
+function gdFileHasContent(data){ return !!(data && (backupPageCount(data) > 0 || backupTaskCount(data) > 0)); }
+/* all same-name files in Drive (pageSize 20, newest first) */
+async function gdListFiles(){
   const q = "name='" + GD_FILE_NAME + "' and trashed=false";
   const url = GD_API + '/files?q=' + encodeURIComponent(q)
     + '&fields=' + encodeURIComponent('files(id,name,modifiedTime,size)')
     + '&orderBy=' + encodeURIComponent('modifiedTime desc')
-    + '&pageSize=10&spaces=drive';
+    + '&pageSize=20&spaces=drive';
   const res = await gdFetch(url);
   if(!res.ok) throw gdErrFromRes(res);
   const j = await res.json();
-  const files = (j && Array.isArray(j.files)) ? j.files : [];
-  return files[0] || null;
+  const files = (j && Array.isArray(j.files)) ? j.files.filter(f => f && typeof f.id === 'string' && f.id) : [];
+  files.sort((a, b) => String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || '')));
+  return files;
+}
+/* candidate order: non-empty size files first (newest first), tiny/empty ones after; the persisted file id is included */
+function gdCandidateFiles(files, preferId){
+  const out = [], seen = {};
+  for(const f of (files || [])){ if(f && f.id && !seen[f.id]){ seen[f.id] = 1; out.push(f); } }
+  if(preferId && !seen[preferId]) out.unshift({id: preferId, name: GD_FILE_NAME, modifiedTime: null, size: null});
+  const big = out.filter(f => Number(f.size || 0) > 64);
+  const rest = out.filter(f => !(Number(f.size || 0) > 64));
+  return big.concat(rest);
+}
+/* download candidates until one has pages/tasks; the first valid in recency order is the most recent data-bearing file.
+   returns {file, pulled, fallback:{file,pulled}|null, bad:{file,pulled}|null} */
+async function gdScanBestFile(files, preferId){
+  const cands = gdCandidateFiles(files, preferId);
+  let fallback = null, bad = null;
+  for(const f of cands){
+    let pulled;
+    try{ pulled = await gdDownloadFile(f.id); }
+    catch(err){
+      if(err && err.status === 404) continue;
+      throw err;
+    }
+    if(pulled.ok && gdFileHasContent(pulled.data)) return {file: f, pulled, fallback, bad};
+    if(pulled.ok){
+      if(!fallback || !fallback.pulled.ok) fallback = {file: f, pulled};
+    } else {
+      if(!fallback) fallback = {file: f, pulled};
+      if(pulled.error !== 'empty' && !bad) bad = {file: f, pulled};
+    }
+  }
+  return {file: null, pulled: null, fallback, bad};
+}
+async function gdFindFile(){
+  /* never blindly files[0]: when duplicates exist prefer the most recent file that actually holds workspace data */
+  const files = await gdListFiles();
+  GD.foundCount = files.length;
+  if(!files.length) return null;
+  if(files.length === 1) return files[0];
+  const scan = await gdScanBestFile(files, null);
+  if(scan.file) return scan.file;
+  if(scan.fallback) return scan.fallback.file;
+  return files[0];
 }
 async function gdDownloadFile(fileId){
   const res = await gdFetch(GD_API + '/files/' + encodeURIComponent(fileId) + '?alt=media');
@@ -6132,66 +6226,150 @@ async function gdCreateFile(){
   return j;
 }
 
+/* ---- render everything after a Drive restore ---- */
+function renderAll(){
+  updateDocTitle();
+  renderTopbar();
+  renderSidebar();
+  renderView();
+}
+function gdWorkspaceDataHasContent(data, id){
+  const wd = (data && data.workspaceData && typeof data.workspaceData === 'object') ? data.workspaceData : null;
+  const d = wd ? wd[id] : null;
+  if(!d || typeof d !== 'object') return false;
+  if(Array.isArray(d.pages) && d.pages.some(p => p && !p.deletedAt)) return true;
+  if(Array.isArray(d.taskIndex) && d.taskIndex.length > 0) return true;
+  return false;
+}
+/* after restoring a Drive backup, make sure the active workspace id really exists in the restored workspaceData.
+   if it is missing, fall back to the first workspace that holds content (or first valid one) and open its first page */
+function gdFixRestoredActive(data){
+  const list = wsList();
+  if(!list.length) return {fallback:false, workspaceId:null, pageId:null};
+  const wd = (data && data.workspaceData && typeof data.workspaceData === 'object') ? data.workspaceData : null;
+  const valid = {};
+  if(wd){ for(const k of Object.keys(wd)){ if(wd[k] && typeof wd[k] === 'object') valid[k] = 1; } }
+  else { for(const w of list) valid[w.id] = 1; } /* v1 / single-workspace backup */
+  const inList = (id) => typeof id === 'string' && list.some(w => w.id === id);
+  const want = (data && typeof data.activeWorkspaceId === 'string') ? data.activeWorkspaceId : '';
+  const wantOk = !!want && inList(want) && !!valid[want];
+  const cur = LS.get(WS_ACTIVE_KEY, '');
+  const curOk = inList(cur) && !!valid[cur];
+  let pickId = cur, fallback = false;
+  if(wd){
+    if(wantOk) pickId = want;
+    else {
+      const pick = list.find(w => valid[w.id] && gdWorkspaceDataHasContent(data, w.id)) || list.find(w => valid[w.id]) || list[0];
+      pickId = pick.id; fallback = true;
+    }
+  } else if(!curOk){
+    const pick = list.find(w => valid[w.id] && gdWorkspaceDataHasContent(data, w.id)) || list.find(w => valid[w.id]) || list[0];
+    pickId = pick.id; fallback = true;
+  }
+  const wasFs = FS.suspend, wasGd = GD.suspend;
+  FS.suspend = true; GD.suspend = true;
+  try{
+    if(pickId !== cur || wsActiveId() !== pickId){ LS.set(WS_ACTIVE_KEY, pickId); loadStore(); }
+    if(fallback){
+      const live = store.pages.filter(isLivePage).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+      if(live.length){
+        const roots = live.filter(p => !p.parentId || !live.some(x => x.id === p.parentId));
+        const first = roots[0] || live[0];
+        navigate({type:'page', pageId: first.id});
+        return {fallback:true, workspaceId: pickId, pageId: first.id};
+      }
+      S.route = {type:'home'}; saveSession(); updateDocTitle(); renderSidebar(); renderTopbar(); renderView();
+      return {fallback:true, workspaceId: pickId, pageId:null};
+    }
+  } finally {
+    FS.suspend = wasFs; GD.suspend = wasGd;
+  }
+  return {fallback:false, workspaceId: pickId, pageId:null};
+}
+
 /* ---- after token: find/download or create, then compare & sync ---- */
 async function gdAfterLogin(){
   gdSetStatus('connecting');
   try{
-    let fileId = GD.fileId;
-    let pulled = null;
-    if(fileId){
-      try{ pulled = await gdDownloadFile(fileId); }
-      catch(err){
-        if(err && err.status === 404){ fileId = null; pulled = null; }
-        else throw err;
+    const files = await gdListFiles();
+    const dupN = files.length;
+    GD.foundCount = dupN;
+    const scan = await gdScanBestFile(files, GD.fileId);
+    if(scan.file){
+      const picked = scan.file, pulled = scan.pulled, fileData = pulled.data;
+      GD.fileId = picked.id;
+      GD.fileModifiedAt = picked.modifiedTime || GD.fileModifiedAt || null;
+      GD.fileHasData = true;
+      const dupToast = 'Drive에 동일 이름 파일이 ' + dupN + '개 있어 데이터가 있는 최신 파일을 불러왔어요';
+      if(dupN > 1) gdConsoleWarn('[Google Drive] 같은 이름 파일 ' + dupN + '개 발견 — 데이터가 있는 최신 파일 ' + gdShortId(picked.id) + ' 선택');
+      const fileTime = Date.parse(fileData.exportedAt) || 0;
+      const dirty = fsGetLocalDirty();
+      const dirtyTime = dirty ? (Date.parse(dirty) || 0) : 0;
+      const localHas = fsHasLocalData();
+      if(!localHas){
+        /* EMPTY BROWSER: always restore the data-bearing Drive file; never push empty data over it */
+        fsRestoreBackup(fileData);
+        gdFixRestoredActive(fileData);
+        renderAll();
+        GD.lastSavedAt = gdParseDate(fileData.exportedAt) || new Date();
+        GD.lastError = '';
+        gdSetStatus('connected');
+        gdPersistState();
+        if(dupN > 1) toast(dupToast);
+        else toast('Google Drive에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+        return true;
       }
+      if(dirtyTime > fileTime){
+        gdSetStatus('connected');
+        const ok = await gdSaveNow('push');
+        if(ok) toast(dupN > 1 ? ('Drive에 동일 이름 파일이 ' + dupN + '개 있어 데이터가 있는 최신 파일에 이 PC의 내용을 반영했어요') : '이 PC의 최신 내용을 Google Drive에 반영했어요');
+        return ok;
+      }
+      /* Drive file is same or newer → restore */
+      fsRestoreBackup(fileData);
+      gdFixRestoredActive(fileData);
+      renderAll();
+      GD.lastSavedAt = gdParseDate(fileData.exportedAt) || new Date();
+      GD.lastError = '';
+      gdSetStatus('connected');
+      gdPersistState();
+      if(dupN > 1) toast(dupToast);
+      else toast('Google Drive에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+      return true;
     }
-    if(!fileId){
-      const found = await gdFindFile();
-      if(found){ fileId = found.id; pulled = await gdDownloadFile(fileId); }
-    }
-    if(fileId && pulled){
+    /* no same-name file carries pages/tasks */
+    const fb = scan.fallback;
+    if(fb){
+      const f = fb.file, pulled = fb.pulled;
       if(!pulled.ok && pulled.error !== 'empty'){
-        GD.fileId = fileId;
+        GD.fileId = f.id;
         GD.lastError = pulled.error;
         gdSetStatus('paused');
         toast('Drive의 ' + GD_FILE_NAME + ' 파일을 워크스페이스 데이터로 읽을 수 없어요');
         return false;
       }
-      GD.fileId = fileId;
-      const fileData = pulled.ok ? pulled.data : null;
-      const fileTime = fileData ? (Date.parse(fileData.exportedAt) || 0) : 0;
-      const dirty = fsGetLocalDirty();
-      const dirtyTime = dirty ? (Date.parse(dirty) || 0) : 0;
-      const fileHasPages = !!(fileData && (backupPageCount(fileData) > 0 || backupTaskCount(fileData) > 0));
-      if(!fileData || (!fileHasPages && !fsHasLocalData())){
-        gdSetStatus('connected');
-        const ok = await gdSaveNow('init');
-        if(ok) toast('Google Drive에 이 워크스페이스를 저장했어요');
-        return ok;
-      }
-      if(dirtyTime > fileTime){
+      GD.fileId = f.id;
+      GD.fileModifiedAt = f.modifiedTime || GD.fileModifiedAt || null;
+      GD.fileHasData = false;
+      if(fsHasLocalData()){
+        /* this PC has data, the Drive file is empty → fill that existing file (no extra duplicate is created) */
         gdSetStatus('connected');
         const ok = await gdSaveNow('push');
-        if(ok) toast('이 PC의 최신 내용을 Google Drive에 반영했어요');
+        if(ok) toast(dupN > 1 ? ('Drive에 동일 이름 파일이 ' + dupN + '개 있어요. 비어 있지 않은 파일에 이 PC의 내용을 저장했어요') : '이 PC의 내용을 Google Drive에 저장했어요');
         return ok;
       }
-      if(!fileHasPages && fsHasLocalData()){
-        gdSetStatus('connected');
-        const ok = await gdSaveNow('push');
-        if(ok) toast('이 PC의 내용을 Google Drive에 저장했어요');
-        return ok;
-      }
-      fsRestoreBackup(fileData);
-      GD.lastSavedAt = gdParseDate(fileData.exportedAt) || new Date();
-      GD.lastError = '';
       gdSetStatus('connected');
+      GD.lastError = '';
       gdPersistState();
-      toast('Google Drive에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+      toast('Google Drive 파일이 비어 있어요. 이 브라우저에서 작업을 시작하면 자동으로 저장돼요');
       return true;
     }
+    /* truly no file with this name in Drive → create the first one */
     const created = await gdCreateFile();
     fsClearLocalDirty();
     GD.fileId = created.id;
+    GD.fileModifiedAt = created.modifiedTime || null;
+    GD.fileHasData = fsHasLocalData();
     GD.lastSavedAt = new Date();
     GD.lastError = '';
     gdSetStatus('connected');
@@ -6304,18 +6482,41 @@ async function gdPullLatest(){
   }
   if(!GD.fileId){ toast('연결된 Drive 파일이 없어요'); return false; }
   try{
-    const pulled = await gdDownloadFile(GD.fileId);
+    let pullId = GD.fileId;
+    let pulled = await gdDownloadFile(pullId);
+    if(!pulled.ok || !gdFileHasContent(pulled.data)){
+      /* the persisted file is empty/unreadable → look for another same-name file that actually has data */
+      let files = [];
+      try{ files = await gdListFiles(); }catch(err){ files = []; }
+      if(files.length){
+        GD.foundCount = files.length;
+        const scan = await gdScanBestFile(files, null);
+        if(scan.file){
+          pulled = scan.pulled;
+          pullId = scan.file.id;
+          if(scan.file.modifiedTime) GD.fileModifiedAt = scan.file.modifiedTime;
+          if(files.length > 1) gdConsoleWarn('[Google Drive] 같은 이름 파일 ' + files.length + '개 발견 — 데이터가 있는 최신 파일 ' + gdShortId(pullId) + ' 선택');
+        }
+      }
+    }
     if(!pulled.ok){
       toast(pulled.error === 'empty' ? 'Drive 파일이 비어 있어요' : 'Drive 파일을 워크스페이스 데이터로 읽을 수 없어요');
       return false;
     }
+    const fileData = pulled.data;
     gdCancelPending();
-    fsRestoreBackup(pulled.data);
-    GD.lastSavedAt = gdParseDate(pulled.data.exportedAt) || new Date();
+    GD.fileId = pullId;
+    GD.fileHasData = gdFileHasContent(fileData);
+    fsRestoreBackup(fileData);
+    gdFixRestoredActive(fileData);
+    renderAll();
+    GD.lastSavedAt = gdParseDate(fileData.exportedAt) || new Date();
     GD.lastError = '';
     gdSetStatus('connected');
     gdPersistState();
-    toast('Drive에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+    const dupN = GD.foundCount || 0;
+    if(dupN > 1 && GD.fileHasData) toast('Drive에 동일 이름 파일이 ' + dupN + '개 있어 데이터가 있는 최신 파일을 불러왔어요');
+    else toast('Drive에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
     return true;
   }catch(err){
     gdHandleError(err, 'pull');
@@ -6330,7 +6531,8 @@ function gdDisconnect(){
     }
   }catch(err){}
   GD.token = null; GD.tokenExp = 0; GD.fileId = null; GD.lastSavedAt = null; GD.lastError = '';
-  try{ localStorage.removeItem(GD_FILEID_KEY); localStorage.removeItem(GD_SAVED_KEY); }catch(err){}
+  GD.fileModifiedAt = null; GD.foundCount = 0; GD.fileHasData = false;
+  try{ localStorage.removeItem(GD_FILEID_KEY); localStorage.removeItem(GD_SAVED_KEY); localStorage.removeItem(GD_MOD_KEY); localStorage.removeItem(GD_COUNT_KEY); }catch(err){}
   GD.status = 'off';
   fsRenderStatus();
   closeModal();
@@ -16331,10 +16533,12 @@ window.__KW = {
   openVaultModal, openReconnectModal, openFileSyncModal,
   FS_DB_NAME, FS_DB_STORE, FS_DB_KEY, FS_DEFAULT_FILE, FS_DEBOUNCE, FS_SKIP_KEY, FS_TOUCH_KEY,
   FS_UNSUPPORTED_MSG, FS_TIP,
-  DEFAULT_GDRIVE_CLIENT_ID, GD, GD_CLIENT_KEY, GD_FILEID_KEY, GD_SAVED_KEY, GD_FILE_NAME, GD_SCOPE, GD_GIS_SRC,
+  DEFAULT_GDRIVE_CLIENT_ID, GD, GD_CLIENT_KEY, GD_FILEID_KEY, GD_SAVED_KEY, GD_MOD_KEY, GD_COUNT_KEY, GD_FILE_NAME, GD_SCOPE, GD_GIS_SRC,
   GD_API, GD_UPLOAD, GD_DEBOUNCE, GD_FILE_MSG,
   gdHHMM, gdIsLocalhost, gdWebAllowed, gdClientId, saveGdClientId, gdRestoreState, gdPersistState,
   gdStatusView, gdBadgeHTML, syncBadgeHTML, gdModalStatusHTML, gdSetStatus, gdCancelPending,
+  gdShortId, gdDiagTime, gdListFiles, gdCandidateFiles, gdScanBestFile, gdFileHasContent, gdConsoleWarn,
+  renderAll, gdFixRestoredActive, gdWorkspaceDataHasContent,
   gdScheduleSave, gdFlush, gdHandleError, gdSaveNow, gdErrFromRes, gdFetch, gdFindFile, gdDownloadFile,
   gdCreateFile, gdAfterLogin, gdLoadGis, gdRequestToken, gdLogin, gdReconnect, gdPullLatest, gdDisconnect,
   gdVaultPaneHTML, openDriveModal, gdDefaultTab, gdParkForLocal, fsParkForDrive,
