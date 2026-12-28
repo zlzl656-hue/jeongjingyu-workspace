@@ -1725,6 +1725,32 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
 .export-meta{ display:flex; gap:10px; font-size:11.5px; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
 .export-modal .modal-foot{ flex-wrap:wrap; }
 @media (max-width:560px){ .file-card{ flex-wrap:wrap; } .file-acts{ width:100%; justify-content:flex-end; } .export-modal .modal-foot .btn{ flex:1; } }
+
+/* ============================================================
+   KPI 카드 블록 (kpi_row) · 데이터베이스 기간 프리셋 필터 (periodBar)
+   ============================================================ */
+.blk[data-type="kpi_row"]{ margin:6px 0; }
+.kpi-row{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:2px 0 6px; }
+.kpi-card{ position:relative; border:1px solid var(--line); border-radius:10px; background:var(--bg); padding:11px 14px 11px 17px; display:flex; flex-direction:column; gap:3px; min-width:0; overflow:hidden; }
+.kpi-card::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--k-accent, var(--blue)); }
+.kpi-card.k-blue{ --k-accent:#2F80D9; } .kpi-card.k-amber{ --k-accent:#D9730D; }
+.kpi-card.k-green{ --k-accent:#1F8A5B; } .kpi-card.k-red{ --k-accent:#D64545; }
+.kpi-label{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--muted); letter-spacing:-.01em; }
+.kpi-label .kdot{ width:7px; height:7px; border-radius:50%; background:var(--k-accent, var(--blue)); flex:0 0 7px; }
+.kpi-value{ font-size:27px; font-weight:800; letter-spacing:-.035em; line-height:1.12; font-variant-numeric:tabular-nums; margin-top:2px; }
+.kpi-value small{ font-size:13px; font-weight:700; color:var(--muted); margin-left:3px; letter-spacing:0; }
+.kpi-sub{ font-size:11.5px; color:var(--muted); line-height:1.45; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kpi-bar{ height:5px; border-radius:99px; background:var(--hover); overflow:hidden; margin-top:3px; }
+.kpi-bar > i{ display:block; height:100%; border-radius:99px; background:var(--k-accent, var(--blue)); }
+@media (max-width:760px){ .kpi-row{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+
+.edb-period{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; padding-top:1px; }
+.edb-period-ico{ display:inline-flex; color:var(--muted); margin-right:2px; }
+.edb-period-ico .glyph{ width:13px; height:13px; }
+.pd-chip{ height:26px; padding:0 10px; border-radius:99px; border:1px solid var(--line); background:var(--bg); font-size:12px; font-weight:500; color:var(--muted); white-space:nowrap; }
+.pd-chip:hover{ background:var(--hover); color:var(--text); }
+.pd-chip.on{ background:var(--blue-soft); border-color:transparent; color:var(--blue-text); font-weight:700; }
+.edb-period-range{ margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -1840,6 +1866,7 @@ const BLOCK_TYPES = [
   {type:'embed_table', label:'데이터베이스', icon:'kw-table', hint:'페이지 안에 데이터베이스 넣기 (보기 전환)'},
   {type:'embed_timeline', label:'타임라인', icon:'kw-gantt', hint:'페이지 안에 간트 타임라인 넣기'},
   {type:'embed_chart', label:'도표', icon:'kw-chart', hint:'페이지 안에 차트 · 통계 넣기'},
+  {type:'kpi_row', label:'KPI 카드', icon:'kw-chart', hint:'일정에서 자동 계산되는 KPI 4칸 (오늘 마감 · 진행 중 · 완료율 · 다음 마감)'},
   {type:'image', label:'이미지', icon:'image', hint:'이미지 업로드 · 캡처 붙여넣기'},
   {type:'bookmark', label:'북마크', icon:'link', hint:'URL을 링크 카드로 저장'},
   {type:'embed', label:'임베드', icon:'grid', hint:'YouTube · Vimeo · Figma · 웹 넣기'},
@@ -1875,6 +1902,7 @@ const BLOCK_KEYWORDS = {
   embed_table: '데이터베이스 데이터 db 표 db 표 db표 database db',
   embed_timeline: '타임라인 간트 timeline gantt',
   embed_chart: '도표 차트 통계 그래프 chart graph',
+  kpi_row: 'kpi KPI 케이피 지표 현황 스냅샷 대시보드 자동 카드 요약 kpi_row',
   image: '이미지 사진 그림 image img photo picture 캡처 스크린샷 붙여넣기',
   bookmark: '북마크 웹북마크 웹 북마크 bookmark 링크 링크카드 url 카드',
   embed: '임베드 embed 유튜브 youtube 비메오 vimeo 피그마 figma 웹임베드 iframe 퍼가기',
@@ -2118,6 +2146,7 @@ function rtHasFormatting(clean){
   return /<(b|i|u|s|code)[ >]|<span class="rt-|<a href="/.test(String(clean || ''));
 }
 function rtBlockHTML(b){
+  if(b && b.dyn === 'week') return esc(weekLabelText());
   if(b && typeof b.html === 'string' && b.html){
     const clean = sanitizeRichHTML(b.html);
     if(clean) return clean;
@@ -2126,6 +2155,7 @@ function rtBlockHTML(b){
 }
 function rtStoreHTML(b, rawHTML){
   if(!b) return;
+  if(b.dyn === 'week') delete b.dyn; /* 자동 주차 제목을 직접 고치면 일반 제목이 된다 */
   if(b.type === 'code'){ delete b.html; return; }
   const clean = sanitizeRichHTML(rawHTML);
   if(clean && rtHasFormatting(clean)) b.html = clean;
@@ -2414,6 +2444,7 @@ function seedData(){
   const pg = (id, title, parentId, order, opts) => Object.assign({id, title, parentId: parentId || null, order, collapsed:false, createdAt: now}, opts || {});
   const pages = [
     pg('p_home', '홈', null, 0, {icon:'🏠', cover:{type:'gradient', value:'slate', posY:50}, fullWidth:true, smallText:true}),
+    pg('p_start', '시작하기', 'p_home', 0, {icon:'❓'}),
     pg('p_projects', '프로젝트', null, 1, {icon:'🚀'}),
     pg('p_proj_web', '웹사이트 리뉴얼', 'p_projects', 0, {icon:'🌐'}),
     pg('p_proj_app', '모바일 앱 베타', 'p_projects', 1, {icon:'📱'}),
@@ -2424,6 +2455,7 @@ function seedData(){
     pg('p_c_metrics', '수익 · 지표', 'p_c_home', 2, {icon:'📊'}),
     pg('p_c_auto', '제작 자동화', 'p_c_home', 3, {icon:'🤖'}),
     pg('p_tasks', '태스크', null, 2, {icon:'✅'}),
+    pg('p_tasks_weekly', '주간업무일지', 'p_tasks', 0, {icon:'📋'}),
     pg('p_docs', '문서', null, 3, {icon:'📚'}),
     pg('p_doc_meeting', '회의록', 'p_docs', 0, {icon:'🗒️'}),
     pg('p_doc_sop', '운영 SOP', 'p_docs', 1, {icon:'📐'}),
@@ -2481,54 +2513,76 @@ function seedData(){
   }));
   const habitFg = habitRows.map((r, ri) => r.map((c, ci) => (ri === habitRows.length - 1 && ci > 0) ? 'blue' : ''));
 
+  /* 시작하기 — 허브 요약 표 (업무용 6허브 + 시작하기) */
+  const hubRows = [
+    ['허브', '무엇을 하는 곳', '언제 여나'],
+    ['❓ 시작하기', '이 페이지. 3분 루틴과 허브 지도', '처음에 한 번, 헷갈릴 때'],
+    ['🏠 홈', '오늘 할 일과 이번 주 마감 대시보드', '매일 아침 1분'],
+    ['🚀 프로젝트', '프로젝트별 목표·문서·크리에이터 스튜디오', '프로젝트 시작·점검 때'],
+    ['✅ 태스크', '전체 할 일 보드 + 📋 주간업무일지', '월요일 15분 · 금요일 5분'],
+    ['📚 문서', '회의록과 운영 SOP', '회의 전후 · 절차 만들 때'],
+    ['🧭 라이프', '목표·습관·주간 플래너·회고', '일요일 15분'],
+    ['🗄️ 아카이브', '끝난 일 보관', '분기마다 정리할 때']
+  ];
+  const hubFg = hubRows.map((r, ri) => r.map((c, ci) => (ri > 0 && ci === 0) ? 'blue' : ''));
+
   const blocks = {
     /* ---------- V1: 미니멀 스타트업 HQ ---------- */
     p_home: [
-      CO('오늘의 원칙 — 모든 일은 하나의 태스크 보드에서 관리합니다. 새 일정은 오른쪽 위 [새 일정] 버튼으로 바로 추가하세요.',
-         {html:'<b>오늘의 원칙</b> — 모든 일은 하나의 <b>태스크 보드</b>에서 관리합니다. 새 일정은 오른쪽 위 <b>새 일정</b> 버튼으로 바로 추가하세요.'}),
+      CO('이 페이지는 매일 아침 오늘 할 일과 이번 주 마감을 한눈에 보는 대시보드예요. 아침 1분 · 숫자는 일정에서 자동으로 계산돼요 · 처음이면 → 시작하기',
+         {html:'<b>이 페이지는</b> 매일 아침 오늘 할 일과 이번 주 마감을 한눈에 보는 <b>대시보드</b>예요. ' + gray('아침 1분 · 숫자는 일정에서 자동으로 계산돼요 · 처음이면 → ') + mn('p_start', '시작하기')}),
       H('h2', '이번 주 스냅샷'),
-      tbl([
-        ['활성 프로젝트','4','진행 중 태스크','8'],
-        ['평균 진행률','25%','이번 주 마감','8']
-      ], {
-        headerRow:false,
-        colWidths:[330,140,330,140],
-        cellBg:[['gray','','gray',''],['gray','','gray','']],
-        cellFg:[['','blue','','blue'],['','green','','orange']]
-      }),
-      H('h2', '이번 주 태스크 보드'),
-      board('태스크 보드', {scope:'all'}),
-      H('h2', '목표 · 프로젝트'),
-      cols([56, 44], [
+      B('kpi_row', ''),
+      emb('할 일', 'table', 'all', {periodBar:true, period:'week'})
+    ],
+
+    /* ❓ 시작하기 — 🏠 홈 하위 (업무용) */
+    p_start: [
+      CO('이 워크스페이스는 6개 허브로만 씁니다. 설명서 없이 3분이면 시작할 수 있어요 — 오늘은 딱 하나만 해 보세요. 처음에 한 번 · 헷갈릴 때 · 3분',
+         {html:'<b>이 워크스페이스는 6개 허브로만 씁니다.</b> 설명서 없이 3분이면 시작할 수 있어요 — 오늘은 딱 하나만 해 보세요. ' + gray('처음에 한 번 · 헷갈릴 때 · 3분')}),
+      H('h2', '설명서 없이 3분 만에 쓰는 루틴'),
+      cols([33, 34, 33], [
         [
-          H('h3', '🎯 이번 분기 목표'),
-          tbl([
-            ['목표','진행률','상태'],
-            ['베타 버전 출시','60%','순조로움'],
-            ['브랜드 리뉴얼','25%','주의'],
-            ['첫 유료 고객 10팀','40%','순조로움']
-          ], {colWidths:[200,110,120], cellBg:[['','',''],['','','green'],['','','yellow'],['','','green']]})
+          H('h3', '① 오늘 하나만'),
+          TX('아침에 홈에서 오늘 할 일 1개만 적어요. ' + gray('1분'), '아침에 홈에서 오늘 할 일 1개만 적어요. ' + gray('1분')),
+          TD('홈 → 오늘 하나만에 할 일 1개 적기'),
+          PL('p_home')
         ],
         [
-          H('h3', '🗂️ 프로젝트 바로가기'),
-          PL('p_proj_web'), PL('p_proj_app'), PL('p_proj_launch'), PL('p_c_home'),
-          TX('이번 주 핵심: 베타 테스터 모집과 런칭 예산 확정입니다.',
-             '이번 주 핵심: <b>베타 테스터 모집</b>과 <b>런칭 예산 확정</b>입니다. → ' + mn('p_proj_app','모바일 앱 베타') + ' ' + mn('p_proj_launch','런칭 캠페인')),
-          TX('콘텐츠 제작은 크리에이터 스튜디오에서 관리합니다 → 크리에이터 스튜디오',
-             gray('콘텐츠 제작은 ') + mn('p_c_home','크리에이터 스튜디오') + gray('에서 관리합니다 → ') + '크리에이터 스튜디오',
-             {html: gray('콘텐츠 제작은 ') + mn('p_c_home','크리에이터 스튜디오') + gray('에서 관리합니다 → ') + '크리에이터 스튜디오'})
+          H('h3', '② 월요일 15분'),
+          TX('이번 주에 끝낼 일 3개를 주간업무일지에 적어요. ' + gray('15분'), '이번 주에 끝낼 일 3개를 주간업무일지에 적어요. ' + gray('15분')),
+          TD('주간업무일지에 이번 주 할 일 3개 적기'),
+          PL('p_tasks_weekly')
+        ],
+        [
+          H('h3', '③ 일요일 15분'),
+          TX('습관을 체크하고 주간 회고 3줄로 한 주를 닫아요. ' + gray('15분'), '습관을 체크하고 주간 회고 3줄로 한 주를 닫아요. ' + gray('15분')),
+          TD('회고 3줄: 잘한 것 · 아쉬운 것 · 다음 주 한 가지'),
+          PL('p_l_review')
         ]
       ]),
-      HR(),
-      H('h2', '바로 가는 곳'),
-      PL('p_l_home'),
-      TX('생활 · 목표 · 습관은 라이프 페이지에서 관리합니다.', '생활 · 목표 · 습관은 ' + mn('p_l_home','라이프') + ' 페이지에서 관리합니다.', {html: '생활 · 목표 · 습관은 ' + mn('p_l_home','라이프') + ' 페이지에서 관리합니다.'}),
-      HR(),
-      TX('이 스타트업 HQ는 설정 → 기본 데이터 복원으로 언제든 다시 만들 수 있습니다.')
+      H('h2', '허브 한눈에 — 어디에 뭘 적나'),
+      tbl(hubRows, {colWidths:[140, 390, 250], cellFg: hubFg}),
+      H('h2', '허브 바로가기'),
+      cols([50, 50], [
+        [PL('p_home'), PL('p_projects'), PL('p_tasks'), PL('p_tasks_weekly'), PL('p_docs')],
+        [PL('p_l_home'), PL('p_l_review'), PL('p_archive'), PL('p_start')]
+      ]),
+      H('h2', '자주 묻는 질문'),
+      TG('어디에 적지?', [
+        TX('일정은 태스크나 프로젝트에, 메모는 문서에 적어요. 새 일정은 오른쪽 위 [새 일정] 버튼으로 바로 추가해요.')
+      ], true),
+      TG('데이터는 어디에 저장되나?', [
+        TX('이 기기 저장소(localStorage)에 저장되고, 저장소 파일을 연결하면 내 PC의 JSON 파일에도 자동 저장돼요. 외부 서버로 보내지 않아요.')
+      ], true),
+      TG('기본 데이터 복원하면?', [
+        TX('설정 → 기본 데이터 복원으로 언제든 지금 템플릿으로 되돌릴 수 있어요. 단, 지금 워크스페이스에서 바꾼 내용은 사라져요.')
+      ], true)
     ],
 
     p_projects: [
-      CO('진행 중인 프로젝트를 관리하는 허브입니다. 프로젝트를 열면 연결된 태스크와 문서가 한곳에 모입니다.'),
+      CO('이 페이지는 진행 중인 프로젝트를 관리하는 허브예요. 프로젝트를 열면 연결된 태스크와 문서가 한곳에 모여요. 프로젝트 시작·점검 때 · 상태는 주 1회 업데이트',
+         {html:'<b>이 페이지는</b> 진행 중인 프로젝트를 관리하는 <b>허브</b>예요. 프로젝트를 열면 연결된 태스크와 문서가 한곳에 모여요. ' + gray('프로젝트 시작·점검 때 · 상태는 주 1회 업데이트')}),
       H('h2', '프로젝트 현황'),
       tbl([
         ['프로젝트','상태','마감','진행률'],
@@ -2561,7 +2615,8 @@ function seedData(){
     ],
 
     p_proj_web: [
-      CO('마감 2027년 1월 10일 · 목표: 방문자가 3초 안에 서비스를 이해하고 무료 체험을 신청하게 만든다.'),
+      CO('이 페이지는 웹사이트 리뉴얼 프로젝트의 체크리스트와 메모를 모은 페이지예요. 마감 2027년 1월 10일 · 목표: 방문자가 3초 안에 서비스를 이해하고 무료 체험을 신청하게 만든다. 체크하면서 주 1회 점검',
+         {html:'<b>이 페이지는</b> 웹사이트 리뉴얼 프로젝트의 체크리스트와 메모를 모은 페이지예요. 마감 <b>2027년 1월 10일</b> · 목표: 방문자가 3초 안에 서비스를 이해하고 무료 체험을 신청하게 만든다. ' + gray('체크하면서 주 1회 점검')}),
       H('h3', '체크리스트'),
       TD('현재 페이지 구조 분석', true),
       TD('히어로 카피 3안 작성', true),
@@ -2576,7 +2631,8 @@ function seedData(){
     ],
 
     p_proj_app: [
-      CO('마감 2026년 12월 30일 · 목표: 베타 테스터 50명 모집'),
+      CO('이 페이지는 모바일 앱 베타 프로젝트의 체크리스트와 리스크를 모은 페이지예요. 마감 2026년 12월 30일 · 목표: 베타 테스터 50명 모집 · 매일 체크하고 리스크는 주간 회의 전에 확인',
+         {html:'<b>이 페이지는</b> 모바일 앱 베타 프로젝트의 체크리스트와 리스크를 모은 페이지예요. 마감 <b>2026년 12월 30일</b> · 목표: 베타 테스터 50명 모집. ' + gray('매일 체크 · 리스크는 주간 회의 전에 확인')}),
       H('h3', '체크리스트'),
       TD('온보딩 화면 플로우 정리'),
       TD('베타 테스터 모집 공고 작성', true),
@@ -2591,7 +2647,8 @@ function seedData(){
     ],
 
     p_proj_launch: [
-      CO('런칭 D-20 · 캠페인 예산안을 확정한 뒤 SNS 티저를 순서대로 공개합니다.'),
+      CO('이 페이지는 런칭 캠페인의 일정과 체크리스트를 모은 페이지예요. 런칭 D-20 · 캠페인 예산안을 확정한 뒤 SNS 티저를 순서대로 공개합니다. 캠페인 시작 전 · 일정 표는 주 1회 갱신',
+         {html:'<b>이 페이지는</b> 런칭 캠페인의 일정과 체크리스트를 모은 페이지예요. 런칭 <b>D-20</b> · 캠페인 예산안을 확정한 뒤 SNS 티저를 순서대로 공개합니다. ' + gray('캠페인 시작 전 · 일정 표는 주 1회 갱신')}),
       H('h3', '체크리스트'),
       TD('런칭 캠페인 예산안 확정'),
       TD('SNS 티저 콘텐츠 3종 기획'),
@@ -2607,9 +2664,9 @@ function seedData(){
 
     /* ---------- V3: 크리에이터 스튜디오 (프로젝트 하위) ---------- */
     p_c_home: [
-      CO('스튜디오 규칙 — 아이디어는 아이디어 뱅크에 쌓고, 보드에서 기획 → 제작 → 발행 순서로 옮깁니다. (백로그=아이디어 · 진행 중=제작 · 대기·검토=검토·예약 · 완료=발행)',
-         {html:'<b>스튜디오 규칙</b> — 아이디어는 <b>아이디어 뱅크</b>에 쌓고, 보드에서 기획 → 제작 → 발행 순서로 옮깁니다. ' +
-               '<span class="rt-fg-gray">(백로그=아이디어 · 진행 중=제작 · 대기·검토=검토·예약 · 완료=발행)</span>'}),
+      CO('이 페이지는 콘텐츠 제작 파이프라인과 채널 지표를 한눈에 보는 크리에이터 스튜디오 홈이에요. 스튜디오 규칙 — 아이디어는 아이디어 뱅크에 쌓고, 보드에서 기획 → 제작 → 발행 순서로 옮깁니다. 매일 제작 현황 확인 · 백로그=아이디어 · 진행 중=제작 · 대기·검토=검토·예약 · 완료=발행',
+         {html:'<b>이 페이지는</b> 콘텐츠 제작 파이프라인과 채널 지표를 한눈에 보는 <b>크리에이터 스튜디오 홈</b>이에요. <b>스튜디오 규칙</b> — 아이디어는 <b>아이디어 뱅크</b>에 쌓고, 보드에서 기획 → 제작 → 발행 순서로 옮깁니다. ' +
+               gray('매일 제작 현황 확인 · 백로그=아이디어 · 진행 중=제작 · 대기·검토=검토·예약 · 완료=발행')}),
       H('h2', '🎛️ 콘텐츠 파이프라인'),
       emb('콘텐츠 파이프라인', 'board', 'local', {items: pipeItems('epi')}),
       cols([58, 42], [
@@ -2661,7 +2718,8 @@ function seedData(){
     ],
 
     p_c_ideas: [
-      CO('떠오른 아이디어를 먼저 다 적어 두고, 예상 반응 · 난이도 · 형식으로 점수를 매깁니다.'),
+      CO('이 페이지는 떠오른 콘텐츠 아이디어를 쌓아 두고 점수를 매기는 아이디어 뱅크예요. 아이디어가 생각날 때마다 적고 · 주 1회 점수를 매겨 고르기',
+         {html:'<b>이 페이지는</b> 떠오른 콘텐츠 아이디어를 쌓아 두고 점수를 매기는 <b>아이디어 뱅크</b>예요. ' + gray('아이디어가 생각날 때마다 적고 · 주 1회 점수를 매겨 고르기')}),
       H('h3', '아이디어 목록'),
       tbl([
         ['아이디어','형식','예상 반응','난이도','상태'],
@@ -2678,7 +2736,8 @@ function seedData(){
     ],
 
     p_c_calendar: [
-      CO('발행 일정은 캘린더에서 한눈에 봅니다. 날짜 셀을 누르면 그날 항목이 아래에 표시됩니다.'),
+      CO('이 페이지는 발행 일정을 캘린더와 타임라인으로 보는 콘텐츠 캘린더예요. 날짜 셀을 누르면 그날 항목이 아래에 표시됩니다 · 발행 전날 확인',
+         {html:'<b>이 페이지는</b> 발행 일정을 캘린더와 타임라인으로 보는 <b>콘텐츠 캘린더</b>예요. 날짜 셀을 누르면 그날 항목이 아래에 표시됩니다. ' + gray('발행 전날 확인 · 일요일 뉴스레터 · 화요일 영상')}),
       H('h3', '발행 캘린더'),
       emb('발행 캘린더', 'calendar', 'all'),
       H('h3', '발행 타임라인'),
@@ -2690,7 +2749,8 @@ function seedData(){
     ],
 
     p_c_metrics: [
-      CO('매달 첫째 주에 지난달 지표를 기록합니다. 항목별 상태는 도표로 한눈에 봅니다.'),
+      CO('이 페이지는 채널 지표와 수익 구조를 기록하는 수익 · 지표 페이지예요. 매달 첫째 주에 지난달 지표를 기록하고 항목별 상태는 도표로 봅니다',
+         {html:'<b>이 페이지는</b> 채널 지표와 수익 구조를 기록하는 <b>수익 · 지표</b> 페이지예요. ' + gray('매달 첫째 주 · 지난달 지표를 기록하고 항목별 상태는 도표로 봅니다')}),
       H('h3', '콘텐츠 상태 도표'),
       emb('콘텐츠 상태', 'chart', 'local', {items: pipeItems('ech')}),
       H('h3', '수익 구조'),
@@ -2706,7 +2766,8 @@ function seedData(){
     ],
 
     p_c_auto: [
-      CO('반복 작업은 순서를 정해 두고, 가능한 것은 자동화합니다.'),
+      CO('이 페이지는 반복 제작 작업의 순서와 자동화 도구를 정리한 페이지예요. 반복 작업은 순서를 정해 두고, 가능한 것은 자동화합니다 · 새 도구를 들일 때 · 발행 전 점검',
+         {html:'<b>이 페이지는</b> 반복 제작 작업의 순서와 자동화 도구를 정리한 페이지예요. 반복 작업은 순서를 정해 두고, 가능한 것은 자동화합니다. ' + gray('새 도구를 들일 때 · 발행 전 점검')}),
       H('h3', '제작 파이프라인'),
       OL('아이디어 뱅크에서 주제 고르기'),
       OL('개요 · 대본 작성'),
@@ -2725,7 +2786,8 @@ function seedData(){
     ],
 
     p_tasks: [
-      CO('전체 태스크를 표로 봅니다. 상태를 누르면 바로 다음 단계로 바뀝니다.'),
+      CO('이 페이지는 전체 태스크를 한 보드에서 보고 상태를 바꾸는 태스크 허브예요. 표에서 상태를 누르면 바로 다음 단계로 바뀝니다 · 매일 상태 업데이트 · 주간업무일지는 하위 페이지',
+         {html:'<b>이 페이지는</b> 전체 태스크를 한 보드에서 보고 상태를 바꾸는 <b>태스크 허브</b>예요. 표에서 상태를 누르면 바로 다음 단계로 바뀝니다. ' + gray('매일 상태 업데이트 · 주간업무일지는 하위 페이지 ') + mn('p_tasks_weekly', '주간업무일지')}),
       board('전체 태스크', {view:'table', scope:'all'}),
       H('h3', '태스크 관리 규칙'),
       TG('3가지 규칙', [
@@ -2735,8 +2797,46 @@ function seedData(){
       ])
     ],
 
+    /* 📋 주간업무일지 — ✅ 태스크 하위 (업무용) */
+    p_tasks_weekly: [
+      CO('이 페이지는 지난주에 한 일과 이번 주에 끝낼 일을 나란히 놓고 보는 주간업무일지예요. 금요일 퇴근 전 5분 · 이번 주 할 일은 할 일 보드에서 자동으로 모여요',
+         {html:'<b>이 페이지는</b> 지난주에 한 일과 이번 주에 끝낼 일을 나란히 놓고 보는 <b>주간업무일지</b>예요. ' + gray('금요일 퇴근 전 5분 · 이번 주 할 일은 할 일 보드에서 자동으로 모여요')}),
+      H('h2', weekLabelText(), {dyn:'week'}),
+      TX('매주 월요일 0시에 자동으로 바뀌어요 (자동 주차)', gray('매주 월요일 0시에 자동으로 바뀌어요 (자동 주차)')),
+      cols([50, 50], [
+        [
+          H('h3', '📌 지난주 한 일 (완료)'),
+          TD('주간 회의록 템플릿 정리', true, {html:'주간 회의록 템플릿 정리 ' + gray('문서 · 12. 23')}),
+          TD('뉴스레터 11호 예약 발행', true, {html:'뉴스레터 11호 예약 발행 ' + gray('콘텐츠 · 12. 22')}),
+          TD('콘텐츠 아이디어 10개 뽑기', true, {html:'콘텐츠 아이디어 10개 뽑기 ' + gray('콘텐츠 · 12. 23')}),
+          TD('비상금 계좌 이체', true, {html:'비상금 계좌 이체 ' + gray('라이프 · 12. 22')}),
+          TX('지난주 완료 4건 · 완료율 100%', gray('지난주 완료 4건 · 완료율 100%'))
+        ],
+        [
+          H('h3', '🎯 이번 주 할 일 (진행 · 예정)'),
+          TD('랜딩 페이지 카피 검토', false, {html:'랜딩 페이지 카피 검토 ' + gray('검토 · 오늘 마감')}),
+          TD('뉴스레터 12호 원고 마무리', false, {html:'뉴스레터 12호 원고 마무리 ' + gray('진행 · 오늘 마감')}),
+          TD('운동 시간표 정하기', false, {html:'운동 시간표 정하기 ' + gray('진행 · 오늘 마감')}),
+          TD('제품 리뷰 영상 편집', false, {html:'제품 리뷰 영상 편집 ' + gray('진행 · 12. 29')}),
+          TD('아주 작은 습관의 힘 4장 읽기', false, {html:'아주 작은 습관의 힘 4장 읽기 ' + gray('진행 · 12. 29')}),
+          TX('이번 주 12건 — 아래 표에서 기간별로 골라 봐요', gray('이번 주 12건 — 아래 표에서 기간별로 골라 봐요'))
+        ]
+      ]),
+      emb('이번 주 업무 (이번 주 프리셋)', 'table', 'all', {periodBar:true, period:'week'}),
+      CO('이슈 · 막힌 것 — 3줄 안으로, 회의 전에 읽히게. ① 제품 리뷰 영상 자막 외주 일정 확인 필요 ② 스폰서 제안서 단가표 결정 대기',
+         {html:'<b>이슈 · 막힌 것</b> ' + gray('— 3줄 안으로, 회의 전에 읽히게') +
+               '<br>① 제품 리뷰 영상 자막 외주 일정 확인이 필요해요' +
+               '<br>② 스폰서 제안서 단가표가 정해져야 작성할 수 있어요'}),
+      H('h3', '주간 회고 — 일요일 15분'),
+      TD('잘한 것 3가지 적기'),
+      TD('아쉬웠던 것 1가지'),
+      TD('다음 주에 바꿀 한 가지'),
+      TD('지난주에 정한 Try 지켰나? 한 줄')
+    ],
+
     p_docs: [
-      CO('팀이 함께 보는 문서를 모아 둔 곳입니다. 결정과 근거를 함께 남깁니다.'),
+      CO('이 페이지는 팀이 함께 보는 문서를 모아 둔 문서 허브예요. 결정과 근거를 함께 남깁니다 · 회의 전후 · 절차가 생길 때',
+         {html:'<b>이 페이지는</b> 팀이 함께 보는 문서를 모아 둔 <b>문서 허브</b>예요. 결정과 근거를 함께 남깁니다. ' + gray('회의 전후 · 절차가 생길 때')}),
       PL('p_doc_meeting'),
       PL('p_doc_sop'),
       H('h2', '문서 원칙'),
@@ -2746,6 +2846,8 @@ function seedData(){
     ],
 
     p_doc_meeting: [
+      CO('이 페이지는 회의의 결정과 액션 아이템을 남기는 회의록이에요. 회의 직후 5분 · 결정·담당·마감 3가지만 적어요',
+         {html:'<b>이 페이지는</b> 회의의 결정과 액션 아이템을 남기는 <b>회의록</b>이에요. ' + gray('회의 직후 5분 · 결정·담당·마감 3가지만 적어요')}),
       CO('일시 12월 26일 토요일 · 참석 전원 · 주간 회의 기록'),
       H('h3', '결정 사항'),
       TD('런칭 캠페인 예산안은 1월 2일까지 확정', true),
@@ -2762,7 +2864,8 @@ function seedData(){
     ],
 
     p_doc_sop: [
-      CO('반복 업무를 누가 해도 같은 결과가 나오도록 정리한 표준 절차입니다.'),
+      CO('이 페이지는 반복 업무를 누가 해도 같은 결과가 나오도록 정리한 운영 SOP예요. 절차가 바뀔 때마다 담당자가 바로 고칩니다 · 새 담당자가 들어올 때',
+         {html:'<b>이 페이지는</b> 반복 업무를 누가 해도 같은 결과가 나오도록 정리한 <b>운영 SOP</b>예요. ' + gray('절차가 바뀔 때마다 담당자가 바로 고칩니다 · 새 담당자가 들어올 때')}),
       H('h3', '주간 배포 절차'),
       OL('변경 사항 목록 정리'),
       OL('QA 체크리스트 통과 확인'),
@@ -2780,8 +2883,8 @@ function seedData(){
 
     /* ---------- V4: 라이프 & 골 OS (최상위) ---------- */
     p_l_home: [
-      CO('이번 주 한 줄 — 목표를 먼저 정하고, 습관은 매일 체크합니다. 나머지는 흐름에 맡깁니다.',
-         {html:'<b>이번 주 한 줄</b> — 목표를 먼저 정하고, <b>습관</b>은 매일 체크합니다. 나머지는 흐름에 맡깁니다.'}),
+      CO('이 페이지는 이번 주 목표·습관·할 일을 한눈에 보는 라이프 허브예요. 이번 주 한 줄 — 목표를 먼저 정하고, 습관은 매일 체크합니다. 매일 습관 체크 · 일요일 15분 회고',
+         {html:'<b>이 페이지는</b> 이번 주 목표·습관·할 일을 한눈에 보는 <b>라이프 허브</b>예요. <b>이번 주 한 줄</b> — 목표를 먼저 정하고, <b>습관</b>은 매일 체크합니다. ' + gray('매일 습관 체크 · 일요일 15분 회고')}),
       H('h3', '🔄 이번 주 습관 트래커'),
       tbl(habitRows, {headerCol:true, colWidths:[220,100,100,100,100,100,100,100], cellBg: habitBg, cellFg: habitFg}),
       H('h3', '🎯 이번 분기 목표'),
@@ -2817,7 +2920,8 @@ function seedData(){
     ],
 
     p_l_goals: [
-      CO('분기 목표는 3~4개만 둡니다. 목표마다 이번 주에 할 수 있는 행동 하나를 붙입니다.'),
+      CO('이 페이지는 분기 목표를 정하고 진행률을 보는 목표 페이지예요. 분기 목표는 3~4개만 두고, 목표마다 이번 주에 할 수 있는 행동 하나를 붙입니다 · 월요일 아침 5분',
+         {html:'<b>이 페이지는</b> 분기 목표를 정하고 진행률을 보는 <b>목표</b> 페이지예요. 분기 목표는 3~4개만 두고, 목표마다 이번 주에 할 수 있는 행동 하나를 붙입니다. ' + gray('월요일 아침 5분')}),
       H('h3', '분기 목표'),
       tbl([
         ['목표','영역','진행률','상태'],
@@ -2834,7 +2938,8 @@ function seedData(){
     ],
 
     p_l_habits: [
-      CO('✓ = 완료, 빈칸 = 아직. 매일 체크하고 일요일에 한 주를 돌아봅니다.'),
+      CO('이 페이지는 매일 습관을 체크하는 습관 트래커예요. ✓ = 완료, 빈칸 = 아직 · 매일 체크하고 일요일에 한 주를 돌아봅니다',
+         {html:'<b>이 페이지는</b> 매일 습관을 체크하는 <b>습관 트래커</b>예요. ✓ = 완료, 빈칸 = 아직. ' + gray('매일 체크하고 일요일에 한 주를 돌아봅니다')}),
       H('h3', '12월 4주차 습관 기록'),
       tbl(habitRows, {headerCol:true, colWidths:[220,100,100,100,100,100,100,100], cellBg: habitBg, cellFg: habitFg}),
       TG('습관 만드는 팁', [
@@ -2845,7 +2950,8 @@ function seedData(){
     ],
 
     p_l_week: [
-      CO('이번 주 일정을 캘린더로 봅니다. 날짜 셀을 누르면 그날 일정이 아래에 표시됩니다.'),
+      CO('이 페이지는 이번 주 일정을 캘린더로 보는 주간 플래너예요. 날짜 셀을 누르면 그날 일정이 아래에 표시됩니다 · 월요일 아침 15분 · 금요일 저녁 15분',
+         {html:'<b>이 페이지는</b> 이번 주 일정을 캘린더로 보는 <b>주간 플래너</b>예요. 날짜 셀을 누르면 그날 일정이 아래에 표시됩니다. ' + gray('월요일 아침 15분 · 금요일 저녁 15분')}),
       H('h3', '이번 주 캘린더'),
       emb('주간 캘린더', 'calendar', 'all'),
       H('h3', '주간 규칙'),
@@ -2855,7 +2961,8 @@ function seedData(){
     ],
 
     p_l_review: [
-      CO('읽은 것과 배운 것을 남기는 공간입니다. 한 달에 한 번 다시 읽습니다.'),
+      CO('이 페이지는 읽은 것과 배운 것을 남기는 독서 · 회고 페이지예요. 한 달에 한 번 다시 읽습니다 · 다 읽을 때마다 한 줄 메모 · 일요일 회고 3줄',
+         {html:'<b>이 페이지는</b> 읽은 것과 배운 것을 남기는 <b>독서 · 회고</b> 페이지예요. ' + gray('다 읽을 때마다 한 줄 메모 · 일요일 회고 3줄 · 한 달에 한 번 다시 읽기')}),
       H('h3', '독서 목록'),
       tbl([
         ['책','분야','진행','한 줄 메모'],
@@ -2873,7 +2980,8 @@ function seedData(){
     ],
 
     p_archive: [
-      CO('완료되었거나 보류된 프로젝트와 문서를 보관합니다. 삭제하지 않고 여기로 옮깁니다.'),
+      CO('이 페이지는 끝났거나 보류된 프로젝트와 문서를 모아 두는 아카이브예요. 삭제하지 않고 여기로 옮깁니다 · 분기마다 정리',
+         {html:'<b>이 페이지는</b> 끝났거나 보류된 프로젝트와 문서를 모아 두는 <b>아카이브</b>예요. 삭제하지 않고 여기로 옮깁니다. ' + gray('분기마다 정리')}),
       H('h3', '보관 목록'),
       tbl([
         ['항목','유형','완료일','메모'],
@@ -2968,7 +3076,7 @@ const S = {
   emojiPicker: null,
   modalAction: null,
   drag: null,
-  emb: {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}},
+  emb: {cal:{}, sel:{}, tl:{}, tlInit:{}, sort:{}, period:{}},
   embEdit: null,
   coverPicker: null,
   coverDrag: null,
@@ -3264,7 +3372,9 @@ function embNextStatus(status, dir){
 function embedHTML(b, pageId){
   const view = embNormalizeView(b.view);
   const scope = embNormalizeScope(b.scope);
-  const items = embItemList(b, pageId, scope);
+  const rawItems = embItemList(b, pageId, scope);
+  const periodOn = !!(b && b.periodBar);
+  let items = periodOn ? embPeriodFilter(rawItems, embPeriodOf(b)) : rawItems;
   const v = EMBED_VIEWS.find(x => x.id === view) || EMBED_VIEWS[0];
   let body = '';
   if(!b.collapsed){
@@ -3274,10 +3384,13 @@ function embedHTML(b, pageId){
     else if(view === 'timeline') inner = embTimelineHTML(b, items, scope);
     else if(view === 'chart') inner = embChartHTML(b, items, scope);
     else inner = embBoardHTML(b, items, scope);
-    const hint = (!items.length && scope !== 'local')
+    const periodEmpty = (periodOn && !items.length && rawItems.length)
+      ? `<div class="emb-hint emb-period-empty"><span>‘${esc(EMB_PERIODS.filter(p => p.id === embPeriodOf(b)).map(p => p.label)[0] || '')}’ 기간에 겹치는 일정이 없습니다. 다른 기간 칩을 눌러 보세요.</span></div>`
+      : '';
+    const hint = (!items.length && scope !== 'local' && !periodEmpty)
       ? `<div class="emb-hint"><span>${scope === 'page' ? '이 페이지에 연결된 일정이 아직 없습니다.' : '아직 일정이 없습니다.'} 일정을 추가하거나 <button type="button" data-act="emb-scope" data-emb="${b.id}" data-v="local">독립 보드</button>로 이 블록만의 항목을 만들어 보세요.</span></div>`
       : '';
-    body = `<div class="edb-body">${hint}${inner}</div>`;
+    body = `<div class="edb-body">${periodEmpty}${hint}${inner}</div>`;
   }
   return `<div class="edb${b.collapsed ? ' is-collapsed' : ''}" data-emb="${b.id}">
     <div class="edb-head">
@@ -3297,6 +3410,7 @@ function embedHTML(b, pageId){
         </div>
         <button type="button" class="edb-add" data-act="emb-add" data-emb="${b.id}">${G('plus')}<span>추가</span></button>
       </div>
+      ${periodOn ? embPeriodBarHTML(b) : ''}
     </div>
     ${body}
   </div>`;
@@ -3324,7 +3438,7 @@ function embBoardHTML(b, items, scope){
   const by = {}; STATUS_ORDER.forEach(s => { by[s] = []; });
   items.forEach(it => { if(by[it.status]) by[it.status].push(it); });
   return `<div class="emb-board">${STATUS_ORDER.map(s => {
-    embSortList(by[s], 'startDate', 'asc');
+    embSortList(by[s], b.periodBar ? 'endDate' : 'startDate', 'asc');
     return `<section class="emb-col" data-col="${s}">
       <div class="emb-col-head"><span class="dot c-${STATUS[s].color}"></span><span class="emb-col-name">${STATUS[s].label}</span><span class="emb-col-count num">${by[s].length}</span><button type="button" class="icon-btn sm" data-act="emb-add" data-emb="${b.id}" data-status="${s}" title="이 칼럼에 추가" aria-label="이 칼럼에 추가">${G('plus')}</button></div>
       <div class="emb-col-cards">${by[s].length ? by[s].map(it => embCardHTML(b, it)).join('') : '<div class="emb-empty">비어 있음</div>'}</div>
@@ -3391,7 +3505,7 @@ function embCalendarHTML(b, items, scope){
   ${dayPanel}`;
 }
 function embTableHTML(b, items, scope){
-  if(!S.emb.sort[b.id]) S.emb.sort[b.id] = {key:'startDate', dir:'asc'};
+  if(!S.emb.sort[b.id]) S.emb.sort[b.id] = {key: (b.periodBar ? 'endDate' : 'startDate'), dir:'asc'}; /* 기간 필터 표는 마감일 순 기본 정렬 */
   const sort = S.emb.sort[b.id];
   const list = items.slice();
   embSortList(list, sort.key, sort.dir);
@@ -3943,6 +4057,97 @@ function renderBlockList(blocks){
     return blockRowHTML(b);
   }).join('');
 }
+/* ============================================================
+   KPI 카드 블록 (kpi_row) — 일정에서 매 렌더마다 자동 계산
+   ============================================================ */
+function weekMonday(d){
+  const base = d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : new Date();
+  return addDays(base, -((base.getDay() + 6) % 7)); /* 월요일 = 주의 첫날 */
+}
+function weekLabelText(){
+  const mon = weekMonday();
+  const sun = addDays(mon, 6);
+  const thu = addDays(mon, 3); /* 주가 걸친 달 중 더 많은 날이 속한 달 기준 */
+  const y = thu.getFullYear(), m = thu.getMonth();
+  const first = new Date(y, m, 1);
+  const firstMon = addDays(first, -((first.getDay() + 6) % 7));
+  const wk = Math.floor(diffDays(firstMon, thu) / 7) + 1;
+  return y + '년 ' + (m + 1) + '월 ' + wk + '주차 · ' + fmtMD(toDS(mon)) + ' ~ ' + fmtMD(toDS(sun));
+}
+function kpiRowHTML(b){
+  const all = (typeof allTasks === 'function') ? allTasks() : [];
+  const tds = todayDS();
+  const notDone = all.filter(t => t && t.status !== 'done');
+  const mon = weekMonday(), ws = toDS(mon), we = toDS(addDays(mon, 6));
+  const dueToday = notDone.filter(t => t.endDate === tds);
+  const dueWeek = notDone.filter(t => t.endDate && t.endDate >= ws && t.endDate <= we);
+  const doing = all.filter(t => t && t.status === 'doing').length;
+  const review = all.filter(t => t && t.status === 'review').length;
+  const backlog = all.filter(t => t && t.status === 'backlog').length;
+  const done = all.filter(t => t && t.status === 'done').length;
+  const total = all.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const up = notDone.filter(t => t.endDate && t.endDate >= tds)
+    .sort((a, c) => a.endDate.localeCompare(c.endDate) || PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(c.priority));
+  const next = up[0];
+  let dday = '—', ddaySub = '예정된 마감이 없어요';
+  if(next){
+    const diff = diffDays(parseDS(tds), parseDS(next.endDate));
+    dday = diff <= 0 ? 'D-DAY' : 'D-' + diff;
+    ddaySub = (next.title || '제목 없음') + ' · ' + fmtMD(next.endDate);
+  }
+  return `<div class="kpi-row" data-kpi="1">
+    <div class="kpi-card k-blue"><div class="kpi-label"><span class="kdot"></span>오늘 마감</div><div class="kpi-value">${dueToday.length}<small>건</small></div><div class="kpi-sub">${fmtMDW(tds)} 기준 · 이번 주 마감 ${dueWeek.length}건</div></div>
+    <div class="kpi-card k-amber"><div class="kpi-label"><span class="kdot"></span>진행 중</div><div class="kpi-value">${doing}<small>건</small></div><div class="kpi-sub">검토 대기 ${review} · 예정 ${backlog}</div></div>
+    <div class="kpi-card k-green"><div class="kpi-label"><span class="kdot"></span>완료율</div><div class="kpi-value">${pct}<small>%</small></div><div class="kpi-bar"><i style="width:${pct}%"></i></div><div class="kpi-sub">전체 ${total}건 중 ${done}건 완료</div></div>
+    <div class="kpi-card k-red"><div class="kpi-label"><span class="kdot"></span>다음 마감</div><div class="kpi-value">${dday}</div><div class="kpi-sub">${esc(ddaySub)}</div></div>
+  </div>`;
+}
+
+/* ============================================================
+   데이터베이스 기간 프리셋 필터 (embed_db.periodBar)
+   ============================================================ */
+const EMB_PERIODS = [
+  {id:'all', label:'전체'},
+  {id:'today', label:'오늘'},
+  {id:'week', label:'이번 주'},
+  {id:'next', label:'다음 주'},
+  {id:'month', label:'이번 달'}
+];
+function embPeriodRange(id){
+  const now = new Date();
+  const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if(id === 'today') return {s: toDS(d0), e: toDS(d0)};
+  if(id === 'week'){ const mon = weekMonday(d0); return {s: toDS(mon), e: toDS(addDays(mon, 6))}; }
+  if(id === 'next'){ const mon = addDays(weekMonday(d0), 7); return {s: toDS(mon), e: toDS(addDays(mon, 6))}; }
+  if(id === 'month') return {s: toDS(new Date(d0.getFullYear(), d0.getMonth(), 1)), e: toDS(new Date(d0.getFullYear(), d0.getMonth() + 1, 0))};
+  return null;
+}
+function embPeriodOf(b){
+  const saved = (S.emb && S.emb.period) ? S.emb.period[b.id] : null;
+  const p = saved || (b && b.period) || 'all';
+  return EMB_PERIODS.some(x => x.id === p) ? p : 'all';
+}
+function embPeriodFilter(items, id){
+  const r = embPeriodRange(id);
+  if(!r) return items;
+  return items.filter(it => {
+    const s = it.startDate || it.endDate, e = it.endDate || it.startDate;
+    if(!s || !e) return false;
+    const ee = e < s ? s : e;
+    return s <= r.e && ee >= r.s;
+  });
+}
+function embPeriodRangeText(id){
+  const r = embPeriodRange(id);
+  if(!r) return '전체 기간';
+  return r.s === r.e ? fmtMDW(r.s) + ' 하루' : fmtMD(r.s) + ' ~ ' + fmtMD(r.e);
+}
+function embPeriodBarHTML(b){
+  const cur = embPeriodOf(b);
+  return `<div class="edb-period" role="group" aria-label="기간 프리셋 필터"><span class="edb-period-ico">${G('calendar')}</span>${EMB_PERIODS.map(p => `<button type="button" class="pd-chip${cur === p.id ? ' on' : ''}" data-act="emb-period" data-emb="${b.id}" data-v="${p.id}" aria-pressed="${cur === p.id}">${p.label}</button>`).join('')}<span class="edb-period-range">${esc(embPeriodRangeText(cur))}</span></div>`;
+}
+
 function blockRowHTML(b, opts){
   opts = opts || {};
   const gutter = `<div class="blk-gutter">
@@ -4038,6 +4243,9 @@ function blockRowHTML(b, opts){
       break;
     case 'embed_db':
       inner = embedHTML(b, (S.route && S.route.type === 'page') ? S.route.pageId : null);
+      break;
+    case 'kpi_row':
+      inner = kpiRowHTML(b);
       break;
     case 'divider':
       inner = `<div class="blk-divider" role="separator"></div>`;
@@ -6344,6 +6552,15 @@ function changeBlockType(pageId, id, type){
   if(b.type === 'simple_table'){
     delete b.rows; delete b.headerRow; delete b.headerCol; delete b.merges; delete b.cellFg; delete b.cellBg; delete b.colWidths;
     b.type = 'text'; b.text = ''; delete b.html;
+  }
+  if(type === 'kpi_row'){
+    b.type = 'kpi_row';
+    b.text = ''; delete b.html; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.period; delete b.periodBar; delete b.dyn;
+    b.collapsed = false;
+    ensureTextBlockAfter(pageId, id);
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast('KPI 카드 블록으로 바꿨어요 · 일정에서 자동으로 계산됩니다');
+    return;
   }
   if(type === 'page'){
     const np = createLinkedPageBlock(pageId, b.text);
@@ -8945,6 +9162,15 @@ function applySlashType(type){
     const inp = document.getElementById('mbUrl_' + b.id);
     if(inp && typeof inp.focus === 'function'){ try{ inp.focus(); }catch(err){} }
     toast(mediaBlockHint(type));
+    return;
+  }
+  if(type === 'kpi_row'){
+    b.type = 'kpi_row';
+    b.text = ''; delete b.html; delete b.view; delete b.scope; delete b.items; delete b.title; delete b.period; delete b.periodBar; delete b.dyn;
+    b.collapsed = false;
+    ensureTextBlockAfter(pageId, b.id);
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast('KPI 카드 블록을 넣었어요 · 일정에서 자동으로 계산됩니다');
     return;
   }
   if(type === 'divider'){
@@ -14882,6 +15108,16 @@ document.addEventListener('click', function(e){
       toast(loc.block.scope === 'local' ? '이 블록만의 독립 항목을 씁니다' : (loc.block.scope === 'all' ? '전체 일정을 보여줍니다' : '이 페이지에 연결된 일정을 보여줍니다'));
       break;
     }
+    case 'emb-period': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      const loc = embBlockLoc(pid, el.dataset.emb); if(!loc) break;
+      const v = el.dataset.v || 'all';
+      if(!EMB_PERIODS.some(p => p.id === v)) break;
+      if(!S.emb.period) S.emb.period = {};
+      S.emb.period[el.dataset.emb] = v;
+      renderBlocks(pid);
+      break;
+    }
     case 'emb-toggle': {
       const pid = S.route.type === 'page' ? S.route.pageId : null;
       const loc = embBlockLoc(pid, el.dataset.emb); if(!loc) break;
@@ -15857,6 +16093,8 @@ window.__KW = {
   EMBED_VIEWS, EMBED_SCOPES, EMBED_VIEW_LABEL, EMBED_TYPE_TO_VIEW, EMBED_VIEW_TO_TYPE, embTypeKey,
   embedHTML, embBoardHTML, embCalendarHTML, embTableHTML, embTimelineHTML, embChartHTML, embCardHTML,
   embItemList, embBlockLoc, embLocalItem, makeLocalItem, embSortList, embNextStatus, embAfterRender,
+  EMB_PERIODS, embPeriodRange, embPeriodOf, embPeriodFilter, embPeriodRangeText, embPeriodBarHTML,
+  kpiRowHTML, weekMonday, weekLabelText,
   embAddItem, embMoveItem, embCycleItem, embSetLocalStatus, embDeleteLocalItem, embOpenItem, embQuickAdd,
   openLocalItemModal, closeModal, embNormalizeView, embNormalizeScope, blockTypeLabel, ratio:0,
   FS, fsSupported, fsStatusView, fsBadgeHTML, fsModalStatusHTML, fsRenderStatus, fsSetStatus, fsHHMM,
