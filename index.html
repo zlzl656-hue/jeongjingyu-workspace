@@ -1469,6 +1469,18 @@ body.col-ratio-resizing *{ cursor:col-resize !important; }
 .fs-notice p{ margin:0 !important; color:inherit !important; font-size:12.5px !important; }
 .fs-drive-row{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
 .fs-chip{ display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--blue-soft); color:var(--blue-text); font-size:11.5px; font-weight:700; }
+.sb-modal{ width:min(480px,100%); }
+.sb-compare{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.sb-card{ display:flex; flex-direction:column; gap:4px; padding:11px 12px; border:1px solid var(--line); border-radius:9px; background:var(--bg); }
+.sb-card strong{ font-size:13px; }
+.sb-card p{ margin:0 !important; font-size:12.5px !important; }
+.sb-card .sb-stats{ font-weight:600; color:var(--text); }
+.sb-card .btn{ margin-top:6px; }
+.sb-adv{ margin-top:12px; font-size:12px; color:var(--muted); }
+.sb-adv summary{ cursor:pointer; font-weight:600; padding:4px 0; }
+.sb-adv .field{ margin-top:8px; }
+.sb-msg{ margin-top:8px; font-size:12.5px; color:var(--c-amber-fg); }
+.sb-msg:empty{ display:none; }
 
 /* ============================================================
    Page icons (Notion-style emoji) — header, sidebar, crumbs, picker
@@ -1844,6 +1856,11 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
    비워 두면 앱 모달에서 한 번 붙여넣어 기억(localStorage kw:gdriveClientId)하게 동작합니다.
    배포본을 여러 사람이 쓰게 할 때는 여기에 본인 Client ID를 박아 두면 입력 없이 바로 로그인됩니다. */
 const DEFAULT_GDRIVE_CLIENT_ID = '317890715235-h0noa34omt399j9fp1508j455tn2vprn.apps.googleusercontent.com';
+
+/* Supabase 실시간 동기화(선택) — 공개용 publishable 키만 사용합니다(비밀 키는 코드에 넣지 않음).
+   이 값들은 앱 모달의 '고급 설정'에서만 바꿀 수 있고, 기본값으로 미리 채워져 있어 사용자가 입력할 필요가 없습니다. */
+const DEFAULT_SB_URL = 'https://fxekfcnrqyqhrihbieub.supabase.co';
+const DEFAULT_SB_KEY = 'sb_publishable_fbWBq2dJcLR8Vjt9RLzFew_lyR0J56S';
 
 /* ============================================================
    Icons & constants
@@ -5070,6 +5087,10 @@ function openSettings(){
         <p class="muted" style="font-size:12px;margin-top:4px;">이름은 워크스페이스마다 따로 저장됩니다. 왼상단 이름 옆 ▾ 버튼으로 워크스페이스를 추가·전환·삭제할 수 있어요.</p>
       </div>
       <div class="modal-sec">
+        <h4>클라우드 동기화</h4>
+        <div class="set-row"><div><strong>☁️ 클라우드 동기화 (Supabase)</strong><p>이메일 로그인 하나로 맥북·윈도우 어디서든 같은 워크스페이스를 실시간으로 이어 씁니다${SB.status !== 'off' ? ' · 지금 ' + esc(sbStatusView().label) : ''}.</p></div><button class="btn" data-act="sb-open">${SB.status !== 'off' ? '연결됨 · 관리' : '로그인'}</button></div>
+      </div>
+      <div class="modal-sec">
         <h4>백업</h4>
         <div class="set-row"><div><strong>버전 기록 (스냅샷)</strong><p>하루 1회 자동 저장된 이전 상태로 되돌리거나 JSON으로 내려받습니다.</p></div><button class="btn" data-act="open-versions">${G('rotate-ccw')} 버전 기록</button></div>
         <div class="set-row"><div><strong>파일 자동 저장 (저장소)</strong><p>내 PC의 JSON 파일과 연결해 실시간으로 자동 저장합니다.</p></div><button class="btn" data-act="filesync-open">${G('repeat')} 파일 연결</button></div>
@@ -5082,7 +5103,7 @@ function openSettings(){
         <div class="set-row"><div><strong>기본 데이터 복원</strong><p>지금 워크스페이스에 기본 템플릿(V1 스타트업 HQ + V3 크리에이터 스튜디오 + V4 라이프)을 다시 채웁니다. 다른 워크스페이스는 그대로 유지됩니다.</p></div><button class="btn" data-act="reset-ask">${G('rotate-ccw')} 복원</button></div>
       </div>
       <div class="modal-sec about muted">
-        <p>${esc(wsName())} · 페이지 · 블록 · 일정은 이 기기의 로컬 저장소(localStorage)에 저장되고, 저장소 파일을 연결하면 내 PC의 JSON 파일에도 실시간으로 자동 저장됩니다. 외부 서버로 전송되지 않습니다.</p>
+        <p>${esc(wsName())} · 페이지 · 블록 · 일정은 이 기기의 로컬 저장소(localStorage)에 저장되고, 저장소 파일·Google Drive 또는 Supabase 클라우드(내 계정 전용)를 연결하면 그곳에도 자동 저장됩니다.</p>
       </div>
     </div>
   </div>`);
@@ -5196,7 +5217,7 @@ function handleImportFile(file){
 }
 function clearDataKeys(){
   for(const k of LS.keys()){
-    if(k.indexOf('kw:') === 0 && k !== 'kw:theme' && k !== 'kw:ui' && k !== 'kw:gdriveClientId' && k !== 'kw:gdriveFileId' && k !== 'kw:gdriveLastSavedAt' && k !== 'kw:snapshots') LS.del(k);
+    if(k.indexOf('kw:') === 0 && k !== 'kw:theme' && k !== 'kw:ui' && k !== 'kw:gdriveClientId' && k !== 'kw:gdriveFileId' && k !== 'kw:gdriveLastSavedAt' && k !== 'kw:snapshots' && k !== 'kw:sbSession' && k !== 'kw:sbLastRemoteAt' && k !== 'kw:sbLastSavedAt' && k !== 'kw:sbUrl' && k !== 'kw:sbKey' && k !== 'kw:sbDeviceId' && k !== 'kw:sbLastEmail') LS.del(k);
   }
 }
 function applyImport(data){
@@ -5385,6 +5406,8 @@ function fsRenderStatus(){
   if(el) el.innerHTML = syncBadgeHTML();
   const m = document.getElementById('fsModalStatus');
   if(m) m.innerHTML = (GD.status !== 'off' ? gdModalStatusHTML() : fsModalStatusHTML());
+  const sm = document.getElementById('sbModalStatus');
+  if(sm) sm.innerHTML = sbModalStatusHTML();
 }
 function fsSetStatus(s){
   FS.status = s;
@@ -5427,16 +5450,19 @@ function fsNotifyLocalWrite(k){
   fsTouchLocal();
   fsScheduleSave();
   gdScheduleSave();
+  sbScheduleSave();
 }
 
 /* ---- debounced write pipeline ---- */
 function fsScheduleSave(){
+  if(sbIsPrimary()) return;
   if(FS.suspend || !FS.handle) return;
   if(FS.status !== 'connected' && FS.status !== 'saving') return;
   clearTimeout(FS.timer);
   FS.timer = setTimeout(function(){ FS.timer = 0; fsWriteNow('auto'); }, FS_DEBOUNCE);
 }
 function fsFlush(){
+  if(sbIsPrimary()) return;
   if(FS.timer){ clearTimeout(FS.timer); FS.timer = 0; }
   if(!FS.handle) return;
   if(FS.status !== 'connected' && FS.status !== 'saving') return;
@@ -5603,9 +5629,9 @@ function fsHasLocalData(){
   return false;
 }
 function fsRestoreBackup(data){
-  FS.suspend = true; GD.suspend = true;
+  FS.suspend = true; GD.suspend = true; SB.suspend = true;
   try{ applyImport(data); }
-  finally{ FS.suspend = false; GD.suspend = false; }
+  finally{ FS.suspend = false; GD.suspend = false; SB.suspend = false; }
   fsClearLocalDirty();
 }
 
@@ -5878,6 +5904,7 @@ function fsInit(){
   try{ FS.localTouchedAt = localStorage.getItem(FS_TOUCH_KEY) || ''; }catch(err){ FS.localTouchedAt = ''; }
   gdRestoreState();
   fsRenderStatus();
+  if(SB.session) return; /* Supabase 클라우드 동기화가 켜져 있으면 저장소 선택 팝업을 띄우지 않음 */
   if(!fsSupported() && !gdWebAllowed()) return;
   let skipped = false;
   try{ skipped = sessionStorage.getItem(FS_SKIP_KEY) === '1'; }catch(err){}
@@ -6023,6 +6050,7 @@ function gdBadgeHTML(){
   return `<button class="sb-item sb-fs sb-fs-${v.cls}" data-act="filesync-open" title="${escA(title)}" aria-label="Google Drive 자동 저장 상태: ${escA(v.label)}"><span class="fs-dot fs-dot-${v.cls}" aria-hidden="true"></span><span class="lbl">${esc(v.label)}</span></button>`;
 }
 function syncBadgeHTML(){
+  if(SB.status !== 'off') return sbBadgeHTML();
   return GD.status !== 'off' ? gdBadgeHTML() : fsBadgeHTML();
 }
 function gdShortId(id){
@@ -6060,12 +6088,14 @@ function gdCancelPending(){
 
 /* ---- debounced auto-save: PATCH /upload/drive/v3/files/{id}?uploadType=media ---- */
 function gdScheduleSave(){
+  if(sbIsPrimary()) return;
   if(GD.suspend || !GD.fileId || !GD.token) return;
   if(GD.status !== 'connected' && GD.status !== 'saving') return;
   clearTimeout(GD.timer);
   GD.timer = setTimeout(function(){ GD.timer = 0; gdSaveNow('auto'); }, GD_DEBOUNCE);
 }
 function gdFlush(){
+  if(sbIsPrimary()) return;
   if(GD.timer){ clearTimeout(GD.timer); GD.timer = 0; }
   if(!GD.fileId || !GD.token) return;
   if(GD.status !== 'connected' && GD.status !== 'saving') return;
@@ -6266,8 +6296,8 @@ function gdFixRestoredActive(data){
     const pick = list.find(w => valid[w.id] && gdWorkspaceDataHasContent(data, w.id)) || list.find(w => valid[w.id]) || list[0];
     pickId = pick.id; fallback = true;
   }
-  const wasFs = FS.suspend, wasGd = GD.suspend;
-  FS.suspend = true; GD.suspend = true;
+  const wasFs = FS.suspend, wasGd = GD.suspend, wasSb = SB.suspend;
+  FS.suspend = true; GD.suspend = true; SB.suspend = true;
   try{
     if(pickId !== cur || wsActiveId() !== pickId){ LS.set(WS_ACTIVE_KEY, pickId); loadStore(); }
     if(fallback){
@@ -6282,7 +6312,7 @@ function gdFixRestoredActive(data){
       return {fallback:true, workspaceId: pickId, pageId:null};
     }
   } finally {
-    FS.suspend = wasFs; GD.suspend = wasGd;
+    FS.suspend = wasFs; GD.suspend = wasGd; SB.suspend = wasSb;
   }
   return {fallback:false, workspaceId: pickId, pageId:null};
 }
@@ -6591,6 +6621,744 @@ function openDriveModal(){
       <div class="fs-tip">${G('info')}<span>${esc(FS_TIP)}</span></div>
     </div>
   </div>`);
+}
+
+/* ============================================================
+   Supabase realtime sync (optional, pure fetch — Auth REST + PostgREST)
+   - email/password auth · refresh_token persisted in localStorage (no 7-day re-login)
+   - workspace_states: one row per user (RLS: auth.uid() = user_id)
+   - debounce ~1.2s UPSERT · poll every 25s + focus/visibility for other-device changes
+   - empty-browser double guard: never UPSERT when this browser has no data
+   - public publishable key only (apikey header); authorized calls use Authorization: Bearer <access_token>
+   ============================================================ */
+const SB_SESSION_KEY = 'kw:sbSession';
+const SB_LAST_REMOTE_KEY = 'kw:sbLastRemoteAt';
+const SB_SAVED_KEY = 'kw:sbLastSavedAt';
+const SB_URL_KEY = 'kw:sbUrl';
+const SB_KEY_KEY = 'kw:sbKey';
+const SB_DEVICE_KEY = 'kw:sbDeviceId';
+const SB_EMAIL_KEY = 'kw:sbLastEmail';
+const SB_DEBOUNCE = 1200;
+const SB_POLL_MS = 25000;
+const SB_TABLE = '/rest/v1/workspace_states';
+const SB = {
+  session: null, status: 'off', lastSavedAt: null, lastError: '',
+  timer: 0, writing: false, pending: false, suspend: false,
+  lastRemoteAt: null, remoteUpdatedBy: '', remoteHasData: false,
+  conflict: false, pendingRemote: null, pollBusy: false, pollTimer: 0,
+  booted: false, listenersBound: false
+};
+
+function sbUrl(){
+  try{ const v = localStorage.getItem(SB_URL_KEY); if(v && String(v).trim()) return String(v).trim().replace(/\/+$/, ''); }catch(err){}
+  return String(DEFAULT_SB_URL || '').replace(/\/+$/, '');
+}
+function sbKey(){
+  try{ const v = localStorage.getItem(SB_KEY_KEY); if(v && String(v).trim()) return String(v).trim(); }catch(err){}
+  return String(DEFAULT_SB_KEY || '').trim();
+}
+function sbSaveConfig(url, key){
+  try{
+    const u = String(url || '').trim().replace(/\/+$/, '');
+    const k = String(key || '').trim();
+    if(u && u !== DEFAULT_SB_URL) localStorage.setItem(SB_URL_KEY, u); else localStorage.removeItem(SB_URL_KEY);
+    if(k && k !== DEFAULT_SB_KEY) localStorage.setItem(SB_KEY_KEY, k); else localStorage.removeItem(SB_KEY_KEY);
+  }catch(err){}
+}
+function sbLastEmail(){
+  try{ return localStorage.getItem(SB_EMAIL_KEY) || ''; }catch(err){ return ''; }
+}
+function sbDeviceLabel(){
+  let id = '';
+  try{ id = localStorage.getItem(SB_DEVICE_KEY) || ''; }catch(err){}
+  if(!id){
+    try{ id = Math.random().toString(36).slice(2, 6) || 'dev'; localStorage.setItem(SB_DEVICE_KEY, id); }catch(err){ id = '0000'; }
+  }
+  let os = 'web';
+  try{
+    const ua = String((typeof navigator !== 'undefined' && navigator && (navigator.userAgent || navigator.platform)) || '');
+    if(/iPhone|iPad|iPod|Android|Mobile/i.test(ua)) os = 'mobile';
+    else if(/Mac/i.test(ua)) os = 'mac';
+    else if(/Win/i.test(ua)) os = 'win';
+    else if(/Linux|CrOS/i.test(ua)) os = 'linux';
+  }catch(err){}
+  return os + '-' + id;
+}
+function sbHHMM(d){ return fsHHMM(d); }
+function sbDiagTime(v){ return gdDiagTime(v); }
+function sbParseDate(v){ return fsParseDate(v); }
+function sbDateMs(v){ const t = v ? Date.parse(v) : NaN; return isNaN(t) ? 0 : t; }
+function sbUid(){ return (SB.session && SB.session.user_id) ? SB.session.user_id : ''; }
+function sbIsPrimary(){
+  return !!(SB.session && (SB.status === 'connected' || SB.status === 'saving' || SB.status === 'connecting'));
+}
+
+/* ---- status badge / modal status ---- */
+function sbStatusView(){
+  if(SB.status === 'connecting') return {cls:'saving', label:'동기화 연결 중…'};
+  if(SB.status === 'saving') return {cls:'saving', label:'저장 중…'};
+  if(SB.status === 'needs' || SB.status === 'paused') return {cls:'warn', label:'동기화 오류 — 재시도'};
+  if(SB.status === 'connected'){
+    if(SB.lastSavedAt) return {cls:'on', label:'Supabase 저장됨 ' + sbHHMM(SB.lastSavedAt)};
+    return {cls:'on', label:'Supabase 연결됨'};
+  }
+  return {cls:'off', label:'Supabase 연결'};
+}
+function sbBadgeHTML(){
+  const v = sbStatusView();
+  const who = (SB.session && SB.session.email) ? SB.session.email : '클라우드 동기화';
+  const title = v.label + ' · ' + who;
+  return `<button class="sb-item sb-fs sb-fs-${v.cls}" data-act="filesync-open" title="${escA(title)}" aria-label="Supabase 동기화 상태: ${escA(v.label)}"><span class="fs-dot fs-dot-${v.cls}" aria-hidden="true"></span><span class="lbl">${esc(v.label)}</span></button>`;
+}
+function sbModalStatusHTML(){
+  const v = sbStatusView();
+  const email = (SB.session && SB.session.email) ? esc(SB.session.email) : esc(sbLastEmail());
+  const detail = '☁️ Supabase 클라우드' + (email ? ' · ' + email : '') + (SB.lastSavedAt ? ' · 마지막 저장 ' + sbHHMM(SB.lastSavedAt) : '');
+  const bits = [];
+  if(SB.lastRemoteAt) bits.push('원격 수정 ' + esc(gdDiagTime(SB.lastRemoteAt)));
+  if(SB.remoteUpdatedBy) bits.push('마지막 기기 <code>' + esc(SB.remoteUpdatedBy) + '</code>');
+  const diag = bits.length ? `<p class="gd-diag" id="sbDiag">${bits.join(' · ')}</p>` : '';
+  return `<div class="fs-status-box"><span class="fs-dot fs-dot-${v.cls}" aria-hidden="true"></span><div><strong>${esc(v.label)}</strong><p>${detail}</p>${diag}</div></div>`;
+}
+function sbRenderStatus(){ fsRenderStatus(); }
+function sbSetStatus(s){ SB.status = s; sbRenderStatus(); }
+function sbSetAuthMsg(msg){
+  const el = document.getElementById('sbAuthMsg');
+  if(el) el.textContent = String(msg || '');
+}
+
+/* ---- session persistence ---- */
+function sbPersistState(){
+  try{
+    if(SB.session) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(SB.session)); else localStorage.removeItem(SB_SESSION_KEY);
+    if(SB.lastRemoteAt) localStorage.setItem(SB_LAST_REMOTE_KEY, String(SB.lastRemoteAt)); else localStorage.removeItem(SB_LAST_REMOTE_KEY);
+    if(SB.lastSavedAt) localStorage.setItem(SB_SAVED_KEY, SB.lastSavedAt.toISOString()); else localStorage.removeItem(SB_SAVED_KEY);
+    if(SB.session && SB.session.email) localStorage.setItem(SB_EMAIL_KEY, SB.session.email);
+  }catch(err){}
+}
+function sbRestoreState(){
+  try{
+    const raw = localStorage.getItem(SB_SESSION_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && typeof s === 'object' && s.access_token && s.refresh_token){
+        SB.session = s; SB.status = 'connected';
+      }
+    }
+    const la = localStorage.getItem(SB_LAST_REMOTE_KEY);
+    if(la) SB.lastRemoteAt = la;
+    const sv = localStorage.getItem(SB_SAVED_KEY);
+    if(sv) SB.lastSavedAt = sbParseDate(sv);
+  }catch(err){}
+}
+function sbSetSession(data, email){
+  if(!data || !data.access_token) return false;
+  const user = data.user || {};
+  const exp = data.expires_at ? (Number(data.expires_at) * 1000) : (Date.now() + (Number(data.expires_in) || 3600) * 1000);
+  SB.session = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token || (SB.session && SB.session.refresh_token) || '',
+    expires_at: exp,
+    user_id: user.id || (SB.session && SB.session.user_id) || '',
+    email: user.email || email || (SB.session && SB.session.email) || ''
+  };
+  SB.lastError = '';
+  sbPersistState();
+  return true;
+}
+
+/* ---- Auth REST helpers ---- */
+function sbErrFromRes(res){
+  const e = new Error('supabase-http-' + res.status);
+  e.status = res.status;
+  return e;
+}
+async function sbJsonOf(res){ try{ return await res.json(); }catch(err){ return null; } }
+async function sbAuthPost(path, body, accessToken){
+  const headers = { 'apikey': sbKey(), 'Content-Type': 'application/json' };
+  if(accessToken) headers['Authorization'] = 'Bearer ' + accessToken;
+  const res = await fetch(sbUrl() + path, { method: 'POST', headers: headers, body: JSON.stringify(body || {}) });
+  const data = await sbJsonOf(res);
+  return { ok: res.ok, status: res.status, data: data };
+}
+function sbAuthErrText(r){
+  const d = (r && r.data) || {};
+  const msg = String(d.msg || d.error_description || d.message || d.error || '').trim();
+  const low = msg.toLowerCase();
+  if(low.indexOf('invalid login credentials') >= 0) return '이메일 또는 비밀번호가 맞지 않아요';
+  if(low.indexOf('email not confirmed') >= 0) return '이메일 확인이 필요해요. 메일함의 확인 링크를 눌러 주세요';
+  if(low.indexOf('user already registered') >= 0 || low.indexOf('already been registered') >= 0) return '이미 가입된 이메일이에요. 로그인을 눌러 주세요';
+  if(low.indexOf('password should be at least') >= 0) return '비밀번호가 너무 짧아요 (6자 이상)';
+  if(low.indexOf('rate limit') >= 0 || low.indexOf('too many') >= 0) return '시도가 너무 많아요. 잠시 후 다시 시도해 주세요';
+  if(low.indexOf('unable to validate email') >= 0 || low.indexOf('invalid email') >= 0) return '이메일 형식을 확인해 주세요';
+  if(msg) return msg;
+  return '요청에 실패했어요 (HTTP ' + (r && r.status ? r.status : '?') + ')';
+}
+async function sbRefreshToken(){
+  if(!SB.session || !SB.session.refresh_token) return false;
+  try{
+    const r = await sbAuthPost('/auth/v1/token?grant_type=refresh_token', { refresh_token: SB.session.refresh_token });
+    if(!r.ok || !r.data || !r.data.access_token) return false;
+    return sbSetSession(r.data, (SB.session && SB.session.email) || '');
+  }catch(err){ return false; }
+}
+async function sbEnsureToken(){
+  if(!SB.session || !SB.session.access_token) return false;
+  if(!SB.session.expires_at || Date.now() > (Number(SB.session.expires_at) - 60000)) return await sbRefreshToken();
+  return true;
+}
+function sbAuthExpired(){
+  if(SB.session && SB.session.email){ try{ localStorage.setItem(SB_EMAIL_KEY, SB.session.email); }catch(err){} }
+  SB.session = null;
+  try{ localStorage.removeItem(SB_SESSION_KEY); }catch(err){}
+  SB.conflict = false; SB.pendingRemote = null;
+  sbCancelPending();
+  sbSetStatus('needs');
+  toast('클라우드 로그인이 만료됐어요. 다시 로그인해 주세요');
+}
+function sbApiHeaders(extra){
+  const h = Object.assign({ 'apikey': sbKey() }, extra || {});
+  if(SB.session && SB.session.access_token) h['Authorization'] = 'Bearer ' + SB.session.access_token;
+  return h;
+}
+async function sbApiFetch(path, opts){
+  opts = opts || {};
+  if(!SB.session) return null;
+  if(!(await sbEnsureToken())){ sbAuthExpired(); return null; }
+  const doFetch = function(){
+    return fetch(sbUrl() + path, { method: opts.method || 'GET', headers: sbApiHeaders(opts.headers || {}), body: opts.body });
+  };
+  let res = await doFetch();
+  if(res.status === 401){
+    const ok = await sbRefreshToken();
+    if(!ok){ sbAuthExpired(); return null; }
+    res = await doFetch();
+    if(res.status === 401){ sbAuthExpired(); return null; }
+  }
+  return res;
+}
+function sbAuthThrow(){ const e = new Error('sb-auth'); e.auth = true; return e; }
+
+/* ---- PostgREST row helpers ---- */
+async function sbFetchRowFull(){
+  const uid = sbUid(); if(!uid) return {row:null};
+  const res = await sbApiFetch(SB_TABLE + '?user_id=eq.' + encodeURIComponent(uid) + '&select=data,updated_at,updated_by_device', { headers: { 'Accept': 'application/json' } });
+  if(!res) throw sbAuthThrow();
+  if(!res.ok) throw sbErrFromRes(res);
+  const arr = await sbJsonOf(res);
+  const row = (Array.isArray(arr) && arr.length) ? arr[0] : ((arr && !Array.isArray(arr) && arr.data) ? arr : null);
+  return {row: (row && typeof row === 'object') ? row : null};
+}
+async function sbFetchRowMeta(){
+  const uid = sbUid(); if(!uid) return {row:null};
+  const res = await sbApiFetch(SB_TABLE + '?user_id=eq.' + encodeURIComponent(uid) + '&select=updated_at,updated_by_device', { headers: { 'Accept': 'application/json' } });
+  if(!res) throw sbAuthThrow();
+  if(!res.ok) throw sbErrFromRes(res);
+  const arr = await sbJsonOf(res);
+  const row = (Array.isArray(arr) && arr.length) ? arr[0] : null;
+  return {row: (row && typeof row === 'object') ? row : null};
+}
+function sbDataHasContent(data){
+  return !!(data && isBackupData(data) && (backupPageCount(data) > 0 || backupTaskCount(data) > 0));
+}
+function sbStatsOf(data){
+  const wd = (data && data.workspaceData && typeof data.workspaceData === 'object') ? data.workspaceData : null;
+  const wsN = (data && Array.isArray(data.workspaces) && data.workspaces.length) ? data.workspaces.length : (wd ? Object.keys(wd).length : (data ? 1 : 0));
+  return { workspaces: wsN, pages: backupPageCount(data), tasks: backupTaskCount(data), exportedAt: (data && data.exportedAt) || '' };
+}
+function sbLocalUpdatedAt(){
+  const dirty = fsGetLocalDirty();
+  if(dirty) return dirty;
+  return (SB.lastSavedAt && SB.lastSavedAt.toISOString) ? SB.lastSavedAt.toISOString() : '';
+}
+function sbIsDirty(){
+  if(SB.writing || SB.timer) return true;
+  return !!fsGetLocalDirty();
+}
+function sbCancelPending(){
+  if(SB.timer){ clearTimeout(SB.timer); SB.timer = 0; }
+  SB.pending = false;
+}
+function sbScheduleSave(){
+  if(SB.suspend || !SB.session) return;
+  if(SB.conflict) return;
+  if(SB.status !== 'connected' && SB.status !== 'saving' && SB.status !== 'paused') return;
+  clearTimeout(SB.timer);
+  SB.timer = setTimeout(function(){ SB.timer = 0; sbPushNow('auto'); }, SB_DEBOUNCE);
+}
+function sbFlush(){
+  if(SB.timer){ clearTimeout(SB.timer); SB.timer = 0; }
+  if(!SB.session || SB.conflict) return;
+  if(SB.status !== 'connected' && SB.status !== 'saving' && SB.status !== 'paused') return;
+  sbPushNow('flush');
+}
+function sbHandleError(err, where, quiet){
+  if(err && err.auth) return;
+  SB.lastError = (err && (err.status ? 'http-' + err.status : (err.name || err.message))) || 'sb-error';
+  sbSetStatus('paused');
+  if(!quiet) toast('클라우드와 통신하지 못했어요. 연결을 확인하고 다시 시도해 주세요');
+}
+
+/* ---- restore remote data (suspend file/Drive/SB writers while applying) ---- */
+function sbApplyRemoteData(data){
+  sbCancelPending();
+  fsRestoreBackup(data);
+  gdFixRestoredActive(data);
+  renderAll();
+}
+
+/* ---- UPSERT: POST /rest/v1/workspace_states?on_conflict=user_id ---- */
+async function sbPushNow(reason){
+  if(!SB.session){ sbSetStatus('needs'); return false; }
+  if(SB.conflict) return false;
+  if(SB.writing){ SB.pending = true; return false; }
+  /* EMPTY-OVERWRITE GUARD: an empty browser must never UPSERT over remote data */
+  if(!fsHasLocalData()){
+    let remoteHas = (SB.remoteHasData === true);
+    if(!remoteHas){
+      try{
+        const chk = await sbFetchRowFull();
+        if(chk.row && sbDataHasContent(chk.row.data)){
+          remoteHas = true; SB.remoteHasData = true;
+          if(chk.row.updated_at) SB.lastRemoteAt = chk.row.updated_at;
+        }
+      }catch(err){ return false; }
+    }
+    if(remoteHas){
+      SB.lastError = 'empty-guard';
+      if(reason !== 'auto' && reason !== 'flush'){
+        sbSetStatus('paused');
+        toast('이 브라우저에는 아직 데이터가 없어 클라우드 내용을 덮어쓰지 않았어요. 클라우드에서 최신 불러오기를 눌러 주세요');
+      }
+    }
+    return false;
+  }
+  SB.writing = true;
+  if(SB.status === 'connected' || SB.status === 'saving') sbSetStatus('saving');
+  const touchAtStart = FS.localTouchedAt;
+  try{
+    const backup = collectBackup();
+    const iso = new Date().toISOString();
+    const device = sbDeviceLabel();
+    const payload = { user_id: sbUid(), data: backup, updated_at: iso, updated_by_device: device };
+    const res = await sbApiFetch(SB_TABLE + '?on_conflict=user_id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+      body: JSON.stringify(payload)
+    });
+    if(!res){ SB.writing = false; return false; }
+    if(!res.ok) throw sbErrFromRes(res);
+    SB.lastSavedAt = new Date();
+    SB.lastError = '';
+    SB.remoteHasData = sbDataHasContent(backup);
+    SB.lastRemoteAt = iso;
+    SB.remoteUpdatedBy = device;
+    SB.writing = false;
+    if(FS.localTouchedAt === touchAtStart) fsClearLocalDirty(); else fsPersistTouch();
+    sbPersistState();
+    sbSetStatus('connected');
+    return true;
+  }catch(err){
+    SB.writing = false;
+    sbHandleError(err, reason || 'save');
+    return false;
+  } finally {
+    if(SB.pending){
+      SB.pending = false;
+      if((SB.status === 'connected' || SB.status === 'saving') && !SB.conflict) sbScheduleSave();
+    }
+  }
+}
+
+/* ---- save conflict between this device and the cloud ---- */
+function sbOpenConflict(row){
+  SB.conflict = true;
+  SB.pendingRemote = { data: row.data, updated_at: row.updated_at || '', updated_by_device: row.updated_by_device || '' };
+  sbSetStatus('paused');
+}
+function sbConflictHTML(){
+  const pending = SB.pendingRemote;
+  if(!pending) return '';
+  const localStats = sbStatsOf(collectBackup());
+  const remoteStats = sbStatsOf(pending.data);
+  const localWhen = sbDiagTime(sbLocalUpdatedAt()) || sbDiagTime(localStats.exportedAt) || '알 수 없음';
+  const remoteWhen = sbDiagTime(pending.updated_at) || sbDiagTime(remoteStats.exportedAt) || '알 수 없음';
+  const remoteDev = pending.updated_by_device ? esc(pending.updated_by_device) : '알 수 없음';
+  return `<p class="fs-lead">클라우드와 이 기기 <strong>양쪽 모두</strong>에 데이터가 있어요. 어떤 내용으로 맞출지 골라 주세요. 고르기 전까지는 아무것도 덮어쓰지 않아요.</p>
+    <div class="sb-compare">
+      <div class="sb-card">
+        <strong>☁️ 클라우드</strong>
+        <p class="sb-stats">워크스페이스 ${remoteStats.workspaces}개 · 페이지 ${remoteStats.pages}개 · 일정 ${remoteStats.tasks}개</p>
+        <p class="muted">수정 ${esc(remoteWhen)} · 기기 ${remoteDev}</p>
+        <button type="button" class="btn primary fs-wide" data-act="sb-choose-remote">${G('download')} 클라우드에서 불러오기</button>
+      </div>
+      <div class="sb-card">
+        <strong>💻 이 기기</strong>
+        <p class="sb-stats">워크스페이스 ${localStats.workspaces}개 · 페이지 ${localStats.pages}개 · 일정 ${localStats.tasks}개</p>
+        <p class="muted">수정 ${esc(localWhen)} · 기기 ${esc(sbDeviceLabel())}</p>
+        <button type="button" class="btn fs-wide" data-act="sb-choose-local">${G('upload')} 이 기기 내용으로 덮어쓰기</button>
+      </div>
+    </div>
+    <p class="fs-warn">‘이 기기 내용으로 덮어쓰기’를 고르면 클라우드에 있던 다른 기기의 내용은 이 내용으로 바뀝니다.</p>`;
+}
+
+/* ---- auth flows ---- */
+function sbSetAuthFailed(msg, keepStatus){
+  SB.lastError = String(msg || 'auth-failed');
+  sbSetStatus(keepStatus || (SB.session ? 'paused' : 'off'));
+  sbSetAuthMsg(msg);
+  toast(msg);
+}
+function sbReadCreds(){
+  const e = document.getElementById('sbEmail');
+  const p = document.getElementById('sbPassword');
+  const u = document.getElementById('sbUrl');
+  const k = document.getElementById('sbKey');
+  if(u || k) sbSaveConfig(u ? u.value : '', k ? k.value : '');
+  return { email: String((e && e.value) || '').trim(), password: String((p && p.value) || '') };
+}
+async function sbLogin(){
+  const c = sbReadCreds();
+  if(!c.email || !c.password){ sbSetAuthFailed('이메일과 비밀번호를 입력해 주세요'); return false; }
+  sbSetStatus('connecting');
+  try{
+    const r = await sbAuthPost('/auth/v1/token?grant_type=password', { email: c.email, password: c.password });
+    if(!r.ok){ sbSetAuthFailed(sbAuthErrText(r)); return false; }
+    sbSetSession(r.data, c.email);
+    sbPersistState();
+    return await sbAfterLogin('login');
+  }catch(err){
+    sbSetAuthFailed('클라우드에 연결하지 못했어요. 인터넷 연결을 확인해 주세요');
+    return false;
+  }
+}
+async function sbSignUp(){
+  const c = sbReadCreds();
+  if(!c.email || !c.password){ sbSetAuthFailed('이메일과 비밀번호를 입력해 주세요'); return false; }
+  if(c.password.length < 6){ sbSetAuthFailed('비밀번호는 6자 이상으로 정해 주세요'); return false; }
+  sbSetStatus('connecting');
+  try{
+    const r = await sbAuthPost('/auth/v1/signup', { email: c.email, password: c.password });
+    if(!r.ok){ sbSetAuthFailed(sbAuthErrText(r)); return false; }
+    if(r.data && r.data.access_token){
+      sbSetSession(r.data, c.email);
+      sbPersistState();
+      return await sbAfterLogin('login');
+    }
+    const msg = '가입 확인 메일을 보냈어요. 메일함의 링크를 누른 뒤 로그인해 주세요';
+    sbSetAuthMsg(msg);
+    sbSetStatus('off');
+    toast(msg);
+    return false;
+  }catch(err){
+    sbSetAuthFailed('클라우드에 연결하지 못했어요. 인터넷 연결을 확인해 주세요');
+    return false;
+  }
+}
+async function sbLogout(){
+  sbCancelPending();
+  const tok = SB.session && SB.session.access_token;
+  SB.conflict = false; SB.pendingRemote = null;
+  SB.session = null;
+  SB.lastSavedAt = null; SB.lastError = ''; SB.lastRemoteAt = null; SB.remoteUpdatedBy = ''; SB.remoteHasData = false;
+  try{
+    localStorage.removeItem(SB_SESSION_KEY); localStorage.removeItem(SB_LAST_REMOTE_KEY); localStorage.removeItem(SB_SAVED_KEY);
+  }catch(err){}
+  sbPersistState();
+  sbSetStatus('off');
+  closeModal();
+  if(tok){ try{ await sbAuthPost('/auth/v1/logout', {}, tok); }catch(err){} }
+  toast('클라우드 동기화에서 로그아웃했어요. 이 브라우저 저장소에는 계속 저장됩니다');
+  return true;
+}
+
+/* ---- after login / boot: initial sync with safety guards ---- */
+async function sbAfterLogin(mode){
+  sbSetStatus('connecting');
+  try{
+    const res = await sbFetchRowFull();
+    const row = res.row;
+    if(!row){
+      if(fsHasLocalData()){
+        sbSetStatus('connected');
+        const ok = await sbPushNow('migrate');
+        if(ok) toast('이 기기의 워크스페이스를 클라우드에 올렸어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+        return ok;
+      }
+      SB.remoteHasData = false; SB.lastError = '';
+      sbPersistState();
+      sbSetStatus('connected');
+      return true;
+    }
+    const remoteHas = sbDataHasContent(row.data);
+    const prevLast = SB.lastRemoteAt;
+    if(!remoteHas){
+      SB.remoteHasData = false;
+      SB.lastRemoteAt = row.updated_at || SB.lastRemoteAt;
+      SB.remoteUpdatedBy = row.updated_by_device || '';
+      if(fsHasLocalData()){
+        sbSetStatus('connected');
+        const ok = await sbPushNow('migrate');
+        if(ok) toast('이 기기의 워크스페이스를 클라우드에 올렸어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+        return ok;
+      }
+      SB.lastSavedAt = sbParseDate(row.updated_at) || SB.lastSavedAt;
+      SB.lastError = '';
+      sbPersistState();
+      sbSetStatus('connected');
+      return true;
+    }
+    SB.remoteHasData = true;
+    if(!fsHasLocalData()){
+      /* EMPTY BROWSER: always restore the cloud copy; never push empty data over it */
+      sbApplyRemoteData(row.data);
+      SB.lastRemoteAt = row.updated_at || '';
+      SB.remoteUpdatedBy = row.updated_by_device || '';
+      SB.lastSavedAt = sbParseDate(row.updated_at) || new Date();
+      SB.lastError = '';
+      sbPersistState();
+      sbSetStatus('connected');
+      if(mode === 'login') closeModal();
+      toast(mode === 'login' ? ('클라우드에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개') : '다른 기기의 최신 내용을 불러왔어요');
+      return true;
+    }
+    /* both sides have data */
+    const remoteMs = sbDateMs(row.updated_at);
+    const lastMs = sbDateMs(prevLast);
+    const dirty = sbIsDirty();
+    if(mode !== 'login' && lastMs){
+      if(remoteMs > lastMs && !dirty){
+        /* remote is newer and this device has no unsaved edits → pull it */
+        sbApplyRemoteData(row.data);
+        SB.lastRemoteAt = row.updated_at || '';
+        SB.remoteUpdatedBy = row.updated_by_device || '';
+        SB.lastSavedAt = sbParseDate(row.updated_at) || new Date();
+        SB.lastError = '';
+        sbPersistState();
+        sbSetStatus('connected');
+        toast('다른 기기의 최신 내용을 불러왔어요');
+        return true;
+      }
+      if(dirty && remoteMs <= lastMs){
+        /* only this device changed → push */
+        sbSetStatus('connected');
+        const ok = await sbPushNow('auto-boot');
+        if(ok && mode === 'manual') toast('클라우드에 최신 내용을 저장했어요');
+        return ok;
+      }
+      if(!dirty && remoteMs <= lastMs){
+        /* already in sync */
+        SB.lastRemoteAt = row.updated_at || SB.lastRemoteAt;
+        SB.remoteUpdatedBy = row.updated_by_device || '';
+        SB.lastSavedAt = sbParseDate(row.updated_at) || SB.lastSavedAt;
+        SB.lastError = '';
+        sbPersistState();
+        sbSetStatus('connected');
+        return true;
+      }
+      /* both changed → let the user choose */
+      sbOpenConflict(row);
+      openSbConflictModal();
+      return true;
+    }
+    /* first login on a device that already has data → let the user choose */
+    sbOpenConflict(row);
+    openSbConflictModal();
+    return true;
+  }catch(err){
+    if(err && err.auth) return false;
+    SB.lastError = (err && (err.status ? 'http-' + err.status : (err.name || err.message))) || 'sb-error';
+    sbSetStatus('paused');
+    if(mode === 'login') toast('클라우드에 연결하지 못했어요. 잠시 후 다시 시도해 주세요');
+    return false;
+  }
+}
+
+/* ---- other-device change detection: light meta poll + focus/visibility ---- */
+async function sbPoll(){
+  if(!SB.session || SB.conflict || SB.suspend || SB.writing || SB.pollBusy) return false;
+  if(SB.status !== 'connected' && SB.status !== 'saving') return false;
+  if(sbIsDirty()) return false;
+  SB.pollBusy = true;
+  try{
+    const meta = await sbFetchRowMeta();
+    const row = meta.row;
+    if(!row || !row.updated_at){ SB.pollBusy = false; return false; }
+    if(SB.lastRemoteAt && sbDateMs(row.updated_at) <= sbDateMs(SB.lastRemoteAt)){ SB.pollBusy = false; return false; }
+    const full = await sbFetchRowFull();
+    SB.pollBusy = false;
+    if(!full.row || !sbDataHasContent(full.row.data)) return false;
+    if(SB.suspend) return false;
+    if(sbIsDirty()) return false;
+    if(typeof isEditingNow === 'function' && isEditingNow()) return false;
+    sbApplyRemoteData(full.row.data);
+    SB.lastRemoteAt = full.row.updated_at || row.updated_at;
+    SB.remoteUpdatedBy = full.row.updated_by_device || row.updated_by_device || '';
+    SB.lastSavedAt = sbParseDate(SB.lastRemoteAt) || new Date();
+    SB.lastError = '';
+    sbPersistState();
+    sbSetStatus('connected');
+    toast('다른 기기의 최신 내용을 불러왔어요');
+    return true;
+  }catch(err){
+    SB.pollBusy = false;
+    if(err && err.auth) return false;
+    SB.lastError = (err && (err.status ? 'http-' + err.status : (err.name || err.message))) || 'sb-poll-error';
+    return false;
+  }
+}
+
+/* ---- manual actions ---- */
+async function sbPullLatest(){
+  if(!SB.session){ openSbModal(); return false; }
+  try{
+    const res = await sbFetchRowFull();
+    if(!res.row){ toast('클라우드에 저장된 내용이 없어요'); return false; }
+    if(!sbDataHasContent(res.row.data)){ toast('클라우드에 저장된 내용이 비어 있어요'); return false; }
+    SB.conflict = false; SB.pendingRemote = null;
+    sbApplyRemoteData(res.row.data);
+    SB.lastRemoteAt = res.row.updated_at || '';
+    SB.remoteUpdatedBy = res.row.updated_by_device || '';
+    SB.lastSavedAt = sbParseDate(res.row.updated_at) || new Date();
+    SB.remoteHasData = true; SB.lastError = '';
+    sbPersistState();
+    sbSetStatus('connected');
+    closeModal();
+    toast('클라우드에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+    return true;
+  }catch(err){
+    if(err && err.auth) return false;
+    sbHandleError(err, 'pull');
+    return false;
+  }
+}
+async function sbPushLocal(){
+  if(!SB.session){ openSbModal(); return false; }
+  if(!fsHasLocalData()){ toast('이 브라우저에는 아직 올릴 데이터가 없어요'); return false; }
+  SB.conflict = false; SB.pendingRemote = null;
+  sbSetStatus('connected');
+  const ok = await sbPushNow('manual');
+  if(ok){
+    toast('이 기기 내용을 클라우드에 저장했어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+    closeModal();
+  }
+  return ok;
+}
+async function sbSyncNow(){
+  if(!SB.session){ openSbModal(); return false; }
+  if(SB.conflict){ openSbConflictModal(); return false; }
+  const ok = await sbAfterLogin('manual');
+  if(ok && !SB.conflict && SB.status === 'connected'){
+    if(!SB.timer && SB.lastSavedAt && !fsGetLocalDirty()) openSbModal();
+  }
+  return ok;
+}
+async function sbChooseRemote(){
+  const pending = SB.pendingRemote;
+  if(!pending) return false;
+  SB.conflict = false; SB.pendingRemote = null;
+  sbApplyRemoteData(pending.data);
+  SB.lastRemoteAt = pending.updated_at || new Date().toISOString();
+  SB.remoteUpdatedBy = pending.updated_by_device || '';
+  SB.lastSavedAt = sbParseDate(SB.lastRemoteAt) || new Date();
+  SB.remoteHasData = true; SB.lastError = '';
+  sbPersistState();
+  sbSetStatus('connected');
+  closeModal();
+  toast('클라우드에서 최신 내용을 불러왔어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+  return true;
+}
+async function sbChooseLocal(){
+  if(!SB.pendingRemote) return false;
+  const prevLast = SB.lastRemoteAt;
+  SB.conflict = false; SB.pendingRemote = null;
+  SB.lastRemoteAt = '';
+  sbSetStatus('connected');
+  const ok = await sbPushNow('overwrite');
+  if(ok){
+    toast('이 기기 내용으로 클라우드를 덮어썼어요 · 페이지 ' + store.pages.length + '개 · 일정 ' + store.taskIds.length + '개');
+    closeModal();
+  } else {
+    SB.lastRemoteAt = prevLast;
+    sbPersistState();
+    openSbModal();
+  }
+  return ok;
+}
+
+/* ---- modal UI ---- */
+function sbAdvancedHTML(){
+  const url = sbUrl(), key = sbKey();
+  return `<details class="sb-adv"><summary>고급 설정 (Supabase URL · 공개 키)</summary>
+      <div class="field"><label for="sbUrl">Project URL</label><input type="text" id="sbUrl" class="inp" value="${escA(url)}" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="sbKey">Publishable key</label><input type="text" id="sbKey" class="inp" value="${escA(key)}" autocomplete="off" spellcheck="false"></div>
+      <p class="muted" style="font-size:12px;">기본값으로 이미 채워져 있어요. 바꿀 필요가 없으면 그대로 두세요.</p>
+    </details>`;
+}
+function openSbModal(){
+  const loggedIn = !!SB.session;
+  const email = loggedIn ? (SB.session.email || '') : sbLastEmail();
+  const advanced = sbAdvancedHTML();
+  let body;
+  if(SB.conflict && SB.pendingRemote){
+    body = `<div id="sbModalStatus">${sbModalStatusHTML()}</div>
+      ${sbConflictHTML()}
+      <div class="fs-actions fs-actions-sub"><button class="btn-ghost fs-unlink" data-act="sb-logout">로그아웃</button></div>
+      ${advanced}`;
+  } else if(loggedIn){
+    body = `<div id="sbModalStatus">${sbModalStatusHTML()}</div>
+      ${(SB.status === 'needs' || SB.status === 'paused') ? `<p class="fs-warn">클라우드와 연결이 잠시 끊겼어요. ‘지금 동기화’를 누르거나 이메일·비밀번호로 다시 로그인해 주세요.</p>` : ''}
+      <div class="fs-actions">
+        <button class="btn primary" data-act="sb-sync-now">${G('repeat')} 지금 동기화</button>
+        <button class="btn" data-act="sb-pull-latest">${G('download')} 클라우드에서 최신 불러오기</button>
+        <button class="btn" data-act="sb-push-local">${G('upload')} 이 기기 내용으로 업로드</button>
+      </div>
+      <div class="fs-actions fs-actions-sub"><button class="btn-ghost fs-unlink" data-act="sb-logout">로그아웃</button></div>
+      <div class="fs-tip">${G('info')}<span>로그인과 토큰은 이 브라우저에 저장되고 만료 전에 자동으로 갱신돼요. 다른 기기에서 바뀐 내용은 탭을 다시 열거나 25초 안에 자동으로 불러옵니다.</span></div>
+      ${advanced}`;
+  } else {
+    body = `<p class="fs-lead">☁️ <strong>Supabase 클라우드 동기화</strong> — 이메일과 비밀번호 하나로 맥북·윈도우 어디서든 같은 워크스페이스를 실시간으로 이어 씁니다. Google Drive처럼 7일마다 다시 로그인할 필요가 없어요.</p>
+      ${SB.status === 'needs' ? `<p class="fs-warn">로그인이 만료됐어요. 다시 로그인해 주세요.</p>` : ''}
+      <div class="field" style="margin-top:0"><label for="sbEmail">이메일</label><input type="email" id="sbEmail" class="inp" value="${escA(email)}" placeholder="you@example.com" autocomplete="username" spellcheck="false" enterkeyhint="next"></div>
+      <div class="field"><label for="sbPassword">비밀번호</label><input type="password" id="sbPassword" class="inp" placeholder="6자 이상" autocomplete="current-password" enterkeyhint="done"></div>
+      <div id="sbAuthMsg" class="sb-msg"></div>
+      <div class="fs-actions">
+        <button class="btn primary" data-act="sb-login">${G('repeat')} 로그인</button>
+        <button class="btn" data-act="sb-signup">${G('plus')} 회원가입</button>
+      </div>
+      <div class="fs-tip">${G('info')}<span>처음이면 ‘회원가입’을 누르세요. 내 클라우드 행은 본인 계정만 읽고 쓸 수 있게 보호되어 있어요.</span></div>
+      ${advanced}`;
+  }
+  openModal(`<div class="modal fs-modal sb-modal" role="dialog" aria-modal="true" aria-label="Supabase 클라우드 동기화">
+    <div class="modal-head"><h3>☁️ 클라우드 동기화 (Supabase)</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body">${body}</div>
+  </div>`);
+}
+function openSbConflictModal(){ openSbModal(); }
+
+/* ---- boot: restore session, refresh token if needed, sync, bind listeners ---- */
+function sbBindListeners(){
+  if(SB.listenersBound) return;
+  SB.listenersBound = true;
+  try{
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible') sbPoll();
+    });
+  }catch(err){}
+  try{ window.addEventListener('focus', function(){ sbPoll(); }); }catch(err){}
+  try{ if(typeof setInterval === 'function') SB.pollTimer = setInterval(function(){ sbPoll(); }, SB_POLL_MS); }catch(err){}
+}
+function sbInit(){
+  SB.booted = true;
+  sbBindListeners();
+  sbRestoreState();
+  sbRenderStatus();
+  if(!SB.session) return;
+  sbSetStatus('connecting');
+  sbEnsureToken().then(function(ok){
+    if(!ok){ sbAuthExpired(); return; }
+    return sbAfterLogin('boot');
+  }).catch(function(){ sbSetStatus('paused'); });
 }
 
 /* ============================================================
@@ -15487,6 +16255,10 @@ document.addEventListener('click', function(e){
     case 'export-json': exportJSON(); break;
     case 'import-json': { const f = document.getElementById('importFile'); if(f) f.click(); break; }
     case 'filesync-open': {
+      if(SB.status !== 'off'){
+        openSbModal();
+        break;
+      }
       if(GD.status !== 'off'){
         if(GD.status === 'needs' || GD.status === 'paused'){ gdReconnect(); break; }
         openDriveModal();
@@ -15511,6 +16283,15 @@ document.addEventListener('click', function(e){
     case 'gd-reconnect': gdReconnect(); break;
     case 'gd-pull': gdPullLatest(); break;
     case 'gd-disconnect': gdDisconnect(); break;
+    case 'sb-open': openSbModal(); break;
+    case 'sb-login': sbLogin(); break;
+    case 'sb-signup': sbSignUp(); break;
+    case 'sb-logout': sbLogout(); break;
+    case 'sb-sync-now': sbSyncNow(); break;
+    case 'sb-pull-latest': sbPullLatest(); break;
+    case 'sb-push-local': sbPushLocal(); break;
+    case 'sb-choose-remote': sbChooseRemote(); break;
+    case 'sb-choose-local': sbChooseLocal(); break;
     case 'reset-ask': askReset(); break;
     case 'pick-search': pickSearch(S.search.flat[parseInt(el.dataset.idx, 10)]); break;
     case 'close-search-bg': closeSearch(); break;
@@ -16459,10 +17240,11 @@ function init(){
   window.addEventListener('resize', debounce(() => {
     if(S.route.type === 'view' && S.route.view === 'timeline') renderDBBody();
   }, 250));
-  window.addEventListener('pagehide', () => { flushBlockSaves(); saveSession(); fsPersistTouch(); fsFlush(); gdFlush(); });
+  window.addEventListener('pagehide', () => { flushBlockSaves(); saveSession(); fsPersistTouch(); fsFlush(); gdFlush(); sbFlush(); });
   window.addEventListener('storage', onStorageEvent);
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ fsPersistTouch(); fsFlush(); gdFlush(); } else { try{ snapshotMaybeAuto(); }catch(err){} } });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ fsPersistTouch(); fsFlush(); gdFlush(); sbFlush(); } else { try{ snapshotMaybeAuto(); }catch(err){} try{ sbPoll(); }catch(err){} } });
   try{ snapshotMaybeAuto(); }catch(err){}
+  sbInit();
   fsInit();
 }
 
@@ -16542,6 +17324,16 @@ window.__KW = {
   gdScheduleSave, gdFlush, gdHandleError, gdSaveNow, gdErrFromRes, gdFetch, gdFindFile, gdDownloadFile,
   gdCreateFile, gdAfterLogin, gdLoadGis, gdRequestToken, gdLogin, gdReconnect, gdPullLatest, gdDisconnect,
   gdVaultPaneHTML, openDriveModal, gdDefaultTab, gdParkForLocal, fsParkForDrive,
+  DEFAULT_SB_URL, DEFAULT_SB_KEY, SB, SB_SESSION_KEY, SB_LAST_REMOTE_KEY, SB_SAVED_KEY, SB_URL_KEY, SB_KEY_KEY, SB_DEVICE_KEY, SB_EMAIL_KEY,
+  SB_DEBOUNCE, SB_POLL_MS, SB_TABLE,
+  sbUrl, sbKey, sbSaveConfig, sbLastEmail, sbDeviceLabel, sbHHMM, sbDiagTime, sbParseDate, sbDateMs, sbUid, sbIsPrimary,
+  sbStatusView, sbBadgeHTML, sbModalStatusHTML, sbRenderStatus, sbSetStatus, sbSetAuthMsg,
+  sbPersistState, sbRestoreState, sbSetSession, sbErrFromRes, sbJsonOf, sbAuthPost, sbAuthErrText,
+  sbRefreshToken, sbEnsureToken, sbAuthExpired, sbApiHeaders, sbApiFetch, sbFetchRowFull, sbFetchRowMeta,
+  sbDataHasContent, sbStatsOf, sbLocalUpdatedAt, sbIsDirty, sbCancelPending, sbScheduleSave, sbFlush, sbHandleError,
+  sbApplyRemoteData, sbPushNow, sbOpenConflict, sbConflictHTML, sbSetAuthFailed, sbReadCreds, sbLogin, sbSignUp, sbLogout,
+  sbAfterLogin, sbPoll, sbPullLatest, sbPushLocal, sbSyncNow, sbChooseRemote, sbChooseLocal,
+  sbAdvancedHTML, openSbModal, openSbConflictModal, sbBindListeners, sbInit,
   pageIconOf, normalizePageIcon, pageIconHTML, setPageIcon, syncMentionIcons, setMentionChipIcon,
   EMOJI_CATS, EMOJI_ALL, EMOJI_SETS, emojiSearchResults, emojiPickerHTML, emojiPickerBodyHTML, emojiPickerGridHTML,
   getRecentEmojis, pushRecentEmoji, isEmojiLikeText, openEmojiPicker, closeEmojiPicker, renderEmojiPickerBody,
