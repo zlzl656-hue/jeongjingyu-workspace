@@ -1024,6 +1024,22 @@ body.col-ratio-resizing *{ cursor:col-resize !important; }
 .lightbox-close:hover{ background:rgba(255,255,255,.26); }
 .lightbox-close .glyph{ width:20px; height:20px; }
 .toast{ background:var(--text); color:var(--bg); font-size:13px; font-weight:500; padding:9px 14px; border-radius:8px; box-shadow:var(--shadow); animation:popIn .15s ease; max-width:88vw; text-align:center; }
+.toast.has-act{ display:flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; text-align:left; pointer-events:auto; }
+.toast-msg{ min-width:0; }
+.toast-act{ flex:0 0 auto; height:28px; padding:0 11px; border-radius:6px; background:var(--bg); color:var(--text); font-size:12.5px; font-weight:700; white-space:nowrap; }
+.toast-act:hover{ filter:brightness(.9); }
+/* ---- page transfer to another workspace (modal) ---- */
+.ws-xfer-opts{ display:flex; flex-direction:column; gap:6px; }
+.ws-xfer-opt{ display:flex; align-items:flex-start; gap:9px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.ws-xfer-opt:hover{ background:var(--hover); }
+.ws-xfer-opt input{ margin:3px 0 0; flex:0 0 auto; accent-color:var(--blue); }
+.ws-xfer-opt span{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ws-xfer-opt strong{ font-size:13.5px; font-weight:600; color:var(--text); }
+.ws-xfer-opt small{ font-size:12px; color:var(--muted); line-height:1.45; }
+.ws-xfer-check{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; font-weight:500; cursor:pointer; }
+.ws-xfer-check input{ accent-color:var(--blue); }
+.ws-xfer-none{ font-size:12.5px; color:var(--muted); margin-top:8px; }
+.ws-xfer-note{ font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5; }
 /* ============================================================
    Mobile refinements (16px inputs avoid iOS focus zoom; 34-44px touch rows)
    ============================================================ */
@@ -4697,11 +4713,16 @@ function timelineHTML(){
    Toast
    ============================================================ */
 let toastTimer = null;
-function toast(msg){
+function toast(msg, action){
   const root = document.getElementById('toastRoot');
   if(!root) return;
-  root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
   clearTimeout(toastTimer);
+  if(action && action.label){
+    root.innerHTML = `<div class="toast has-act"><span class="toast-msg">${esc(msg)}</span><button type="button" class="toast-act" data-act="${escA(action.act || '')}" data-ws="${escA(action.ws || '')}">${esc(action.label)}</button></div>`;
+    toastTimer = setTimeout(() => { root.innerHTML = ''; }, 6500);
+    return;
+  }
+  root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
   toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2200);
 }
 
@@ -5020,6 +5041,7 @@ function closeModal(){
   const root = document.getElementById('modalRoot');
   if(root) root.innerHTML = '';
   S.modalAction = null;
+  S.wsTransfer = null;
   if(S.embEdit){
     const pid = S.embEdit.pageId;
     S.embEdit = null;
@@ -13263,11 +13285,14 @@ function renderPopover(){
     const canUp = widx > 0, canDown = widx >= 0 && widx < wsibs.length - 1;
     const curFont = pageFontOf(wpg);
     const chk = (on) => on ? G('check') : '<span class="pop-ico-gap"></span>';
+    const canXfer = wsList().some(w => w.id !== wsActiveId());
     html = `<div class="popover" style="left:${st.x}px;top:${st.y}px;width:${st.w || 232}px" role="menu">
       <button class="pop-item" data-act="pm-action" data-pm="rename" role="menuitem">${G('pencil')} 이름 변경</button>
       <button class="pop-item" data-act="pm-action" data-pm="subpage" role="menuitem">${G('plus')} 하위 페이지 추가</button>
       <button class="pop-item" data-act="pm-action" data-pm="duplicate" role="menuitem">${G('copy')} 페이지 복제</button>
       <button class="pop-item" data-act="pm-action" data-pm="move" role="menuitem">${G('arrow-right')} 다른 페이지로 이동</button>
+      <button class="pop-item" data-act="pm-action" data-pm="ws-transfer" role="menuitem"${canXfer ? '' : ' disabled'} title="${canXfer ? '다른 워크스페이스로 복제하거나 이동' : '다른 워크스페이스를 먼저 만들어 주세요'}">${G('external')} 다른 워크스페이스로 복제 / 이동</button>
+      ${canXfer ? '' : '<div class="pop-hint">다른 워크스페이스를 먼저 만들어 주세요</div>'}
       <div class="pop-sep"></div>
       <button class="pop-item" data-act="pm-action" data-pm="up" role="menuitem"${canUp ? '' : ' disabled'}>${G('chevron-up')} 위로 이동</button>
       <button class="pop-item" data-act="pm-action" data-pm="down" role="menuitem"${canDown ? '' : ' disabled'}>${G('chevron-down')} 아래로 이동</button>
@@ -13715,6 +13740,191 @@ function openWsDeleteModal(id){
     </div>
     <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn danger-solid" data-act="confirm-ok">삭제</button></div>
   </div>`);
+}
+
+/* ============================================================
+   Cross-workspace page copy / move (다른 워크스페이스로 복제 · 이동)
+   ============================================================ */
+function wsOtherList(){
+  const cur = wsActiveId();
+  return wsList().filter(w => w.id !== cur);
+}
+/* live page ids of the transfer tree in parent-before-child order */
+function wsTransferIds(pageId, withChildren){
+  const root = getPage(pageId);
+  if(!isLivePage(root)) return [];
+  const out = [pageId];
+  if(withChildren === false) return out;
+  const walk = (pid) => {
+    for(const k of childrenOf(pid)){ out.push(k.id); walk(k.id); }
+  };
+  walk(pageId);
+  return out;
+}
+/* rewire @page mentions (block.html data-page="…") and page-link blocks (block.pageId) to the new ids.
+   references outside the copied tree keep their original value (never broken markup) */
+function wsRemapBlockPageRefs(block, idMap){
+  const has = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(idMap, id);
+  const walk = (b) => {
+    if(!b || typeof b !== 'object') return;
+    if(b.type === 'page' && typeof b.pageId === 'string' && has(b.pageId)) b.pageId = idMap[b.pageId];
+    if(typeof b.html === 'string' && b.html.indexOf('data-page="') >= 0){
+      b.html = b.html.replace(/data-page="([^"]+)"/g, (m, id) => has(id) ? ('data-page="' + idMap[id] + '"') : m);
+    }
+    if(Array.isArray(b.children)) b.children.forEach(walk);
+    if(Array.isArray(b.columns)) b.columns.forEach(col => { if(col && Array.isArray(col.blocks)) col.blocks.forEach(walk); });
+  };
+  walk(block);
+  return block;
+}
+/* copy (or move) a page tree into another workspace. Returns {ok, mode, count, newRootId, newIds, idMap, targetId, targetName, promoted, message} */
+function wsTransferPage(pageId, targetWsId, opts){
+  opts = opts || {};
+  const mode = opts.mode === 'move' ? 'move' : 'copy';
+  const srcId = wsActiveId();
+  const target = wsList().find(w => w.id === targetWsId);
+  if(!target) return {ok:false, error:'대상 워크스페이스를 찾을 수 없어요'};
+  if(target.id === srcId) return {ok:false, error:'지금 사용 중인 워크스페이스예요. 다른 워크스페이스를 골라 주세요'};
+  const root = getPage(pageId);
+  if(!isLivePage(root)) return {ok:false, error:'보낼 페이지를 찾을 수 없어요'};
+  const withChildren = opts.withChildren !== false;
+  const ids = wsTransferIds(pageId, withChildren);
+  flushPagesSave(); flushBlockSaves();
+  /* fresh unique page ids across source, target and each other */
+  const used = {};
+  for(const p of store.pages) if(p && p.id) used[p.id] = 1;
+  const rawTargetPages = LS.get(wsKey('kw:pages', target.id), []);
+  const targetPages = Array.isArray(rawTargetPages) ? rawTargetPages.slice() : [];
+  for(const p of targetPages) if(p && p.id) used[p.id] = 1;
+  const idMap = {};
+  for(const oid of ids){
+    let nid = uid('p_');
+    while(used[nid]) nid = uid('p_');
+    used[nid] = 1;
+    idMap[oid] = nid;
+  }
+  const now = new Date().toISOString();
+  const rootOrder = targetPages.filter(p => p && !(p.parentId || null)).reduce((m, p) => Math.max(m, p.order || 0), -1) + 1;
+  const newPages = [], newBlocks = {};
+  for(const oid of ids){
+    const src = getPage(oid);
+    if(!src) continue;
+    const np = JSON.parse(JSON.stringify(src));
+    np.id = idMap[oid];
+    np.parentId = (oid === pageId) ? null : (idMap[src.parentId || ''] || null);
+    np.order = (oid === pageId) ? rootOrder : (src.order || 0);
+    np.createdAt = now;
+    delete np.updatedAt;
+    delete np.deletedAt;
+    newPages.push(np);
+    const clones = getBlocks(oid).map(b => cloneBlockWithNewIds(b));
+    for(const b of clones) wsRemapBlockPageRefs(b, idMap);
+    newBlocks[np.id] = clones;
+  }
+  /* blocks first, page list last: a failed write never leaves a half-copied page in the target */
+  const written = [];
+  let ok = true;
+  for(const np of newPages){
+    if(!LS.set(wsKey('kw:blocks:' + np.id, target.id), newBlocks[np.id])){ ok = false; break; }
+    written.push(np.id);
+  }
+  if(ok && !LS.set(wsKey('kw:pages', target.id), targetPages.concat(newPages))) ok = false;
+  if(!ok){
+    for(const nid of written) LS.del(wsKey('kw:blocks:' + nid, target.id));
+    return {ok:false, error:'저장 공간이 부족해 다른 워크스페이스로 ' + (mode === 'move' ? '옮기지' : '복제하지') + ' 못했어요'};
+  }
+  let removed = {promoted:0};
+  if(mode === 'move') removed = wsTransferRemoveFromSource(pageId, ids);
+  const title = root.title || '제목 없음';
+  const cnt = ids.length;
+  const prefix = cnt > 1 ? ('‘' + title + '’ 외 ' + (cnt - 1) + '개 페이지를 ') : ('‘' + title + '’ 페이지를 ');
+  let msg = prefix + '‘' + target.name + '’로 ' + (mode === 'move' ? '이동했어요' : '복제했어요');
+  if(mode === 'move' && !withChildren && removed.promoted) msg += ' · 하위 페이지 ' + removed.promoted + '개는 여기 남아요';
+  toast(msg, {label:'바로 전환', act:'ws-goto', ws: target.id});
+  return {ok:true, mode, count: cnt, newRootId: idMap[pageId], newIds: ids.map(x => idMap[x]), idMap, targetId: target.id, targetName: target.name, promoted: removed.promoted, message: msg};
+}
+/* remove moved pages from the ACTIVE (source) workspace: blocks keys, page list, task links, open page */
+function wsTransferRemoveFromSource(rootId, ids){
+  const set = new Set(ids);
+  const root = getPage(rootId);
+  const parentId = root ? (root.parentId || null) : null;
+  let parent = parentId ? getPage(parentId) : null;
+  if(parent && !isLivePage(parent)) parent = null;
+  /* without the children option the page's own children stay: re-attach them under the moved page's parent so they are never orphaned */
+  let promoted = 0;
+  if(root){
+    const stay = childrenOf(rootId).filter(c => !set.has(c.id));
+    if(stay.length){
+      const sibs = childrenOf(parent ? parent.id : null).filter(x => x.id !== rootId);
+      let maxOrd = sibs.reduce((m, x) => Math.max(m, x.order || 0), -1);
+      for(const c of stay){ c.parentId = parent ? parent.id : null; c.order = ++maxOrd; promoted++; }
+      if(parent) parent.collapsed = false;
+    }
+  }
+  for(const id of ids){
+    if(blockSaveTimers[id]){ clearTimeout(blockSaveTimers[id]); blockSaveTimers[id] = null; }
+    LS.del(wsKey('kw:blocks:' + id));
+    delete store.blocksCache[id];
+  }
+  store.pages = store.pages.filter(p => !set.has(p.id));
+  /* tasks linked to the moved pages stay in this workspace; only their page link is cleared */
+  const now = new Date().toISOString();
+  for(const t of allTasks()){
+    if(t.pageId && set.has(t.pageId)){ t.pageId = null; t.updatedAt = now; saveTask(t); }
+  }
+  if(H.pageId && set.has(H.pageId)) histReset();
+  savePages();
+  if(S.route && S.route.type === 'page' && set.has(S.route.pageId)){
+    if(parent && isLivePage(parent)) navigate({type:'page', pageId: parent.id});
+    else navigate({type:'home'});
+  } else {
+    renderTopbar(); renderSidebar(); renderView();
+  }
+  return {promoted};
+}
+function openWsTransferModal(pageId){
+  const p = getPage(pageId);
+  if(!isLivePage(p)) return;
+  const others = wsOtherList();
+  if(!others.length){ toast('다른 워크스페이스를 먼저 만들어 주세요'); return; }
+  const kids = wsTransferIds(pageId, true).length - 1;
+  const title = p.title || '제목 없음';
+  S.wsTransfer = {pageId};
+  openModal(`<div class="modal ws-xfer-modal" role="dialog" aria-modal="true" aria-label="다른 워크스페이스로 복제·이동">
+    <div class="modal-head"><h3>다른 워크스페이스로</h3><button class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body">
+      <p><strong>「${esc(title)}」</strong> 페이지를 어느 워크스페이스로 보낼까요?</p>
+      <div class="field" style="margin-top:12px"><label for="wsTransferTarget">대상 워크스페이스</label>
+        <select id="wsTransferTarget" class="inp">${others.map(w => `<option value="${escA(w.id)}">${esc(w.name)}</option>`).join('')}</select>
+      </div>
+      <div class="field" style="margin-top:12px"><label>동작</label>
+        <div class="ws-xfer-opts" role="radiogroup" aria-label="동작">
+          <label class="ws-xfer-opt"><input type="radio" name="wsTransferMode" id="wsXferCopy" value="copy" checked><span><strong>복제</strong><small>원본은 그대로 두고 새 워크스페이스에 복사본을 만들어요.</small></span></label>
+          <label class="ws-xfer-opt"><input type="radio" name="wsTransferMode" id="wsXferMove" value="move"><span><strong>이동</strong><small>복사한 뒤 원본 워크스페이스에서 이 페이지${kids ? '와 하위 페이지' : ''}를 지워요. 일정은 옮겨지지 않고 여기 남아요.</small></span></label>
+        </div>
+      </div>
+      ${kids ? `<label class="ws-xfer-check"><input type="checkbox" id="wsXferChildren" checked><span>하위 페이지 ${kids}개도 함께 포함</span></label>` : `<p class="ws-xfer-none">${G('info')} 하위 페이지가 없어 이 페이지만 보내요.</p>`}
+      <p class="ws-xfer-note">블록 · 아이콘 · 커버 · 보기 설정이 함께 복사돼요. 함께 보내는 페이지들끼리 서로 가리키는 @멘션과 페이지 링크는 새 페이지로 이어지고, 포함하지 않은 페이지를 가리키는 링크는 그대로 둬요.</p>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">취소</button><button class="btn primary" id="wsXferOk" data-act="ws-transfer-ok">복제하기</button></div>
+  </div>`);
+}
+function wsTransferFromModal(){
+  const st = S.wsTransfer || {};
+  const pageId = st.pageId || '';
+  const targetEl = document.getElementById('wsTransferTarget');
+  const targetId = targetEl ? String(targetEl.value || '') : '';
+  const copyEl = document.getElementById('wsXferCopy');
+  const moveEl = document.getElementById('wsXferMove');
+  const mode = (moveEl && moveEl.checked && !(copyEl && copyEl.checked)) ? 'move' : 'copy';
+  const chkEl = document.getElementById('wsXferChildren');
+  const withChildren = chkEl ? !!chkEl.checked : false;
+  S.wsTransfer = null;
+  closeModal();
+  if(!pageId) return null;
+  const res = wsTransferPage(pageId, targetId, {mode, withChildren});
+  if(!res || !res.ok){ if(res && res.error) toast(res.error); return res; }
+  return res;
 }
 
 /* ---- workspace data serialization (backup / import / Drive) ---- */
@@ -14438,6 +14648,15 @@ document.addEventListener('click', function(e){
     case 'ws-new': { closePopover(); openWsCreateModal(); break; }
     case 'ws-create-ok': wsCreateFromModal(); break;
     case 'ws-rename-ok': wsRenameFromModal(); break;
+    case 'ws-transfer-ok': wsTransferFromModal(); break;
+    case 'ws-goto': {
+      const wid = el.dataset.ws || '';
+      const gw = wsList().find(x => x.id === wid);
+      if(!gw){ toast('그 워크스페이스를 찾을 수 없어요'); break; }
+      if(wsActiveId() === wid){ toast('「' + gw.name + '」 워크스페이스에 있어요'); break; }
+      wsSwitch(wid);
+      break;
+    }
     case 'close-sidebar': document.body.classList.remove('sb-open'); break;
     case 'go-home': navigate({type:'home'}); break;
     case 'go-view': navigate({type:'view', view: el.dataset.view || 'calendar'}); break;
@@ -14822,6 +15041,7 @@ document.addEventListener('click', function(e){
         else { navigate({type:'page', pageId:pid}); setTimeout(focusPageTitle, 90); }
       } else if(pm === 'subpage'){ createPage(pid); }
       else if(pm === 'move'){ openMoveModal(pid); }
+      else if(pm === 'ws-transfer'){ openWsTransferModal(pid); }
       else if(pm === 'up'){
         if(movePageBy(pid, -1)){ afterPageMove(); toast('위로 이동했습니다'); }
         else toast('이미 맨 위입니다');
@@ -15802,6 +16022,10 @@ modalRoot.addEventListener('keydown', e => {
   else if(e.key === 'Escape'){ e.preventDefault(); closeSearch(); }
 });
 modalRoot.addEventListener('change', e => {
+  if(e.target.id === 'wsXferCopy' || e.target.id === 'wsXferMove'){
+    const okBtn = document.getElementById('wsXferOk');
+    if(okBtn) okBtn.textContent = (e.target.id === 'wsXferMove') ? '이동하기' : '복제하기';
+  }
   if(e.target.id === 'importFile'){
     const f = e.target.files && e.target.files[0];
     if(f) handleImportFile(f);
@@ -16055,6 +16279,7 @@ window.__KW = {
   wsName, wsBadgeChar, saveWsName, startWsNameEdit, updateDocTitle, loadStore, seedData, WS_DEFAULT_NAME,
   wsList, wsActiveId, wsActive, wsKey, wsSwitch, wsCreate, wsDelete, wsRename, wsPageCount, wsStats, wsCollectData, wsNormalizeData, wsWriteDataKeys,
   openWsCreateModal, wsCreateFromModal, openWsRenameModal, wsRenameFromModal, openWsDeleteModal, wsSwitcherHTML,
+  wsOtherList, wsTransferIds, wsRemapBlockPageRefs, wsTransferPage, wsTransferRemoveFromSource, openWsTransferModal, wsTransferFromModal,
   savePages, savePagesDebounced,
   WS_DEFAULT_ID, WS_KEY, WS_ACTIVE_KEY, WS_NAME_KEY, isBackupData, backupPageCount, backupTaskCount, flushPagesSave,
   blockElsInOrder, navBlock, selectImageBlock, landOnBlockEl, dropPosAt, setDropBlk,
