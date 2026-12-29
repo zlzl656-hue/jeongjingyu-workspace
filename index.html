@@ -500,9 +500,12 @@ body.img-resizing{ user-select:none; -webkit-user-select:none; cursor:ew-resize;
 body.img-resizing .blk-img-el{ cursor:ew-resize; }
 .blk-img-tip{ position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(20,20,20,.82); color:#fff; font-size:12px; font-weight:700; padding:3px 9px; border-radius:6px; pointer-events:none; z-index:4; font-variant-numeric:tabular-nums; line-height:1.3; }
 .blk-img-tip[hidden]{ display:none; }
-.blk-img-caption{ display:block; width:100%; margin-top:5px; padding:2px; border:none; background:transparent; color:var(--muted); font-size:12.5px; line-height:1.5; outline:none; font-family:var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
-.blk-img-caption:empty::before{ content:attr(data-ph); color:var(--muted); opacity:.6; pointer-events:none; }
+/* image caption: an EMPTY caption is collapsed (height 0) so it never leaves a blank gap between images —
+   it appears only when it has text, when the figure is hovered/focused, or when the image block is selected */
+.blk-img-caption{ display:none; width:100%; margin-top:5px; padding:2px; border:none; background:transparent; color:var(--muted); font-size:12.5px; line-height:1.5; outline:none; font-family:var(--font); white-space:pre-wrap; overflow-wrap:anywhere; }
+.blk-img-caption:empty::before, .blk-img-caption.is-empty::before{ content:attr(data-ph); color:var(--muted); opacity:.6; pointer-events:none; }
 .blk-img-caption:focus{ color:var(--text); }
+.blk-img-caption:not(:empty):not(.is-empty), .blk-img-caption:focus, .blk-image-fig:hover .blk-img-caption, .blk-image-fig:focus-within .blk-img-caption, .blk.is-selected .blk-img-caption, .blk.img-resizing .blk-img-caption{ display:block; }
 .blk-img-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; min-height:130px; padding:16px; border:1.5px dashed var(--line); border-radius:6px; background:var(--callout-bg); color:var(--muted); font-size:13px; line-height:1.4; text-align:center; }
 .blk-img-empty:hover{ border-color:var(--blue); color:var(--blue-text); }
 .blk-img-empty .glyph{ width:22px; height:22px; }
@@ -1297,12 +1300,12 @@ textarea.inp.tkt-comment-inp{ height:auto; min-height:54px; padding:8px 10px; li
 .tkt-tb-btn.tkt-tb-hist .glyph{ width:14px; height:14px; }
 .tkt-ed{ position:relative; min-height:150px; max-height:460px; overflow-y:auto; padding:12px 14px 14px; font-size:14px; line-height:1.65; outline:none; word-break:keep-all; overflow-wrap:anywhere; }
 .tkt-ed.is-empty:before{ content:attr(data-placeholder); position:absolute; top:12px; left:14px; right:14px; color:var(--muted); pointer-events:none; font-size:13.5px; }
-.tkt-ed p{ margin:0 0 6px; min-height:1.2em; }
+.tkt-ed p{ margin:0 0 4px; min-height:1.2em; }
 .tkt-ed h2{ margin:6px 0 8px; font-size:20px; line-height:1.35; font-weight:700; letter-spacing:-.01em; }
 .tkt-ed h3{ margin:5px 0 7px; font-size:17px; line-height:1.4; font-weight:700; letter-spacing:-.01em; }
 .tkt-ed h4{ margin:4px 0 6px; font-size:15px; line-height:1.45; font-weight:700; }
-.tkt-ed ul, .tkt-ed ol{ margin:4px 0 8px; padding-left:22px; }
-.tkt-ed li{ margin:2px 0; }
+.tkt-ed ul, .tkt-ed ol{ margin:2px 0 4px; padding-left:22px; }
+.tkt-ed li{ margin:1px 0; }
 .tkt-ed blockquote{ margin:6px 0 8px; padding:6px 12px; border-left:3px solid var(--blue); border-radius:0 5px 5px 0; background:var(--callout-bg); color:var(--text); }
 .tkt-ed pre{ margin:6px 0 8px; padding:10px 12px; background:var(--callout-bg); border:1px solid var(--line); border-radius:6px; font-family:var(--mono); font-size:12.5px; line-height:1.55; white-space:pre-wrap; overflow-x:auto; }
 .tkt-ed code{ font-family:var(--mono); font-size:.9em; color:var(--c-red-fg); background:var(--callout-bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
@@ -1313,10 +1316,14 @@ textarea.inp.tkt-comment-inp{ height:auto; min-height:54px; padding:8px 10px; li
 .tkt-ed th{ background:var(--callout-bg); font-weight:700; text-align:left; }
 .tkt-ed img{ display:block; max-width:100%; height:auto; margin:6px 0; border-radius:6px; cursor:zoom-in; }
 .tkt-ed a{ color:var(--blue-text); text-decoration:underline; cursor:pointer; }
-.tkt-ed ul.tkt-checklist{ list-style:none; padding-left:2px; }
-.tkt-ed ul.tkt-checklist li{ position:relative; padding-left:24px; }
-.tkt-ed ul.tkt-checklist input[type="checkbox"]{ position:absolute; left:0; top:4px; width:16px; height:16px; margin:0; accent-color:var(--blue); cursor:pointer; }
-.tkt-ed li.tkt-done{ color:var(--muted); text-decoration:line-through; }
+/* checklist: checkbox + .tkt-check-text sit in a flex row (no absolute overlay, so a number/bullet marker can never sit under a checkbox) */
+.tkt-ed ul.tkt-checklist, .tkt-ed ul.tkt-checklist > li, .tkt-ed li:has(> input[type="checkbox"]){ list-style:none !important; padding-left:0; }
+.tkt-ed ul.tkt-checklist > li, .tkt-ed li:has(> input[type="checkbox"]){ position:relative; display:flex; align-items:flex-start; gap:8px; padding-left:0; margin:1px 0; }
+.tkt-ed ul.tkt-checklist > li > input[type="checkbox"], .tkt-ed li > input[type="checkbox"]{ position:static; flex:0 0 auto; width:16px; height:16px; margin:3px 0 0; accent-color:var(--blue); cursor:pointer; }
+.tkt-ed ul.tkt-checklist > li > .tkt-check-text, .tkt-ed li > input[type="checkbox"] + .tkt-check-text{ flex:1 1 auto; min-width:0; }
+.tkt-ed li.tkt-done{ color:var(--muted); }
+.tkt-ed li.tkt-done:not(:has(> .tkt-check-text)){ text-decoration:line-through; }
+.tkt-ed li.tkt-done > .tkt-check-text, .tkt-ed li > input[type="checkbox"]:checked + .tkt-check-text, .tkt-ed li > input[type="checkbox"]:checked + span{ color:var(--muted); text-decoration:line-through; }
 .tkt-pop{ position:absolute; top:42px; left:8px; z-index:8; padding:10px 12px; background:var(--bg); border:1px solid var(--line); border-radius:9px; box-shadow:var(--shadow); }
 .tkt-pop[hidden]{ display:none; }
 .tkt-pop-title{ font-size:11px; font-weight:700; color:var(--muted); margin:2px 0 5px; }
@@ -1870,6 +1877,9 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
 .bm-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .bm-title{ font-size:14px; font-weight:600; outline:none; padding:1px 2px; border-radius:4px; cursor:text; word-break:break-word; }
 .bm-desc{ font-size:12.5px; font-weight:400; color:var(--muted); outline:none; padding:1px 2px; border-radius:4px; cursor:text; }
+/* an empty bookmark description is hidden like the image caption — shows on card hover/focus or when the block is selected */
+.bm-desc:empty, .bm-desc.is-empty{ display:none; }
+.bm-card:hover .bm-desc, .bm-card:focus-within .bm-desc, .blk.is-selected .bm-desc, .bm-desc:focus{ display:block; }
 .bm-title:focus, .bm-desc:focus{ background:var(--hover); }
 .bm-domain{ font-size:11.5px; color:var(--muted); padding:1px 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bm-go{ flex:0 0 28px; align-self:center; width:28px; height:28px; display:grid; place-items:center; border-radius:6px; color:var(--muted); text-decoration:none; }
@@ -2473,6 +2483,179 @@ function tktSpanClassOfAttrs(attrs){
   if(bg) parts.push('rt-bg-' + bg);
   return parts.join(' ');
 }
+/* ---- checklist canonicalisation ----
+   A checkbox item always lives in its own <ul class="tkt-checklist"> as
+   <li[ class="tkt-done"]><input type="checkbox" contenteditable="false"[ checked]><span class="tkt-check-text">…</span></li>.
+   Mixed lists (<ol> / <ul> containing checkbox items, legacy pasted markup, checkboxes in paragraphs) are split into
+   clean lists here so a number/bullet marker and a checkbox can never be drawn on top of each other. Numbered lists
+   keep their original numbering through the start attribute when an item is pulled out as a checklist item. */
+function tktCheckBoxHTML(checked){
+  return '<input type="checkbox" contenteditable="false"' + (checked ? ' checked' : '') + '>';
+}
+function tktStripTrailBr(s){
+  let out = String(s == null ? '' : s);
+  let prev;
+  do { prev = out; out = out.replace(/<br>\s*$/i, ''); } while(out !== prev);
+  return out;
+}
+function tktSplitBlockLists(html){
+  const src = String(html == null ? '' : html);
+  let inline = '', blocks = '';
+  let i = 0;
+  const len = src.length;
+  while(i < len){
+    const lt = src.indexOf('<', i);
+    if(lt < 0){ inline += src.slice(i); break; }
+    if(lt > i) inline += src.slice(i, lt);
+    const m = /^<(ul|ol)(\s[^>]*)?>/.exec(src.slice(lt));
+    if(m){
+      let depth = 1, closeEnd = -1;
+      const re = /<(\/)?(ul|ol)(\s[^>]*)?>/g;
+      re.lastIndex = lt + m[0].length;
+      let mm;
+      while((mm = re.exec(src))){
+        if(mm[1] === '/') depth--; else depth++;
+        if(depth === 0){ closeEnd = mm.index + mm[0].length; break; }
+      }
+      if(closeEnd < 0){ blocks += src.slice(lt); break; }
+      blocks += src.slice(lt, closeEnd);
+      i = closeEnd;
+      continue;
+    }
+    inline += '<';
+    i = lt + 1;
+  }
+  return {inline: inline, blocks: blocks};
+}
+function tktSplitListItems(inner){
+  const items = [];
+  const src = String(inner == null ? '' : inner);
+  let i = 0, len = src.length, listDepth = 0, cur = null;
+  while(i < len){
+    const lt = src.indexOf('<', i);
+    if(lt < 0){ if(cur !== null) cur += src.slice(i); break; }
+    if(lt > i){
+      const seg = src.slice(i, lt);
+      if(cur !== null) cur += seg;
+      else if(listDepth === 0 && seg.replace(/\s+/g, '')) cur = seg;
+    }
+    const m = /^<(\/?)(ul|ol|li)(\s[^>]*)?>/.exec(src.slice(lt));
+    if(!m){ if(cur !== null) cur += '<'; i = lt + 1; continue; }
+    const closing = m[1] === '/';
+    const name = m[2];
+    if(name !== 'li'){
+      if(listDepth === 0 && cur === null){
+        /* a list placed directly inside a list (no <li> between): flatten its items into this list */
+        i = lt + m[0].length;
+        continue;
+      }
+      if(cur !== null) cur += m[0];
+      if(closing) listDepth = Math.max(0, listDepth - 1); else listDepth++;
+      i = lt + m[0].length;
+      continue;
+    }
+    if(listDepth === 0){
+      if(!closing){
+        if(cur !== null) items.push(cur);
+        cur = '';
+      } else if(cur !== null){
+        items.push(cur);
+        cur = null;
+      }
+    } else if(cur !== null){
+      cur += m[0];
+    }
+    i = lt + m[0].length;
+  }
+  if(cur !== null) items.push(cur);
+  return items;
+}
+function tktNormalizeListEl(tag, attrs, inner){
+  const isCheckList = tag === 'ul' && /(^|\s)tkt-checklist(\s|$)/i.test(rtAttrValue(attrs, 'class') || '');
+  let base = 1;
+  const sn = parseInt(rtAttrValue(attrs, 'start'), 10);
+  if(!isNaN(sn) && sn > 0) base = sn;
+  const items = tktSplitListItems(inner);
+  const parts = [];
+  for(let i = 0; i < items.length; i++){
+    const ordinal = base + i;
+    const cleaned = tktNormalizeLists(items[i]);
+    const cb = /<input\b[^>]*type="checkbox"[^>]*>/i.exec(cleaned);
+    if(cb || isCheckList){
+      let checked = false;
+      let rest = cleaned;
+      if(cb){
+        checked = /(^|\s)checked(\s|=|\/|>|$)/i.test(cb[0]);
+        rest = cleaned.replace(/<input\b[^>]*type="checkbox"[^>]*>/gi, '');
+      }
+      const sp = tktSplitBlockLists(rest);
+      const inline = tktStripTrailBr(sp.inline);
+      const liCls = checked ? ' class="tkt-done"' : '';
+      parts.push({kind: 'check', html: '<li' + liCls + '>' + tktCheckBoxHTML(checked) + '<span class="tkt-check-text">' + inline + '</span>' + sp.blocks + '</li>'});
+    } else {
+      parts.push({kind: 'plain', html: '<li>' + cleaned.replace(/^\s+|\s+$/g, '') + '</li>', ordinal: ordinal});
+    }
+  }
+  let out = '';
+  let cur = null;
+  const flush = () => {
+    if(!cur) return;
+    if(cur.kind === 'check') out += '<ul class="tkt-checklist">' + cur.items.join('') + '</ul>';
+    else out += '<' + tag + ((tag === 'ol' && cur.ordinal && cur.ordinal !== 1) ? ' start="' + cur.ordinal + '"' : '') + '>' + cur.items.join('') + '</' + tag + '>';
+    cur = null;
+  };
+  for(let k = 0; k < parts.length; k++){
+    const p = parts[k];
+    if(cur && cur.kind === p.kind) cur.items.push(p.html);
+    else { flush(); cur = {kind: p.kind, items: [p.html], ordinal: p.ordinal}; }
+  }
+  flush();
+  return out;
+}
+function tktNormalizeLists(html){
+  const src = String(html == null ? '' : html);
+  if(src.indexOf('<ul') < 0 && src.indexOf('<ol') < 0 && src.indexOf('<p') < 0) return src;
+  let out = '';
+  let i = 0;
+  const len = src.length;
+  while(i < len){
+    const lt = src.indexOf('<', i);
+    if(lt < 0){ out += src.slice(i); break; }
+    if(lt > i) out += src.slice(i, lt);
+    const m = /^<(ul|ol)(\s[^>]*)?>/.exec(src.slice(lt));
+    if(m){
+      const tag = m[1];
+      let depth = 1, closeStart = -1, closeEnd = -1;
+      const re = /<(\/)?(ul|ol)(\s[^>]*)?>/g;
+      re.lastIndex = lt + m[0].length;
+      let mm;
+      while((mm = re.exec(src))){
+        if(mm[1] === '/') depth--; else depth++;
+        if(depth === 0){ closeStart = mm.index; closeEnd = mm.index + mm[0].length; break; }
+      }
+      if(closeStart < 0){ out += src.slice(lt); break; }
+      out += tktNormalizeListEl(tag, m[2] || '', src.slice(lt + m[0].length, closeStart));
+      i = closeEnd;
+      continue;
+    }
+    const pm = /^<p(\s[^>]*)?>/.exec(src.slice(lt));
+    if(pm){
+      const pEnd = src.indexOf('</p>', lt);
+      if(pEnd > 0){
+        const pInner = src.slice(lt + pm[0].length, pEnd);
+        if(/^\s*<input\b[^>]*type="checkbox"/i.test(pInner)){
+          out += tktNormalizeListEl('ul', ' class="tkt-checklist"', '<li>' + pInner + '</li>');
+          i = pEnd + 4;
+          continue;
+        }
+      }
+    }
+    out += '<';
+    i = lt + 1;
+  }
+  return out;
+}
+
 function sanitizeTicketRichHTML(html){
   const src = String(html == null ? '' : html);
   if(!src) return '';
@@ -2536,7 +2719,7 @@ function sanitizeTicketRichHTML(html){
       const typ = String(rtAttrValue(attrs, 'type') || '').toLowerCase();
       if(typ !== 'checkbox') continue;
       const checked = /(^|\s)checked(\s|=|\/|$)/i.test(attrs);
-      out += '<input type="checkbox"' + (checked ? ' checked' : '') + '>';
+      out += tktCheckBoxHTML(checked);
       continue;
     }
     const outTag = TKT_RICH_TAG[name];
@@ -2555,6 +2738,10 @@ function sanitizeTicketRichHTML(html){
         const chk = /(^|\s)tkt-checklist(\s|$)/i.test(rtAttrValue(attrs, 'class') || '');
         out += chk ? '<ul class="tkt-checklist">' : '<ul>';
         stack.push('ul');
+      } else if(name === 'OL'){
+        const stN = parseInt(rtAttrValue(attrs, 'start'), 10);
+        out += '<ol' + (!isNaN(stN) && stN > 1 && stN <= 99999 ? ' start="' + stN + '"' : '') + '>';
+        stack.push('ol');
       } else if(name === 'LI'){
         const done = /(^|\s)tkt-done(\s|$)/i.test(rtAttrValue(attrs, 'class') || '');
         out += done ? '<li class="tkt-done">' : '<li>';
@@ -2584,6 +2771,7 @@ function sanitizeTicketRichHTML(html){
     out = out.replace(/<span class="rt-(?:fg|bg)-[a-z]+"><\/span>/g, '');
     out = out.replace(/<a href="[^"]*" target="_blank" rel="noopener noreferrer"><\/a>/g, '');
   } while(out !== prev);
+  out = tktNormalizeLists(out);
   return out;
 }
 
@@ -2694,19 +2882,35 @@ function tktUnits(html){
     }
     if(tag === 'ul' || tag === 'ol'){
       pushInline();
-      const isCheck = tag === 'ul' && /(^|\s)tkt-checklist(\s|$)/i.test((n.attrs && n.attrs.class) || '');
+      const isCheckList = tag === 'ul' && /(^|\s)tkt-checklist(\s|$)/i.test((n.attrs && n.attrs.class) || '');
+      let num = 1;
+      let liIdx = 0;
+      if(tag === 'ol'){
+        const sn = parseInt(n.attrs && n.attrs.start, 10);
+        if(!isNaN(sn) && sn > 0) num = sn;
+      }
       for(const li of (n.children || [])){
         if(li.t !== 'el' || li.tag !== 'li') continue;
         let checked = /(^|\s)tkt-done(\s|$)/i.test((li.attrs && li.attrs.class) || '');
         const content = [];
+        let hasBox = false;
         for(const ch of (li.children || [])){
           if(ch.t === 'el' && ch.tag === 'input'){
+            hasBox = true;
             if(ch.attrs && ('checked' in ch.attrs)) checked = true;
+            continue;
+          }
+          if(ch.t === 'el' && ch.tag === 'span' && /(^|\s)tkt-check-text(\s|$)/i.test((ch.attrs && ch.attrs.class) || '')){
+            for(const sc of (ch.children || [])) content.push(sc);
             continue;
           }
           content.push(ch);
         }
-        units.push({k: isCheck ? 'check' : tag, c: content, checked: isCheck ? !!checked : false});
+        const isCheck = isCheckList || hasBox;
+        if(isCheck) units.push({k:'check', c: content, checked: !!checked});
+        else if(tag === 'ol') units.push({k:'ol', c: content, num: num + liIdx});
+        else units.push({k:'ul', c: content});
+        liIdx++;
       }
       continue;
     }
@@ -2734,7 +2938,7 @@ function tktSerializeInline(nodes){
     }
     if(tag === 'input'){
       const checked = !!(n.attrs && ('checked' in n.attrs) && (n.attrs.checked === true || n.attrs.checked === '' || n.attrs.checked === 'checked'));
-      out += '<input type="checkbox"' + (checked ? ' checked' : '') + '>';
+      out += tktCheckBoxHTML(checked);
       continue;
     }
     if(tag === 'a'){
@@ -2753,6 +2957,22 @@ function tktSerializeInline(nodes){
   }
   return out;
 }
+function tktUnitNumOf(u){
+  if(!u || u.num == null) return null;
+  const n = parseInt(u.num, 10);
+  return isNaN(n) ? null : n;
+}
+/* keep the following <ol> items consecutive after an item was inserted/split */
+function tktRenumberOlAfter(units, idx){
+  let prev = tktUnitNumOf(units[idx]);
+  if(prev == null) return;
+  for(let j = idx + 1; j < units.length; j++){
+    const u = units[j];
+    if(!u || u.k !== 'ol') break;
+    prev += 1;
+    u.num = prev;
+  }
+}
 function tktUnitsToHTML(units){
   let out = '';
   let list = null;
@@ -2760,20 +2980,44 @@ function tktUnitsToHTML(units){
     if(!list) return;
     const tag = list.k === 'ol' ? 'ol' : 'ul';
     const cls = list.k === 'check' ? ' class="tkt-checklist"' : '';
+    const startAttr = (list.k === 'ol' && list.firstNum != null && list.firstNum !== 1) ? (' start="' + list.firstNum + '"') : '';
     let inner = '';
     for(const u of list.items){
-      const doneCls = (list.k === 'check' && u.checked) ? ' class="tkt-done"' : '';
-      const box = list.k === 'check' ? ('<input type="checkbox"' + (u.checked ? ' checked' : '') + '>') : '';
-      inner += '<li' + doneCls + '>' + box + tktSerializeInline(u.c) + '</li>';
+      if(list.k === 'check'){
+        const doneCls = u.checked ? ' class="tkt-done"' : '';
+        inner += '<li' + doneCls + '>' + tktCheckBoxHTML(!!u.checked) + '<span class="tkt-check-text">' + tktSerializeInline(u.c) + '</span></li>';
+      } else {
+        inner += '<li>' + tktSerializeInline(u.c) + '</li>';
+      }
     }
-    out += '<' + tag + cls + '>' + inner + '</' + tag + '>';
+    out += '<' + tag + cls + startAttr + '>' + inner + '</' + tag + '>';
     list = null;
+  };
+  const startList = (u) => {
+    flush();
+    list = {k: u.k, items: [], firstNum: null, nextNum: null};
+    if(u.k === 'ol'){
+      const n = tktUnitNumOf(u);
+      list.firstNum = n;
+      list.nextNum = n;
+    }
+    list.items.push(u);
+    if(u.k === 'ol' && list.nextNum != null) list.nextNum++;
   };
   for(const u of (units || [])){
     if(!u) continue;
     if(u.k === 'ul' || u.k === 'ol' || u.k === 'check'){
-      if(list && list.k === u.k) list.items.push(u);
-      else { flush(); list = {k: u.k, items: [u]}; }
+      if(list && list.k === u.k){
+        if(u.k === 'ol'){
+          const n = tktUnitNumOf(u);
+          if(list.nextNum != null && n != null && n !== list.nextNum){ startList(u); continue; }
+          if(list.nextNum == null && n != null){ list.firstNum = n; list.nextNum = n; }
+        }
+        list.items.push(u);
+        if(u.k === 'ol' && list.nextNum != null) list.nextNum++;
+      } else {
+        startList(u);
+      }
       continue;
     }
     flush();
@@ -3070,7 +3314,12 @@ function tktUnitToKind(u, target){
   }
   let c = u.c || [];
   if(u.k === 'pre') c = tktPreToInline(c);
-  if(target === 'ul' || target === 'ol' || target === 'check') return {k: target, c: c, checked: false};
+  if(target === 'ul' || target === 'ol' || target === 'check'){
+    const nu = {k: target, c: c, checked: false};
+    /* an <ol> item that stays numbered keeps its original ordinal (used when sibling items become checklist items) */
+    if(target === 'ol' && u.k === 'ol' && u.num != null) nu.num = u.num;
+    return nu;
+  }
   return {k: target, c: c};
 }
 function tktBlockType(html, sel, target){
@@ -3251,7 +3500,13 @@ function tktEnter(html, sel){
       return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true, type:'exit'};
     }
     units[idx] = Object.assign({}, u, {c: tktRunsToNodes(p[0])});
-    units.splice(idx + 1, 0, {k: k, c: tktRunsToNodes(p[1]), checked: false});
+    const newItem = {k: k, c: tktRunsToNodes(p[1]), checked: false};
+    if(k === 'ol'){
+      const n = tktUnitNumOf(u);
+      if(n != null) newItem.num = n + 1;
+    }
+    units.splice(idx + 1, 0, newItem);
+    if(k === 'ol') tktRenumberOlAfter(units, idx);
     return {html: tktUnitsToHTML(units), sel:{start:{u: idx + 1, o: 0}, end:{u: idx + 1, o: 0}}, changed: true, type:'newitem'};
   }
   units[idx] = Object.assign({}, u, {c: tktRunsToNodes(p[0])});
@@ -3267,9 +3522,56 @@ function tktBackspace(html, sel){
   if(!u) return {html: html, sel: s, changed: false};
   const k = u.k;
   if(!(k === 'check' || k === 'ul' || k === 'ol' || k === 'h2' || k === 'h3' || k === 'h4' || k === 'blockquote')) return {html: html, sel: s, changed: false};
-  if(tktUnitText(u).length) return {html: html, sel: s, changed: false};
-  units[idx] = {k:'p', c:[]};
-  return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true};
+  const itemText = tktUnitText(u);
+  if(!itemText.length){ units[idx] = {k:'p', c:[]}; return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true, type:'exit'}; }
+  /* a list item with text: Backspace at its very start turns it back into a plain paragraph (keeps the text, drops the bullet/number/checkbox)
+     instead of letting the browser merge it with the neighbouring list item and leak checkboxes between lists */
+  if(k === 'check' || k === 'ul' || k === 'ol'){
+    units[idx] = {k:'p', c: u.c || []};
+    return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true, type:'outdent'};
+  }
+  return {html: html, sel: s, changed: false};
+}
+/* multi-line plain-text paste inside a list/checklist item: one pasted line per item (check items stay check items, unchecked),
+   instead of letting the browser clone the text span or drop <li> checkboxes */
+function tktPasteText(html, sel, text){
+  const raw = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+  const units = tktUnits(html);
+  const s = tktSelNorm(sel, units);
+  if(!s) return {html: html, sel: sel || null, changed: false};
+  if(s.start.u !== s.end.u) return {html: html, sel: s, changed: false};
+  const idx = s.start.u;
+  const u = units[idx];
+  if(!u || u.k === 'hr' || u.k === 'table' || u.k === 'pre') return {html: html, sel: s, changed: false};
+  const lines = raw.split('\n');
+  while(lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+  if(lines.length < 2) return {html: html, sel: s, changed: false};
+  const runs = tktRunsOfUnit(u);
+  const p1 = tktSplitRuns(runs, s.start.o);
+  const p2 = tktSplitRuns(p1[1], Math.max(0, s.end.o - s.start.o));
+  const before = p1[0], after = p2[1];
+  const n0 = tktUnitNumOf(u);
+  const textRun = (t) => ({leaf: {t:'text', text: t}, fmts: []});
+  const mk = (partRuns, lineIdx) => {
+    const nu = Object.assign({}, u, {c: tktRunsToNodes(partRuns)});
+    if(u.k === 'check') nu.checked = lineIdx === 0 ? !!u.checked : false;
+    if(u.k === 'ol' && n0 != null) nu.num = n0 + lineIdx;
+    return nu;
+  };
+  const parts = [];
+  let fr = before.slice();
+  if(lines[0]) fr.push(textRun(lines[0]));
+  parts.push(mk(fr, 0));
+  for(let i = 1; i < lines.length; i++){
+    let pr = lines[i] ? [textRun(lines[i])] : [];
+    if(i === lines.length - 1) pr = pr.concat(after);
+    parts.push(mk(pr, i));
+  }
+  units.splice(idx, 1, ...parts);
+  const lastIdx = idx + parts.length - 1;
+  if(u.k === 'ol') tktRenumberOlAfter(units, lastIdx);
+  const caret = lines[lines.length - 1].length;
+  return {html: tktUnitsToHTML(units), sel: {start:{u: lastIdx, o: caret}, end:{u: lastIdx, o: caret}}, changed: true};
 }
 function tktRichFormat(html, sel, action, value){
   const src = String(html == null ? '' : html);
@@ -3384,6 +3686,8 @@ function tktDomHTMLOf(html){
   h = h.replace(/<h([234])><\/h\1>/gi, '<h$1><br></h$1>');
   h = h.replace(/<blockquote><\/blockquote>/gi, '<blockquote><br></blockquote>');
   h = h.replace(/<pre><code><\/code><\/pre>/gi, '<pre><code><br></code></pre>');
+  h = h.replace(/<li><\/li>/gi, '<li><br></li>');
+  h = h.replace(/(<span class="tkt-check-text">)<\/span>/gi, '$1<br></span>');
   return h;
 }
 function tktToolbarHTML(){
@@ -3865,15 +4169,44 @@ function tktDomCheckboxSync(el){
   if(!boxes) return;
   for(let i = 0; i < boxes.length; i++){
     const cb = boxes[i];
+    if(!cb) continue;
     const li = cb.closest ? cb.closest('li') : null;
-    if(cb.checked){
-      if(cb.setAttribute) cb.setAttribute('checked', '');
-      if(li && li.classList) li.classList.add('tkt-done');
-    } else {
-      if(cb.removeAttribute) cb.removeAttribute('checked');
-      if(li && li.classList) li.classList.remove('tkt-done');
+    if(cb.setAttribute){
+      cb.setAttribute('contenteditable', 'false');
+      if(cb.checked) cb.setAttribute('checked', ''); else cb.removeAttribute('checked');
+    }
+    if(li && li.classList){
+      if(cb.checked) li.classList.add('tkt-done'); else li.classList.remove('tkt-done');
     }
   }
+}
+/* true when a checkbox in the live DOM is not in the canonical shape (checkbox inside <ol>, in a plain <ul>, in a <p>,
+   or a legacy <li> without .tkt-check-text) — the caller then re-renders the editor from the sanitised model */
+function tktDomNeedsCheckNormalize(el){
+  if(!el || !el.querySelectorAll) return false;
+  let boxes;
+  try{ boxes = el.querySelectorAll('input[type="checkbox"]'); }catch(err){ return false; }
+  if(!boxes || !boxes.length) return false;
+  for(let i = 0; i < boxes.length; i++){
+    const cb = boxes[i];
+    if(!cb) continue;
+    const parEl = cb.parentNode;
+    if(parEl && String(parEl.tagName || '').toUpperCase() === 'OL') return true;
+    const li = cb.closest ? cb.closest('li') : null;
+    if(!li) return true;
+    const lp = li.parentNode;
+    const lpTag = lp ? String(lp.tagName || '').toUpperCase() : '';
+    if(lpTag === 'OL') return true;
+    if(lpTag === 'UL' && !(lp.classList && lp.classList.contains('tkt-checklist'))) return true;
+    let hasSpan = false;
+    const kids = li.children || [];
+    for(let k = 0; k < kids.length; k++){
+      const kd = kids[k];
+      if(kd && String(kd.tagName || '').toUpperCase() === 'SPAN' && kd.classList && kd.classList.contains('tkt-check-text')){ hasSpan = true; break; }
+    }
+    if(!hasSpan) return true;
+  }
+  return false;
 }
 function tktSyncFromDOM(pushUndoIfChanged){
   const st = S.tktEd; if(!st) return '';
@@ -3908,6 +4241,12 @@ function tktOnEditorInput(e){
       tktSetEditorHTML(res.html, res.sel);
       return;
     }
+  }
+  if(st.pastePending){
+    /* a native paste can leave mixed list markup behind — re-render the canonical (sanitised) model once */
+    st.pastePending = false;
+    tktSetEditorHTML(st.html, sel || st.sel);
+    return;
   }
   tktUpdateToolbarState();
 }
@@ -3961,6 +4300,27 @@ function tktHandleEditorPaste(e){
     tktInsertImages(files);
     return true;
   }
+  if(S.tktEd && cd && cd.getData){
+    let plain = '';
+    try{ plain = String(cd.getData('text/plain') || ''); }catch(err){ plain = ''; }
+    if(plain && /\r?\n/.test(plain)){
+      const st = S.tktEd;
+      const sel = tktDomSelection() || st.sel;
+      const units = sel ? tktUnits(st.html) : [];
+      const sn = sel ? tktSelNorm(sel, units) : null;
+      const at = sn ? units[sn.start.u] : null;
+      if(at && at.k === 'check'){
+        const res = tktPasteText(st.html, sel, plain);
+        if(res.changed){
+          if(e.preventDefault) e.preventDefault();
+          tktPushUndo(st.html);
+          tktSetEditorHTML(res.html, res.sel);
+          return true;
+        }
+      }
+    }
+  }
+  if(S.tktEd) S.tktEd.pastePending = true;
   return false;
 }
 function tktSelOfAnchor(linkEl){
@@ -10131,6 +10491,40 @@ function deleteBlock(pageId, id){
   saveBlocks(pageId); renderBlocks(pageId);
   return true;
 }
+/* remove a block and place the caret at the end of the block right above it (image → selects the image, text → caret at end).
+   When there is no block above (first block), the caret goes to the page title. Used by bookmark Backspace. */
+function deleteBlockFocusAbove(pageId, blockId){
+  if(!pageId || !blockId) return false;
+  const blocks = getBlocks(pageId);
+  const loc = findBlock(blocks, blockId);
+  if(!loc || loc.index < 0 || loc.index >= loc.arr.length) return false;
+  /* judge what sits right above from the live DOM order BEFORE removal (columns / toggle children included) */
+  let prevId = '', prevType = '';
+  try{
+    const blkEl = document.querySelector('#blocksList .blk[data-id="' + blockId + '"]');
+    const allDom = blockElsInOrder();
+    const bi = blkEl ? allDom.indexOf(blkEl) : -1;
+    const prevDom = bi > 0 ? allDom[bi - 1] : null;
+    if(prevDom && prevDom.dataset){ prevId = prevDom.dataset.id || ''; prevType = prevDom.dataset.type || ''; }
+  }catch(err){ prevId = ''; prevType = ''; }
+  histFlush();
+  loc.arr.splice(loc.index, 1);
+  if(S.stblSel && S.stblSel.blockId === blockId) S.stblSel = null;
+  if(S.selectedBlockId === blockId) clearBlockSelectionState();
+  try{ if(S.popover) closePopover(); }catch(err){}
+  saveBlocks(pageId); renderBlocks(pageId);
+  if(prevId){
+    const prevNew = document.querySelector('#blocksList .blk[data-id="' + prevId + '"]');
+    if(prevNew){
+      if(prevType === 'image' && selectImageBlock(prevNew)) return true;
+      if(landOnBlockEl(prevNew, 'end')) return true;
+      if(navBlock(prevNew, -1)) return true;
+    }
+  }
+  /* no block above → back to the page title */
+  focusPageTitle();
+  return true;
+}
 function changeBlockType(pageId, id, type){
   const blocks = getBlocks(pageId);
   const loc = findBlock(blocks, id);
@@ -13119,6 +13513,27 @@ function focusBlock(pageId, blockId, where){
     el.focus();
     placeCaret(el, where || 'end');
   });
+}
+/* Notion rule for Enter in the page title: the caret goes to the START of the first body block.
+   If the page has no blocks, or the first block is not a text block (image · bookmark · table · embed …),
+   a new text block is inserted at the very top and focused. */
+const TITLE_TEXT_BLOCK_TYPES = { text:1, h1:1, h2:1, h3:1, todo:1, toggle:1, toggle_h1:1, toggle_h2:1, toggle_h3:1, callout:1, bullet:1, number:1, quote:1 };
+function focusFirstBlockStart(pageId){
+  if(!pageId) return false;
+  const blocks = getBlocks(pageId);
+  const b0 = blocks && blocks.length ? blocks[0] : null;
+  if(!b0 || !TITLE_TEXT_BLOCK_TYPES[b0.type]){
+    histFlush();
+    const nb = makeBlock('text');
+    blocks.unshift(nb);
+    if(S.selectedBlockId) clearBlockSelectionState();
+    saveBlocks(pageId); renderBlocks(pageId);
+    focusBlock(pageId, nb.id, 'start');
+    return true;
+  }
+  if(isToggleType(b0.type) && b0.collapsed){ b0.collapsed = false; saveBlocks(pageId); renderBlocks(pageId); }
+  focusBlock(pageId, b0.id, 'start');
+  return true;
 }
 function focusFirstBlock(pageId){
   const blocks = getBlocks(pageId);
@@ -18418,7 +18833,16 @@ document.addEventListener('click', function(e){
     const tktChk = e.target.closest('#embItemDescEditor input[type="checkbox"]');
     if(tktChk){
       const prev = S.tktEd.html;
-      setTimeout(() => { if(S.tktEd){ const cur = tktSyncFromDOM(false); if(cur !== prev) tktPushUndo(prev); } }, 0);
+      /* synchronously mirror the new checked state into the attribute + .tkt-done so the strike-through shows on this very frame */
+      try{ tktDomCheckboxSync(S.tktEd.el || tktEditorEl()); }catch(err){}
+      setTimeout(() => {
+        if(!S.tktEd) return;
+        const el2 = S.tktEd.el || tktEditorEl();
+        tktDomCheckboxSync(el2);
+        const cur = tktSyncFromDOM(false);
+        if(tktDomNeedsCheckNormalize(el2)) tktSetEditorHTML(cur, S.tktEd.sel);
+        if(cur !== prev) tktPushUndo(prev);
+      }, 0);
       return;
     }
     const tktImg = e.target.closest('#embItemDescEditor img');
@@ -19505,6 +19929,7 @@ view.addEventListener('input', e => {
     const cid = t.dataset ? t.dataset.captionId : '';
     const cloc = findBlock(getBlocks(cpage), cid);
     if(cloc){ cloc.block.caption = String(t.innerText || '').replace(/\n+$/, ''); scheduleBlocksSave(cpage); }
+    try{ if(t.classList.toggle) t.classList.toggle('is-empty', !String(t.innerText || '').replace(/\u200B/g, '').trim()); }catch(err){}
     return;
   }
   if(t.classList && (t.classList.contains('bm-title') || t.classList.contains('bm-desc'))){
@@ -19515,6 +19940,9 @@ view.addEventListener('input', e => {
       const fld = t.dataset.bmField === 'desc' ? 'desc' : 'title';
       bloc.block[fld] = String(t.innerText || '').replace(/\n+$/, '');
       scheduleBlocksSave(bpage);
+      if(fld === 'desc'){
+        try{ if(t.classList.toggle) t.classList.toggle('is-empty', !String(t.innerText || '').replace(/\u200B/g, '').trim()); }catch(err){}
+      }
     }
     return;
   }
@@ -19573,6 +20001,22 @@ view.addEventListener('keydown', e => {
     return;
   }
   if(t.classList && (t.classList.contains('bm-title') || t.classList.contains('bm-desc') || t.classList.contains('mb-cap'))){
+    /* empty bookmark description + Backspace → remove the bookmark block and put the caret at the end of the block above */
+    if(t.classList.contains('bm-desc') && e.key === 'Backspace' && !e.isComposing && e.keyCode !== 229 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
+      const capBlk = t.closest ? t.closest('.blk') : null;
+      const bp = (S.route && S.route.type === 'page') ? S.route.pageId : null;
+      const bdescEmpty = !String(t.innerText || '').replace(/\u200B/g, '').trim();
+      if(capBlk && bp && bdescEmpty && isCaretAtStart(t)){
+        const bmId = (t.dataset && t.dataset.bmId) || (capBlk.dataset ? capBlk.dataset.id : '');
+        if(bmId){
+          e.preventDefault();
+          try{ t.blur(); }catch(err){}
+          flushBlockSaves();
+          deleteBlockFocusAbove(bp, bmId);
+          return;
+        }
+      }
+    }
     if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){
       e.preventDefault();
       try{ t.blur(); }catch(err){}
@@ -19630,7 +20074,7 @@ view.addEventListener('keydown', e => {
   if(t.id === 'pageTitle'){
     if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){
       e.preventDefault();
-      focusFirstBlock(S.route.pageId);
+      focusFirstBlockStart(S.route.pageId);
     }
     return;
   }
@@ -20232,6 +20676,18 @@ modalRoot.addEventListener('compositionend', e => {
 });
 modalRoot.addEventListener('change', e => {
   const t = e.target; if(!t) return;
+  if(t.closest && t.closest('#embItemDescEditor input[type="checkbox"]')){
+    /* native checkbox toggle (mouse click or Space): mirror checked → attribute + .tkt-done, save immediately */
+    if(S.tktEd){
+      const prev = S.tktEd.html;
+      const el2 = S.tktEd.el || tktEditorEl();
+      tktDomCheckboxSync(el2);
+      const cur = tktSyncFromDOM(false);
+      if(tktDomNeedsCheckNormalize(el2)) tktSetEditorHTML(cur, S.tktEd.sel);
+      if(cur !== prev) tktPushUndo(prev);
+    }
+    return;
+  }
   if(t.id === 'tktImgInput'){
     const fs = t.files ? Array.prototype.slice.call(t.files) : [];
     try{ t.value = ''; }catch(err){}
@@ -20383,7 +20839,15 @@ document.addEventListener('keydown', e => {
     } else if(mod && letter === 'd' && !e.shiftKey){
       if(!inField){ e.preventDefault(); duplicateSelectedBlock(); return; }
     } else if((e.key === 'Backspace' || e.key === 'Delete') && !mod && !e.altKey){
-      if(!inField && !isEditable){ e.preventDefault(); deleteSelectedBlock(); return; }
+      if(!inField && !isEditable){
+        e.preventDefault();
+        /* a selected bookmark block (single selection): delete it and put the caret at the end of the block above */
+        const selLoc = selectedBlockLoc();
+        const selBlk = selLoc && selLoc.loc ? selLoc.loc.block : null;
+        const multiSel = !!(Array.isArray(S.selectedBlockIds) && S.selectedBlockIds.length > 1);
+        if(selBlk && selBlk.type === 'bookmark' && !multiSel){ deleteBlockFocusAbove(selLoc.pageId, selBlk.id); return; }
+        deleteSelectedBlock(); return;
+      }
     } else if(e.key === 'Enter' && !mod && !e.altKey && !e.isComposing && e.keyCode !== 229){
       if(!inField && !isEditable){ e.preventDefault(); addTextBlockBelowSelected(); return; }
     }
@@ -20492,7 +20956,7 @@ function init(){
 window.__KW = {
   S, store, getBlocks, findBlock, isDescendantBlock, countBlocks, homeHTML, pageHTML, dbHTML, calendarHTML, boardHTML, tableHTML, timelineHTML, peekHTML,
   renderView, renderTopbar, renderSidebar, renderDBBody, navigate, openPeek, openNewTask, closePeek, createPage, deleteTask,
-  indentBlock, outdentBlock, moveBlock, moveBlockTo, deleteBlock, changeBlockType, toggleBlkCheck, toggleToggleBlock,
+  indentBlock, outdentBlock, moveBlock, moveBlockTo, deleteBlock, deleteBlockFocusAbove, changeBlockType, toggleBlkCheck, toggleToggleBlock,
   updateTask, setTaskStatus, touchTask, searchResults, collectBackup, applyImport, resetData, filteredTasks, sortTasks,
   subStats, progressPct, linkedTasks, childrenOf, ancestorsOf, descendantsOf, allTasks,
   openDeletePageModal, openMoveModal, openSettings, openSearch, closeSearch, applySlashType, slashItems, openPopover, closePopover,
@@ -20507,7 +20971,7 @@ window.__KW = {
   wsOtherList, wsTransferIds, wsRemapBlockPageRefs, wsTransferPage, wsTransferRemoveFromSource, openWsTransferModal, wsTransferFromModal,
   savePages, savePagesDebounced,
   WS_DEFAULT_ID, WS_KEY, WS_ACTIVE_KEY, WS_NAME_KEY, isBackupData, backupPageCount, backupTaskCount, flushPagesSave,
-  blockElsInOrder, navBlock, selectImageBlock, landOnBlockEl, dropPosAt, setDropBlk,
+  blockElsInOrder, navBlock, selectImageBlock, landOnBlockEl, focusFirstBlock, focusFirstBlockStart, focusBlock, focusPageTitle, TITLE_TEXT_BLOCK_TYPES, dropPosAt, setDropBlk,
   blkDragDown, blkDragActivate, blkDragMove, blkDragEnd, blkDragCleanup, blkGhostLabel,
   imgResizeDown, imgResizeMove, imgResizeEnd,
   onBlockKeydown, onBlockInput, isCaretAtStart, isCaretAtEnd, placeCaret, focusBlock, focusBlockBelow, ensureTextBlockAfter,
@@ -20557,7 +21021,8 @@ window.__KW = {
   embAddLabel, embRemoveLabel, embAddComment, embDeleteComment, tktTimeText,
   embCardTicketTopHTML, embCardTicketFootHTML, embTableTicketHTML,
   sanitizeTicketRichHTML, tktSafeImgSrc, tktHTMLToPlain, tktHTMLHasContent, tktDescInitialHTML, tktApplyDescHTML, tktDescHasContent,
-  tktParseNodes, tktUnits, tktUnitsToHTML, tktRichFormat, tktToggleCheck, tktMdShortcut, tktMdInline, tktEnter, tktBackspace,
+  tktParseNodes, tktUnits, tktUnitsToHTML, tktRichFormat, tktToggleCheck, tktMdShortcut, tktMdInline, tktEnter, tktBackspace, tktPasteText,
+  tktNormalizeLists, tktNormalizeListEl, tktSplitListItems, tktDomNeedsCheckNormalize, tktDomCheckboxSync,
   tktInsertImage, tktInsertTable, tktInsertHR, tktStateAt, tktToolbarAction, tktEditAction, tktEditorInit, tktOnEditorInput, tktUndo, tktRedo,
   tktInsertImages, tktEditorPasteTarget, tktHandleEditorPaste, tktEditorFieldHTML, tktDomHTMLOf,
   embTicketFilterOf, embTicketFilterActive, embFilterItems, embFilterParentOptions, embFilterLabelOptions, embTicketFilterBarHTML,
