@@ -34,6 +34,7 @@
   --c-green-bg:#DBEDDB;  --c-green-fg:#2E6B41;
   --c-red-bg:#FFE2DD;    --c-red-fg:#A83A2F;
   --c-purple-bg:#E9E3F5; --c-purple-fg:#6940A5;
+  --c-teal-bg:#D5EEEB;   --c-teal-fg:#1E6B63;
   --rt-gray-fg:#5F5E5B;   --rt-gray-bg:#E3E2E0;
   --rt-brown-fg:#9F6B53;  --rt-brown-bg:#EEE0DA;
   --rt-orange-fg:#B85C00; --rt-orange-bg:#FADEC9;
@@ -65,6 +66,7 @@
     --c-green-bg:#1C3829;  --c-green-fg:#7BC48F;
     --c-red-bg:#48211C;    --c-red-fg:#F0A097;
     --c-purple-bg:#33284A; --c-purple-fg:#B9A3E8;
+    --c-teal-bg:#16393A;   --c-teal-fg:#7ED7CB;
     --rt-gray-fg:#B4B4B4;   --rt-gray-bg:#373737;
     --rt-brown-fg:#C99B82;  --rt-brown-bg:#3F2E25;
     --rt-orange-fg:#E5A468; --rt-orange-bg:#4A2E16;
@@ -96,6 +98,7 @@
   --c-green-bg:#1C3829;  --c-green-fg:#7BC48F;
   --c-red-bg:#48211C;    --c-red-fg:#F0A097;
   --c-purple-bg:#33284A; --c-purple-fg:#B9A3E8;
+  --c-teal-bg:#16393A;   --c-teal-fg:#7ED7CB;
   --rt-gray-fg:#B4B4B4;   --rt-gray-bg:#373737;
   --rt-brown-fg:#C99B82;  --rt-brown-bg:#3F2E25;
   --rt-orange-fg:#E5A468; --rt-orange-bg:#4A2E16;
@@ -139,6 +142,7 @@ button:active{ opacity:.82; }
 .c-green{ --fc:var(--c-green-fg); --bc:var(--c-green-bg); }
 .c-red{ --fc:var(--c-red-fg); --bc:var(--c-red-bg); }
 .c-purple{ --fc:var(--c-purple-fg); --bc:var(--c-purple-bg); }
+.c-teal{ --fc:var(--c-teal-fg); --bc:var(--c-teal-bg); }
 
 .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 8px; background:var(--fc,var(--muted)); }
 .pill{ display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:4px; font-size:12px; font-weight:600;
@@ -1187,6 +1191,86 @@ body.col-ratio-resizing *{ cursor:col-resize !important; }
 .etbl-empty{ text-align:center; color:var(--muted); padding:18px 8px !important; font-size:12.5px; }
 .etbl-foot{ margin-top:6px; }
 
+/* ---------- Jira-style ticket UI (embed_db local) ---------- */
+.tkt-prefix-wrap{ display:inline-flex; align-items:center; gap:3px; height:28px; padding:0 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); flex:0 0 auto; }
+.tkt-prefix-lbl{ font-size:9.5px; font-weight:700; letter-spacing:.06em; color:var(--muted); }
+.tkt-prefix-inp{ width:44px; border:0; background:transparent; outline:none; font-size:12px; font-weight:700; color:var(--text); text-transform:uppercase; letter-spacing:.02em; }
+.tkt-prefix-wrap:focus-within{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.card-tkt-top{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; min-width:0; }
+.card-tkt-foot{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; min-width:0; }
+.tkt-chip{ display:inline-flex; align-items:center; gap:3px; height:18px; padding:0 5px 0 4px; border-radius:4px; font-size:10.5px; font-weight:700; white-space:nowrap; flex:0 0 auto; background:var(--bc, var(--hover)); color:var(--fc, var(--muted)); }
+.tkt-chip .glyph{ width:11px; height:11px; }
+.tkt-chip.tkt-t-blue{ background:var(--c-blue-bg); color:var(--c-blue-fg); }
+.tkt-chip.tkt-t-red{ background:var(--c-red-bg); color:var(--c-red-fg); }
+.tkt-chip.tkt-t-purple{ background:var(--c-purple-bg); color:var(--c-purple-fg); }
+.tkt-chip.tkt-t-teal{ background:var(--c-teal-bg); color:var(--c-teal-fg); }
+.tkt-key{ font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+.tkt-parent{ display:inline-flex; align-items:center; height:18px; padding:0 5px; border-radius:4px; font-size:10.5px; font-weight:600; color:var(--muted); background:var(--hover); white-space:nowrap; flex:0 0 auto; }
+.tkt-parent-btn{ border:0; cursor:pointer; }
+.tkt-parent-btn:hover{ color:var(--text); }
+.tkt-meta{ display:inline-flex; align-items:center; gap:2px; height:18px; font-size:10.5px; font-weight:600; color:var(--muted); white-space:nowrap; }
+.tkt-meta .glyph{ width:11px; height:11px; }
+.tkt-lbl{ display:inline-flex; align-items:center; gap:2px; height:18px; padding:0 6px; border-radius:4px; font-size:10.5px; font-weight:600; background:var(--blue-soft); color:var(--blue-text); white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis; }
+.tkt-lbl.more{ background:var(--hover); color:var(--muted); padding:0 5px; }
+.tkt-tbl-badges{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.modal.ticket-modal{ width:min(680px,100%); }
+.tkt-head{ align-items:center; }
+.tkt-head-l{ display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap; }
+.tkt-back-btn{ display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:5px; font-size:11.5px; font-weight:600; color:var(--muted); background:var(--hover); max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tkt-back-btn:hover{ color:var(--text); }
+.tkt-body{ display:flex; flex-direction:column; gap:12px; padding-bottom:14px; }
+.tkt-title-inp{ height:42px; font-size:17px; font-weight:700; letter-spacing:-.01em; padding:0 12px; }
+.tkt-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.tkt-lbl-cap{ font-size:12px; font-weight:700; color:var(--muted); min-width:34px; }
+.tkt-type-seg{ flex-wrap:wrap; }
+.tkt-type-btn .glyph{ width:13px; height:13px; }
+.tkt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tkt-grid-3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tkt-body .field label{ font-size:12px; font-weight:700; color:var(--muted); }
+textarea.inp.tkt-desc{ height:auto; min-height:96px; padding:8px 10px; line-height:1.6; resize:vertical; font-family:var(--font); }
+.tkt-labels{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; min-height:36px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); }
+.tkt-labels:focus-within{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.tkt-labels .tkt-lbl{ height:22px; font-size:11.5px; padding:0 4px 0 7px; max-width:none; }
+.tkt-lbl-x{ width:16px; height:16px; margin-left:2px; border-radius:3px; font-size:12px; line-height:1; color:inherit; opacity:.7; }
+.tkt-lbl-x:hover{ opacity:1; background:rgba(0,0,0,.08); }
+.tkt-label-inp{ flex:1; min-width:90px; height:24px; border:0; background:transparent; outline:none; font-size:12.5px; }
+.tkt-sec{ border-top:1px solid var(--line); padding-top:10px; }
+.tkt-sec-head{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.tkt-sec-head strong{ font-size:13px; font-weight:700; }
+.tkt-sub-count, .tkt-comment-count{ font-size:11.5px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+.tkt-sub-bar{ flex:1; max-width:160px; height:5px; border-radius:3px; background:var(--hover); overflow:hidden; }
+.tkt-sub-bar i{ display:block; height:100%; background:var(--c-teal-fg); border-radius:3px; transition:width .2s ease; }
+.tkt-sub-list, .tkt-comment-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.tkt-sub-row{ display:flex; align-items:center; gap:6px; min-height:30px; padding:2px 4px; border-radius:5px; }
+.tkt-sub-row:hover{ background:var(--hover); }
+.tkt-sub-chk{ width:18px; height:18px; border-radius:4px; border:1.5px solid var(--line); display:grid; place-items:center; flex:0 0 18px; color:transparent; background:var(--bg); }
+.tkt-sub-chk.on{ background:var(--c-green-fg); border-color:var(--c-green-fg); color:#fff; }
+.tkt-sub-chk .glyph{ width:11px; height:11px; }
+.tkt-sub-key{ font-size:10.5px; color:var(--muted); font-weight:700; }
+.tkt-sub-title{ flex:1; min-width:0; text-align:left; font-size:13px; padding:3px 2px; border-radius:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tkt-sub-title:hover{ color:var(--blue-text); }
+.tkt-sub-row.done .tkt-sub-title{ color:var(--muted); text-decoration:line-through; }
+.tkt-empty{ font-size:12px; color:var(--muted); padding:2px 2px 6px; }
+.tkt-inline-add{ display:flex; align-items:center; gap:6px; margin-top:4px; padding:0 8px; height:34px; border:1px dashed var(--line); border-radius:6px; color:var(--muted); }
+.tkt-inline-add .glyph{ width:13px; height:13px; flex:0 0 13px; }
+.tkt-sub-inp{ flex:1; min-width:0; height:30px; border:0; background:transparent; outline:none; font-size:13px; color:var(--text); }
+.tkt-inline-add:focus-within{ border-color:var(--blue); border-style:solid; }
+.tkt-comment{ padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--callout-bg); margin-bottom:6px; }
+.tkt-comment-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.tkt-comment-time{ font-size:11px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
+.tkt-comment-del{ width:22px; height:22px; }
+.tkt-comment-del .glyph{ width:12px; height:12px; }
+.tkt-comment-text{ font-size:13px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.tkt-comment-add{ display:flex; align-items:flex-end; gap:8px; }
+textarea.inp.tkt-comment-inp{ height:auto; min-height:54px; padding:8px 10px; line-height:1.5; resize:vertical; font-family:var(--font); flex:1; min-width:0; }
+.tkt-comment-btn{ flex:0 0 auto; height:34px; }
+@media (max-width:560px){
+  .tkt-grid, .tkt-grid-3{ grid-template-columns:1fr; }
+  .tkt-comment-add{ flex-direction:column; align-items:stretch; }
+  .tkt-comment-btn{ width:100%; }
+  .tkt-comment-inp, .tkt-desc, .tkt-sub-inp, .tkt-label-inp{ font-size:16px; }
+}
+
 /* embed timeline */
 .etl-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
 .etl-title{ font-size:14px; font-weight:700; margin:0 4px; letter-spacing:-.01em; }
@@ -1791,6 +1875,11 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
   <symbol id="glyph-kw-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
   <symbol id="glyph-kw-gantt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M8 12h11M12 18h8"/></symbol>
   <symbol id="glyph-kw-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M20 20H3"/></symbol>
+  <symbol id="glyph-kw-task" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12.5 2.8 2.8L16.5 9"/></symbol>
+  <symbol id="glyph-kw-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z"/><path d="M8 12H4M20 12h-4M8 15l-3 2M16 15l3 2M8 9 5.5 7M16 9l2.5-2M12 6V3"/></symbol>
+  <symbol id="glyph-kw-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="glyph-kw-subtask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v9a3 3 0 0 0 3 3h6"/><rect x="13" y="12" width="8" height="7" rx="1.5"/></symbol>
+  <symbol id="glyph-kw-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
   <symbol id="glyph-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
   <symbol id="glyph-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
   <symbol id="glyph-kw-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.3 14.3c1 1.2 2.2 1.8 3.7 1.8s2.7-.6 3.7-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
@@ -1881,6 +1970,16 @@ const PRIORITY = {
   low:    {label:'낮음', color:'gray'}
 };
 const PRIORITY_ORDER = ['high','medium','low'];
+/* Jira-style ticket types for local embed_db boards */
+const ISSUE_TYPES = [
+  {id:'task',    label:'작업',      icon:'kw-task',    color:'blue'},
+  {id:'bug',     label:'버그',      icon:'kw-bug',     color:'red'},
+  {id:'epic',    label:'에픽',      icon:'kw-bolt',    color:'purple'},
+  {id:'subtask', label:'하위 작업', icon:'kw-subtask', color:'teal'}
+];
+const ISSUE_TYPE_ORDER = ['task','bug','epic','subtask'];
+const ISSUE_TYPE_MAP = {};
+ISSUE_TYPES.forEach(t => { ISSUE_TYPE_MAP[t.id] = t; });
 const DB_VIEWS = [
   {id:'calendar', label:'캘린더', icon:'calendar'},
   {id:'board', label:'보드', icon:'grid'},
@@ -3106,6 +3205,9 @@ const S = {
   _cmdA: null,
   blockClipboard: null,
   blockClipAt: 0,
+  blockClipGuardAt: 0,
+  blockClipAwayAt: 0,
+  blockClipFocusAt: 0,
   _clipWritePending: null,
   stblSel: null,
   peek: null,
@@ -3321,12 +3423,197 @@ function makeLocalItem(preset){
     priority: PRIORITY[preset.priority] ? preset.priority : 'medium',
     startDate: preset.startDate || null,
     endDate: preset.endDate || preset.startDate || null,
-    progress: Math.max(0, Math.min(100, prog))
+    progress: Math.max(0, Math.min(100, prog)),
+    /* Jira-style ticket fields — legacy items without them stay fully valid */
+    key: preset.key != null ? String(preset.key) : '',
+    issueType: ISSUE_TYPE_MAP[preset.issueType] ? preset.issueType : 'task',
+    description: preset.description != null ? String(preset.description) : '',
+    parentId: preset.parentId || null,
+    labels: Array.isArray(preset.labels) ? preset.labels.map(x => String(x).trim()).filter(Boolean) : [],
+    comments: Array.isArray(preset.comments) ? preset.comments.filter(c => c && typeof c === 'object').map(c => ({
+      id: (c.id ? String(c.id) : uid('cm_')),
+      text: String(c.text == null ? '' : c.text),
+      createdAt: c.createdAt || new Date().toISOString()
+    })) : []
   };
 }
 function embLocalItem(b, id){
   if(!b || !Array.isArray(b.items)) return null;
   return b.items.find(x => x && x.id === id) || null;
+}
+/* ---------- Jira-style ticket helpers (embed_db local scope) ---------- */
+function embIssueTypeOf(it){ const t = it && it.issueType; return ISSUE_TYPE_MAP[t] ? t : 'task'; }
+function embIssueTypeMeta(type){ return ISSUE_TYPE_MAP[type] || ISSUE_TYPE_MAP.task; }
+function embIsTicketItem(b, it){
+  return !!(b && it && it.ref === 'local' && embNormalizeScope(b.scope) === 'local');
+}
+function embKeyPrefixOf(b){
+  const raw = String((b && b.keyPrefix) || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return raw ? raw.slice(0, 6) : 'T';
+}
+/* Give every local item a ticket key (T-1, T-2 …) — legacy items without one get the next free key. */
+function embEnsureKeys(b){
+  if(!b || b.type !== 'embed_db' || !Array.isArray(b.items)) return false;
+  let changed = false;
+  const prefix = embKeyPrefixOf(b);
+  let next = parseInt(b.nextSeq, 10); if(!(next >= 1)) next = 1;
+  const used = {};
+  b.items.forEach(it => { if(it && it.key) used[String(it.key)] = 1; });
+  b.items.forEach(it => {
+    if(!it || typeof it !== 'object') return;
+    if(!it.key){
+      let k;
+      do { k = prefix + '-' + next; next++; } while(used[k]);
+      it.key = k; used[k] = 1; changed = true;
+    }
+  });
+  if(next !== (parseInt(b.nextSeq, 10) || 0)){ b.nextSeq = next; changed = true; }
+  return changed;
+}
+function embNextTicketKey(b){
+  if(!b) return 'T-1';
+  if(!Array.isArray(b.items)) b.items = [];
+  const prefix = embKeyPrefixOf(b);
+  let next = parseInt(b.nextSeq, 10); if(!(next >= 1)) next = 1;
+  const used = {};
+  b.items.forEach(it => { if(it && it.key) used[String(it.key)] = 1; });
+  let k;
+  do { k = prefix + '-' + next; next++; } while(used[k]);
+  b.nextSeq = next;
+  return k;
+}
+function embSetKeyPrefix(pageId, blockId, prefix){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const clean = String(prefix == null ? '' : prefix).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'T';
+  const old = embKeyPrefixOf(b);
+  histFlush();
+  b.keyPrefix = clean;
+  if(clean !== old && Array.isArray(b.items)){
+    b.items.forEach(it => { if(it && it.key && String(it.key).indexOf(old + '-') === 0) it.key = clean + String(it.key).slice(old.length); });
+  }
+  embEnsureKeys(b);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return clean;
+}
+function embChildrenOf(b, itemId){
+  if(!b || !Array.isArray(b.items) || !itemId) return [];
+  return b.items.filter(x => x && x.parentId === itemId);
+}
+function embSubStats(b, itemId){
+  const kids = embChildrenOf(b, itemId);
+  const done = kids.filter(k => k && k.status === 'done').length;
+  return {total: kids.length, done, pct: kids.length ? Math.round(done / kids.length * 100) : 0};
+}
+function embParentOf(b, it){
+  if(!b || !it || !it.parentId) return null;
+  return (b.items || []).find(x => x && x.id === it.parentId) || null;
+}
+/* True when linking itemId under parentId would create a cycle (self or descendant). */
+function embWouldCycle(b, itemId, parentId){
+  if(!parentId) return false;
+  if(parentId === itemId) return true;
+  let cur = (b.items || []).find(x => x && x.id === parentId);
+  let guard = 0;
+  while(cur && guard++ < 500){
+    if(cur.id === itemId) return true;
+    if(!cur.parentId) return false;
+    cur = (b.items || []).find(x => x && x.id === cur.parentId);
+  }
+  return false;
+}
+function embSetParent(pageId, blockId, itemId, parentId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  const it = embLocalItem(b, itemId); if(!it) return false;
+  const pid = parentId ? String(parentId) : null;
+  if(pid === itemId) return false;
+  if(pid){
+    if(!embLocalItem(b, pid)) return false;
+    if(embWouldCycle(b, itemId, pid)) return false;
+  }
+  if((it.parentId || null) === pid) return true;
+  histFlush();
+  it.parentId = pid;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embAddSubtask(pageId, blockId, parentId, title){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return null;
+  const b = loc.block;
+  const par = embLocalItem(b, parentId); if(!par) return null;
+  const v = String(title == null ? '' : title).trim(); if(!v) return null;
+  if(!Array.isArray(b.items)) b.items = [];
+  histFlush();
+  const it = makeLocalItem({title:v, status:'backlog', priority:'medium', startDate: par.startDate || null, endDate: par.endDate || null, issueType:'subtask', parentId, key: embNextTicketKey(b)});
+  b.items.push(it);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return it;
+}
+function embToggleSubtaskDone(pageId, blockId, childId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, childId); if(!it) return false;
+  return embSetLocalStatus(pageId, blockId, childId, it.status === 'done' ? 'backlog' : 'done');
+}
+function embSetIssueType(pageId, blockId, itemId, type){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, itemId); if(!it) return false;
+  if(!ISSUE_TYPE_MAP[type]) return false;
+  it.issueType = type;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embSetDescription(pageId, blockId, itemId, text){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, itemId); if(!it) return false;
+  it.description = String(text == null ? '' : text);
+  saveBlocks(pageId);
+  return true;
+}
+function embAddLabel(pageId, blockId, itemId, label){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, itemId); if(!it) return false;
+  const v = String(label == null ? '' : label).trim().replace(/^#+/, '').trim().slice(0, 24);
+  if(!v) return false;
+  if(!Array.isArray(it.labels)) it.labels = [];
+  if(it.labels.indexOf(v) >= 0) return false;
+  it.labels.push(v);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embRemoveLabel(pageId, blockId, itemId, label){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, itemId); if(!it) return false;
+  if(!Array.isArray(it.labels)) return false;
+  const i = it.labels.indexOf(String(label));
+  if(i < 0) return false;
+  it.labels.splice(i, 1);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embAddComment(pageId, blockId, itemId, text){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return null;
+  const it = embLocalItem(loc.block, itemId); if(!it) return null;
+  const v = String(text == null ? '' : text).trim();
+  if(!v) return null;
+  if(!Array.isArray(it.comments)) it.comments = [];
+  const c = {id: uid('cm_'), text: v, createdAt: new Date().toISOString()};
+  it.comments.push(c);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return c;
+}
+function embDeleteComment(pageId, blockId, itemId, commentId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, itemId); if(!it || !Array.isArray(it.comments)) return false;
+  const before = it.comments.length;
+  it.comments = it.comments.filter(c => c && c.id !== commentId);
+  if(it.comments.length === before) return false;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function tktTimeText(iso){
+  const d = new Date(iso); if(isNaN(d.getTime())) return '';
+  return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 function embItemList(b, pageId, scope){
   scope = embNormalizeScope(scope || (b && b.scope));
@@ -3338,7 +3625,13 @@ function embItemList(b, pageId, scope){
         status: STATUS[src.status] ? src.status : 'backlog',
         priority: PRIORITY[src.priority] ? src.priority : 'medium',
         startDate: src.startDate || null, endDate: src.endDate || null,
-        progress: Math.max(0, Math.min(100, prog)), src
+        progress: Math.max(0, Math.min(100, prog)),
+        /* ticket fields (legacy items default cleanly) */
+        key: src.key || '', issueType: embIssueTypeOf(src), description: src.description || '',
+        parentId: src.parentId || null,
+        labels: Array.isArray(src.labels) ? src.labels : [],
+        comments: Array.isArray(src.comments) ? src.comments : [],
+        src
       };
     });
   }
@@ -3411,6 +3704,7 @@ function embNextStatus(status, dir){
 function embedHTML(b, pageId){
   const view = embNormalizeView(b.view);
   const scope = embNormalizeScope(b.scope);
+  if(scope === 'local' && embEnsureKeys(b) && pageId) saveBlocks(pageId);
   const rawItems = embItemList(b, pageId, scope);
   const periodOn = !!(b && b.periodBar);
   let items = periodOn ? embPeriodFilter(rawItems, embPeriodOf(b)) : rawItems;
@@ -3448,18 +3742,65 @@ function embedHTML(b, pageId){
           ${EMBED_VIEWS.map(x => `<button type="button" class="seg-btn${view === x.id ? ' on' : ''}" data-act="emb-view" data-emb="${b.id}" data-v="${x.id}" role="tab" aria-selected="${view === x.id}">${G(x.icon)}<span>${x.label}</span></button>`).join('')}
         </div>
         <button type="button" class="edb-add" data-act="emb-add" data-emb="${b.id}">${G('plus')}<span>추가</span></button>
+        ${scope === 'local' ? `<label class="tkt-prefix-wrap" title="새 티켓 키 접두사 (예: CAL · DEV · MKT)"><span class="tkt-prefix-lbl">KEY</span><input type="text" class="tkt-prefix-inp" data-emb-prefix="${b.id}" value="${escA(embKeyPrefixOf(b))}" maxlength="6" aria-label="티켓 키 접두사" autocomplete="off" spellcheck="false"></label>` : ''}
       </div>
       ${periodOn ? embPeriodBarHTML(b) : ''}
     </div>
     ${body}
   </div>`;
 }
+function embCardTicketTopHTML(b, it){
+  if(!embIsTicketItem(b, it)) return '';
+  const meta = embIssueTypeMeta(it.issueType);
+  const par = embParentOf(b, it);
+  let out = `<span class="tkt-chip tkt-t-${meta.color}" title="${escA(meta.label + (it.key ? ' · ' + it.key : ''))}">${G(meta.icon)}<span class="tkt-key">${esc(it.key || '')}</span></span>`;
+  if(par && par.key) out += `<span class="tkt-parent" title="상위 티켓 ${escA(par.title || '')}">↳ ${esc(par.key)}</span>`;
+  return out;
+}
+function embCardTicketFootHTML(b, it){
+  if(!embIsTicketItem(b, it)) return '';
+  const desc = String(it.description || '').trim();
+  const st = embSubStats(b, it.id);
+  const nC = Array.isArray(it.comments) ? it.comments.length : 0;
+  const labels = Array.isArray(it.labels) ? it.labels : [];
+  let out = '';
+  if(desc) out += `<span class="tkt-meta tkt-memo" title="메모 있음">${G('kw-note')}</span>`;
+  if(st.total) out += `<span class="tkt-meta tkt-subc" title="하위 티켓 ${st.done}/${st.total} 완료">${G('kw-subtask')}${st.done}/${st.total}</span>`;
+  if(nC) out += `<span class="tkt-meta tkt-cmt" title="코멘트 ${nC}개">💬 ${nC}</span>`;
+  if(labels.length){
+    out += labels.slice(0, 2).map(l => `<span class="tkt-lbl">${esc(l)}</span>`).join('');
+    if(labels.length > 2) out += `<span class="tkt-lbl more">+${labels.length - 2}</span>`;
+  }
+  return out ? `<div class="card-tkt-foot">${out}</div>` : '';
+}
+function embTableTicketHTML(b, it){
+  if(!embIsTicketItem(b, it)) return '';
+  const meta = embIssueTypeMeta(it.issueType);
+  const par = embParentOf(b, it);
+  const desc = String(it.description || '').trim();
+  const st = embSubStats(b, it.id);
+  const nC = Array.isArray(it.comments) ? it.comments.length : 0;
+  const labels = Array.isArray(it.labels) ? it.labels : [];
+  let bits = `<span class="tkt-chip tkt-t-${meta.color}" title="${escA(meta.label)}">${G(meta.icon)}<span class="tkt-key">${esc(it.key || '')}</span></span>`;
+  if(par && par.key) bits += `<span class="tkt-parent">↳ ${esc(par.key)}</span>`;
+  if(desc) bits += `<span class="tkt-meta tkt-memo" title="메모 있음">${G('kw-note')}</span>`;
+  if(st.total) bits += `<span class="tkt-meta tkt-subc" title="하위 티켓 ${st.done}/${st.total}">${G('kw-subtask')}${st.done}/${st.total}</span>`;
+  if(nC) bits += `<span class="tkt-meta tkt-cmt">💬 ${nC}</span>`;
+  if(labels.length){
+    bits += labels.slice(0, 2).map(l => `<span class="tkt-lbl">${esc(l)}</span>`).join('');
+    if(labels.length > 2) bits += `<span class="tkt-lbl more">+${labels.length - 2}</span>`;
+  }
+  return `<div class="tkt-tbl-badges">${bits}</div>`;
+}
 function embCardHTML(b, it){
   const si = STATUS_ORDER.indexOf(it.status);
   const st = STATUS[it.status] || STATUS.backlog;
   const pr = PRIORITY[it.priority] || PRIORITY.medium;
   const prog = it.progress || 0;
+  const tktTop = embCardTicketTopHTML(b, it);
+  const tktFoot = embCardTicketFootHTML(b, it);
   return `<article class="card emb-card" data-act="emb-open" data-emb="${b.id}" data-item="${escA(it.id)}" tabindex="0" role="button" aria-label="${escA(it.title || '제목 없음')}">
+    ${tktTop ? `<div class="card-tkt-top">${tktTop}</div>` : ''}
     <div class="card-top">
       <span class="prio c-${pr.color}" title="우선순위 ${pr.label}">${G('flag')}</span>
       <span class="card-title">${esc(it.title || '제목 없음')}</span>
@@ -3467,6 +3808,7 @@ function embCardHTML(b, it){
     ${(it.startDate || it.endDate) ? `<div class="card-meta"><span class="cm-item">${G('calendar')}${esc(embDateText(it))}</span></div>` : ''}
     ${it.ref === 'task' && it.tags && it.tags.length ? `<div class="card-tags">${it.tags.slice(0, 2).map(x => `<span class="tag sm">${esc(x)}</span>`).join('')}</div>` : ''}
     ${prog ? `<div class="card-prog"><div class="bar"><i class="c-${st.color}" style="width:${prog}%"></i></div><span>${prog}%</span></div>` : ''}
+    ${tktFoot}
     <div class="card-move">
       <button type="button" data-act="emb-move" data-emb="${b.id}" data-item="${escA(it.id)}" data-dir="-1" title="이전 단계" aria-label="이전 단계"${si <= 0 ? ' disabled' : ''}>${G('chevron-left')}</button>
       <button type="button" data-act="emb-move" data-emb="${b.id}" data-item="${escA(it.id)}" data-dir="1" title="다음 단계" aria-label="다음 단계"${si >= STATUS_ORDER.length - 1 ? ' disabled' : ''}>${G('chevron-right')}</button>
@@ -3562,7 +3904,7 @@ function embTableHTML(b, items, scope){
     const pr = PRIORITY[it.priority] || PRIORITY.medium;
     const prog = it.progress || 0;
     return `<tr class="etbl-row" data-act="emb-open" data-emb="${b.id}" data-item="${escA(it.id)}">
-      <td class="col-title"><div class="et-title"><span class="dot c-${st.color}"></span><span class="tt">${esc(it.title || '제목 없음')}</span></div></td>
+      <td class="col-title"><div class="et-title"><span class="dot c-${st.color}"></span><span class="tt">${esc(it.title || '제목 없음')}</span></div>${isLocal ? embTableTicketHTML(b, it) : ''}</td>
       <td><button type="button" class="pill c-${st.color}" data-act="emb-cycle" data-emb="${b.id}" data-item="${escA(it.id)}" title="클릭해서 상태 변경">${st.label}${G('repeat')}</button></td>
       <td><span class="prio-text c-${pr.color}">${G('flag')}${pr.label}</span></td>
       <td class="num">${it.startDate ? fmtMD(it.startDate) : '<span class="muted">—</span>'}</td>
@@ -3789,6 +4131,8 @@ function embDeleteLocalItem(pageId, blockId, itemId){
   const before = b.items.length;
   b.items = b.items.filter(x => x && x.id !== itemId);
   if(b.items.length === before) return false;
+  /* detach children so no ticket points at a deleted parent */
+  b.items.forEach(x => { if(x && x.parentId === itemId) x.parentId = null; });
   histFlush();
   saveBlocks(pageId); renderBlocks(pageId);
   return true;
@@ -3802,7 +4146,7 @@ function embAddItem(pageId, blockId, status, dateDS){
   const st = STATUS[status] ? status : 'backlog';
   if(scope === 'local'){
     if(!Array.isArray(b.items)) b.items = [];
-    const it = makeLocalItem({title:'새 항목', status: st, priority:'medium', startDate: ds, endDate: ds});
+    const it = makeLocalItem({title:'새 항목', status: st, priority:'medium', startDate: ds, endDate: ds, key: embNextTicketKey(b)});
     histFlush();
     b.items.push(it);
     saveBlocks(pageId); renderBlocks(pageId);
@@ -3832,7 +4176,7 @@ function embQuickAdd(pageId, blockId, ds, title){
   if(scope === 'local'){
     if(!Array.isArray(b.items)) b.items = [];
     histFlush();
-    b.items.push(makeLocalItem({title:v, status:'backlog', priority:'medium', startDate: date, endDate: date}));
+    b.items.push(makeLocalItem({title:v, status:'backlog', priority:'medium', startDate: date, endDate: date, key: embNextTicketKey(b)}));
     saveBlocks(pageId); renderBlocks(pageId);
     toast('항목을 추가했습니다');
     return true;
@@ -3846,32 +4190,108 @@ function embQuickAdd(pageId, blockId, ds, title){
   toast('일정을 추가했습니다');
   return true;
 }
-function openLocalItemModal(pageId, blockId, itemId){
+function openLocalItemModal(pageId, blockId, itemId, opts){
+  opts = opts || {};
   const loc = embBlockLoc(pageId, blockId); if(!loc) return;
-  const it = embLocalItem(loc.block, itemId); if(!it) return;
+  const b = loc.block;
+  const it = embLocalItem(b, itemId); if(!it) return;
+  if(embEnsureKeys(b)) saveBlocks(pageId);
   closeSlash(); closePopover();
-  S.embEdit = {pageId, blockId, itemId, confirmDel:false};
+  const prev = S.embEdit && S.embEdit.blockId === blockId ? S.embEdit : null;
+  const back = prev ? (Array.isArray(prev.back) ? prev.back.slice() : []) : [];
+  if(prev && prev.itemId && prev.itemId !== itemId && !opts.noPush) back.push(prev.itemId);
+  S.embEdit = {pageId, blockId, itemId, confirmDel:false, back};
+  const issueType = embIssueTypeOf(it);
+  const typeMeta = embIssueTypeMeta(issueType);
   const st = STATUS[it.status] ? it.status : 'backlog';
   const pr = PRIORITY[it.priority] ? it.priority : 'medium';
   let prog = parseInt(it.progress, 10); if(isNaN(prog)) prog = 0; prog = Math.max(0, Math.min(100, prog));
-  openModal(`<div class="modal" role="dialog" aria-modal="true" aria-label="항목 편집">
-    <div class="modal-head"><h3>항목 편집</h3><button type="button" class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
-    <div class="modal-body">
-      <div class="field" style="margin-top:0"><label for="embItemTitle">제목</label><input type="text" id="embItemTitle" class="inp" value="${escA(it.title || '')}" placeholder="항목 제목" autocomplete="off" enterkeyhint="done"></div>
-      <div class="field"><label>상태</label><div class="seg" id="embItemStatus">${STATUS_ORDER.map(x => `<button type="button" class="seg-btn${st === x ? ' on' : ''}" data-act="emb-modal-status" data-v="${x}"><span class="dot c-${STATUS[x].color}"></span>${STATUS[x].label}</button>`).join('')}</div></div>
-      <div class="field"><label>우선순위</label><div class="seg" id="embItemPrio">${PRIORITY_ORDER.map(x => `<button type="button" class="seg-btn${pr === x ? ' on' : ''}" data-act="emb-modal-prio" data-v="${x}"><span class="prio c-${PRIORITY[x].color}">${G('flag')}</span>${PRIORITY[x].label}</button>`).join('')}</div></div>
-      <div class="field" style="display:flex;gap:8px;">
-        <div style="flex:1;min-width:0;"><label for="embItemStart">시작일</label><input type="date" id="embItemStart" class="inp" value="${it.startDate || ''}"></div>
-        <div style="flex:1;min-width:0;"><label for="embItemEnd">마감일</label><input type="date" id="embItemEnd" class="inp" value="${it.endDate || ''}"></div>
+  const parent = embParentOf(b, it);
+  const kids = embChildrenOf(b, it.id);
+  const kst = embSubStats(b, it.id);
+  const labels = Array.isArray(it.labels) ? it.labels : [];
+  const comments = Array.isArray(it.comments) ? it.comments : [];
+  const parentOpts = `<option value="">— 상위 티켓 없음 —</option>` + (b.items || []).filter(x => x && x.id !== it.id && !embWouldCycle(b, it.id, x.id)).map(x => `<option value="${escA(x.id)}"${x.id === it.parentId ? ' selected' : ''}>${esc((x.key ? x.key + ' · ' : '') + (x.title || '제목 없음'))}</option>`).join('');
+  const subRows = kids.map(k => {
+    const kDone = k.status === 'done';
+    return `<li class="tkt-sub-row${kDone ? ' done' : ''}">
+      <button type="button" class="tkt-sub-chk${kDone ? ' on' : ''}" data-act="tkt-sub-toggle" data-emb="${b.id}" data-item="${escA(k.id)}" aria-label="하위 티켓 완료 토글" title="완료 토글">${kDone ? G('check') : ''}</button>
+      <span class="tkt-key tkt-sub-key">${esc(k.key || '')}</span>
+      <button type="button" class="tkt-sub-title" data-act="tkt-open" data-emb="${b.id}" data-item="${escA(k.id)}">${esc(k.title || '제목 없음')}</button>
+      <span class="dot c-${(STATUS[k.status] || STATUS.backlog).color}"></span>
+    </li>`;
+  }).join('');
+  const commentRows = comments.map(c => `<li class="tkt-comment" data-cid="${escA(c.id)}">
+      <div class="tkt-comment-head"><span class="tkt-comment-time">${esc(tktTimeText(c.createdAt))}</span><button type="button" class="icon-btn sm tkt-comment-del" data-act="tkt-comment-del" data-emb="${b.id}" data-item="${escA(it.id)}" data-cid="${escA(c.id)}" title="코멘트 삭제" aria-label="코멘트 삭제">${G('x')}</button></div>
+      <div class="tkt-comment-text">${esc(c.text)}</div>
+    </li>`).join('');
+  let backBtn = '';
+  if(back.length){
+    const bv = embLocalItem(b, back[back.length - 1]);
+    const bl = bv ? ((bv.key ? bv.key + ' ' : '') + (bv.title || '제목 없음')).trim() : '이전';
+    backBtn = `<button type="button" class="tkt-back-btn" data-act="tkt-back" title="이전 티켓으로 돌아가기">← ${esc(bl)}</button>`;
+  }
+  openModal(`<div class="modal ticket-modal" role="dialog" aria-modal="true" aria-label="티켓 편집">
+    <div class="modal-head tkt-head">
+      <div class="tkt-head-l">
+        ${backBtn}
+        <span class="tkt-chip tkt-t-${typeMeta.color}" title="${escA(typeMeta.label)}">${G(typeMeta.icon)}<span class="tkt-key">${esc(it.key || '')}</span></span>
+        ${parent && parent.key ? `<button type="button" class="tkt-parent tkt-parent-btn" data-act="tkt-open" data-emb="${b.id}" data-item="${escA(parent.id)}" title="상위 티켓 열기">↳ ${esc(parent.key)}</button>` : ''}
       </div>
-      <div class="field"><label for="embItemProg">진행률 (%)</label><input type="number" id="embItemProg" class="inp" min="0" max="100" step="5" value="${prog}" inputmode="numeric"></div>
+      <button type="button" class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button>
+    </div>
+    <div class="modal-body tkt-body">
+      <input type="text" id="embItemTitle" class="inp tkt-title-inp" value="${escA(it.title || '')}" placeholder="티켓 제목" autocomplete="off" enterkeyhint="done" aria-label="티켓 제목">
+      <div class="tkt-row">
+        <span class="tkt-lbl-cap">유형</span>
+        <div class="seg tkt-type-seg" id="embItemType">${ISSUE_TYPES.map(x => `<button type="button" class="seg-btn tkt-type-btn${issueType === x.id ? ' on' : ''}" data-act="emb-modal-type" data-v="${x.id}">${G(x.icon)}<span>${x.label}</span></button>`).join('')}</div>
+      </div>
+      <div class="tkt-grid">
+        <div class="field" style="margin-top:0"><label>상태</label><div class="seg" id="embItemStatus">${STATUS_ORDER.map(x => `<button type="button" class="seg-btn${st === x ? ' on' : ''}" data-act="emb-modal-status" data-v="${x}"><span class="dot c-${STATUS[x].color}"></span>${STATUS[x].label}</button>`).join('')}</div></div>
+        <div class="field" style="margin-top:0"><label>우선순위</label><div class="seg" id="embItemPrio">${PRIORITY_ORDER.map(x => `<button type="button" class="seg-btn${pr === x ? ' on' : ''}" data-act="emb-modal-prio" data-v="${x}"><span class="prio c-${PRIORITY[x].color}">${G('flag')}</span>${PRIORITY[x].label}</button>`).join('')}</div></div>
+      </div>
+      <div class="field"><label for="embItemDesc">설명 · 메모</label><textarea id="embItemDesc" class="inp tkt-desc" rows="4" placeholder="설명, 메모, 재현 방법 등을 자유롭게 적어 두세요">${esc(it.description || '')}</textarea></div>
+      <div class="tkt-grid">
+        <div class="field" style="margin-top:0"><label for="embItemParent">상위 티켓</label><select id="embItemParent" class="inp">${parentOpts}</select></div>
+        <div class="field" style="margin-top:0"><label for="embLabelInput">라벨</label>
+          <div class="tkt-labels" id="embItemLabels">${labels.map(l => `<span class="tkt-lbl">${esc(l)}<button type="button" class="tkt-lbl-x" data-act="tkt-label-del" data-emb="${b.id}" data-item="${escA(it.id)}" data-label="${escA(l)}" aria-label="${escA(l)} 라벨 삭제">×</button></span>`).join('')}<input type="text" id="embLabelInput" class="tkt-label-inp" placeholder="+ 라벨 입력 후 Enter" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="tkt-grid tkt-grid-3">
+        <div class="field" style="margin-top:0"><label for="embItemStart">시작일</label><input type="date" id="embItemStart" class="inp" value="${it.startDate || ''}"></div>
+        <div class="field" style="margin-top:0"><label for="embItemEnd">마감일</label><input type="date" id="embItemEnd" class="inp" value="${it.endDate || ''}"></div>
+        <div class="field" style="margin-top:0"><label for="embItemProg">진행률 (%)</label><input type="number" id="embItemProg" class="inp" min="0" max="100" step="5" value="${prog}" inputmode="numeric"></div>
+      </div>
+      <section class="tkt-sec tkt-subtasks">
+        <div class="tkt-sec-head">
+          <strong>하위 티켓</strong>
+          <span class="tkt-sub-count num">${kst.done}/${kst.total}</span>
+          <div class="tkt-sub-bar" aria-hidden="true"><i style="width:${kst.pct}%"></i></div>
+        </div>
+        ${kids.length ? `<ul class="tkt-sub-list">${subRows}</ul>` : '<div class="tkt-empty">하위 티켓이 없습니다.</div>'}
+        <div class="tkt-inline-add">${G('plus')}<input type="text" id="embSubAdd" class="tkt-sub-inp" placeholder="하위 티켓 추가 — 제목 입력 후 Enter" autocomplete="off"></div>
+      </section>
+      <section class="tkt-sec tkt-comments">
+        <div class="tkt-sec-head"><strong>코멘트</strong><span class="tkt-comment-count num">${comments.length}</span></div>
+        ${comments.length ? `<ul class="tkt-comment-list">${commentRows}</ul>` : '<div class="tkt-empty">아직 코멘트가 없습니다.</div>'}
+        <div class="tkt-comment-add">
+          <textarea id="embCommentInput" class="inp tkt-comment-inp" rows="2" placeholder="메모·진행 상황 남기기 (Enter 등록 · Shift+Enter 줄바꿈)"></textarea>
+          <button type="button" class="btn primary tkt-comment-btn" data-act="tkt-comment-add" data-emb="${b.id}" data-item="${escA(it.id)}">등록</button>
+        </div>
+      </section>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" id="embLocalDel" data-act="emb-local-del" style="margin-right:auto;color:var(--c-red-fg);border-color:transparent;background:var(--c-red-bg);">${G('trash')} 삭제</button>
       <button type="button" class="btn primary" data-act="close-modal">완료</button>
     </div>
   </div>`);
-  setTimeout(() => { const el = document.getElementById('embItemTitle'); if(el){ el.focus(); try{ el.select(); }catch(err){} } }, 40);
+  const focusId = opts.focus === 'sub' ? 'embSubAdd' : (opts.focus === 'comment' ? 'embCommentInput' : (opts.focus === 'label' ? 'embLabelInput' : (opts.focus === null ? '' : 'embItemTitle')));
+  if(focusId){
+    setTimeout(() => {
+      const el = document.getElementById(focusId);
+      if(el){ el.focus(); if(focusId === 'embItemTitle'){ try{ el.select(); }catch(err){} } }
+    }, 40);
+  }
 }
 
 /* ============================================================
@@ -9470,7 +9890,21 @@ function cloneBlockWithNewIds(block){
   const walk = (b) => {
     if(!b || typeof b !== 'object') return b;
     b.id = uid('b');
-    if(b.type === 'embed_db' && Array.isArray(b.items)) b.items.forEach(it => { if(it && it.id) it.id = uid('ei_'); });
+    if(b.type === 'embed_db' && Array.isArray(b.items)){
+      /* remap every item id first so parentId links stay inside the clone; comments get new ids too */
+      const idMap = {};
+      const newIds = b.items.map(it => {
+        const nid = uid('ei_');
+        if(it && it.id) idMap[it.id] = nid;
+        return nid;
+      });
+      b.items.forEach((it, i) => {
+        if(!it || typeof it !== 'object') return;
+        it.id = newIds[i] || uid('ei_');
+        if(it.parentId) it.parentId = idMap[it.parentId] || null;
+        if(Array.isArray(it.comments)) it.comments.forEach(c => { if(c && typeof c === 'object') c.id = uid('cm_'); });
+      });
+    }
     if(Array.isArray(b.columns)) b.columns.forEach(col => {
       if(!col || typeof col !== 'object') return;
       col.id = uid('col_');
@@ -9523,16 +9957,37 @@ function hasBlockClipboard(){
 }
 /* Put a recognisable, human-readable marker into the system clipboard so pasting can tell
    "internal block copy" apart from text copied in another app. Silent no-op in headless/stub envs. */
+const BLOCK_CLIP_FRESH_MS = 10 * 60 * 1000; /* a block copy stays "fresh" for 10 minutes while the user stays in this window */
+function blockClipNoteAway(){ S.blockClipAwayAt = Math.max(Date.now(), (Number(S.blockClipAt) || 0) + 1); }
+function blockClipNoteFocus(){ S.blockClipFocusAt = Date.now(); }
+/* True only for a user-initiated block copy/cut (not a raw storeBlockClipboard call) that is still fresh and
+   happened without the window being left since (blur / visibilitychange hidden). */
+function blockClipGuardActive(){
+  const at = Number(S.blockClipAt) || 0;
+  if(!at || !S.blockClipboard) return false;
+  if(Number(S.blockClipGuardAt) !== at) return false;
+  if(Date.now() - at > BLOCK_CLIP_FRESH_MS) return false;
+  if((Number(S.blockClipAwayAt) || 0) > at) return false;
+  return true;
+}
 function writeBlockClipboardToSystem(count){
   const marker = blockClipMarker(count);
   let ok = false;
   S._clipWritePending = Math.max(1, count || 1);
   try{ ok = !!(document.execCommand && document.execCommand('copy')); }catch(err){ ok = false; }
   S._clipWritePending = null;
-  if(!ok && typeof navigator !== 'undefined' && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
-    try{ const p = navigator.clipboard.writeText(marker); if(p && p.catch) p.catch(function(){}); }catch(err){}
-  }
-  return ok;
+  /* Always also use the async Clipboard API when present: it replaces the whole OS clipboard with the plain marker,
+     dropping any stale screenshot image item (files) that macOS Chrome/Safari may keep after execCommand text. */
+  let wrote = ok;
+  try{
+    if(typeof navigator !== 'undefined' && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      const p = navigator.clipboard.writeText(marker);
+      if(p && p.catch) p.catch(function(){});
+      wrote = true;
+    }
+  }catch(err){}
+  S.blockClipGuardAt = S.blockClipAt; /* the user copied/cut blocks in this window → internal paste outranks a stale image */
+  return wrote;
 }
 function blockClipboardPayloadFromSelection(){
   const cur = selectedBlockLoc();
@@ -9658,10 +10113,17 @@ function blockClipPasteFromEvent(e){
     try{ html = (cd.getData && cd.getData('text/html')) || ''; }catch(err){ html = ''; }
     try{ types = cd.types ? Array.prototype.slice.call(cd.types) : []; }catch(err){ types = []; }
   }
-  if(types.indexOf('Files') >= 0) return false; /* image / file paste handled elsewhere */
+  const hasFiles = types.indexOf('Files') >= 0 || !!(cd && cd.files && cd.files.length);
   const marker = isBlockClipMarker(rawTxt);
-  const sysEmpty = (!rawTxt && !html);
-  if(!marker && !sysEmpty) return false; /* real external text / HTML in the clipboard → default paste wins */
+  if(!marker){
+    if(hasFiles){
+      /* macOS Chrome/Safari can leave the previous screenshot image item in the OS clipboard after our marker write.
+         A block copy made just now in this window (no blur/visibility away since) beats that stale image. */
+      if(!blockClipGuardActive()) return false; /* real external image/file paste → handled elsewhere */
+    } else if(rawTxt || html){
+      return false; /* real external text / HTML in the clipboard → default paste wins */
+    }
+  }
   if(!syncBlockClipboardFromStorage()) return false;
   const editableOutside = !!(t && t.isContentEditable && !(t.closest && t.closest('#blocksList')));
   if(editableOutside) return false;
@@ -16609,6 +17071,57 @@ document.addEventListener('click', function(e){
       document.querySelectorAll('#embItemPrio .seg-btn').forEach(b => b.classList.toggle('on', b.dataset.v === it.priority));
       break;
     }
+    case 'emb-modal-type': {
+      const st = S.embEdit; if(!st) break;
+      if(!embSetIssueType(st.pageId, st.blockId, st.itemId, el.dataset.v)) break;
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:null});
+      break;
+    }
+    case 'tkt-open': {
+      const st = S.embEdit; if(!st) break;
+      const tgt = el.dataset.item || ''; if(!tgt) break;
+      const loc = embBlockLoc(st.pageId, st.blockId); if(!loc) break;
+      if(!embLocalItem(loc.block, tgt)) break;
+      openLocalItemModal(st.pageId, st.blockId, tgt, {focus:null});
+      break;
+    }
+    case 'tkt-back': {
+      const st = S.embEdit; if(!st) break;
+      const bk = Array.isArray(st.back) ? st.back.slice() : [];
+      if(!bk.length) break;
+      const pv = bk.pop();
+      const loc = embBlockLoc(st.pageId, st.blockId); if(!loc || !embLocalItem(loc.block, pv)){ break; }
+      st.back = bk;
+      openLocalItemModal(st.pageId, st.blockId, pv, {noPush:true, focus:null});
+      break;
+    }
+    case 'tkt-sub-toggle': {
+      const st = S.embEdit; if(!st) break;
+      embToggleSubtaskDone(st.pageId, st.blockId, el.dataset.item);
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:null});
+      break;
+    }
+    case 'tkt-label-del': {
+      const st = S.embEdit; if(!st) break;
+      embRemoveLabel(st.pageId, st.blockId, st.itemId, el.dataset.label || '');
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:null});
+      break;
+    }
+    case 'tkt-comment-add': {
+      const st = S.embEdit; if(!st) break;
+      const inp = document.getElementById('embCommentInput');
+      const v = inp ? String(inp.value || '').trim() : '';
+      if(!v) break;
+      embAddComment(st.pageId, st.blockId, st.itemId, v);
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:'comment'});
+      break;
+    }
+    case 'tkt-comment-del': {
+      const st = S.embEdit; if(!st) break;
+      embDeleteComment(st.pageId, st.blockId, st.itemId, el.dataset.cid || '');
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:null});
+      break;
+    }
     case 'emb-local-del': {
       const st = S.embEdit; if(!st) break;
       if(!st.confirmDel){
@@ -16679,6 +17192,11 @@ view.addEventListener('input', e => {
 });
 view.addEventListener('change', e => {
   const id = e.target.id;
+  if(e.target.classList && e.target.classList.contains('tkt-prefix-inp')){
+    const ppid = S.route.type === 'page' ? S.route.pageId : null;
+    if(ppid) embSetKeyPrefix(ppid, e.target.dataset ? e.target.dataset.embPrefix : '', e.target.value);
+    return;
+  }
   if(e.target.classList && e.target.classList.contains('code-lang')){
     const cpid = S.route.type === 'page' ? S.route.pageId : null;
     if(cpid) codeSetLang(cpid, e.target.dataset.codeLang || '', e.target.value);
@@ -16972,6 +17490,7 @@ document.addEventListener('copy', function(e){
       if(e && e.clipboardData && e.clipboardData.setData){
         e.clipboardData.setData('text/plain', tsv);
         e.preventDefault();
+        S.blockClipGuardAt = 0; /* the system clipboard now holds cell text, not a block marker */
         toast('셀 ' + stblSelCellCount(s) + '개 복사됨');
       }
       return;
@@ -16984,10 +17503,11 @@ document.addEventListener('copy', function(e){
   const cTag = ct && ct.tagName ? String(ct.tagName).toUpperCase() : '';
   const cEditOutside = !!(ct && ct.isContentEditable && !(ct.closest && ct.closest('#blocksList')));
   const cInField = cTag === 'INPUT' || cTag === 'TEXTAREA' || cTag === 'SELECT' || cEditOutside;
-  if(cInField || hasTextSelectionIn(e)) return;
+  if(cInField || hasTextSelectionIn(e)){ S.blockClipGuardAt = 0; return; } /* native text copy replaced the clipboard */
   const cData = blockClipboardPayloadFromSelection();
   if(!cData) return;
   const cN = storeBlockClipboard(cData);
+  S.blockClipGuardAt = S.blockClipAt;
   if(e && e.clipboardData && e.clipboardData.setData){
     try{ e.clipboardData.setData('text/plain', blockClipMarker(cN)); e.clipboardData.setData('text/html', ''); }catch(err){}
     e.preventDefault();
@@ -17010,6 +17530,10 @@ document.addEventListener('cut', function(e){
 /* Clipboard image paste (page view) + plain-text paste into blocks */
 document.addEventListener('paste', function(e){
   if(!S.route || S.route.type !== 'page') return;
+  /* Internal block clipboard is judged BEFORE image files: macOS Chrome/Safari can keep a previous screenshot
+     file item in the OS clipboard after execCommand('copy') wrote our marker. blockClipPasteFromEvent claims a
+     Files clipboard only when the marker text is there or a fresh in-window block copy has no away-since. */
+  if(blockClipPasteFromEvent(e)) return;
   const cd = e.clipboardData || window.clipboardData;
   const files = imageFilesFromClipboard(cd);
   if(files.length){
@@ -17017,8 +17541,6 @@ document.addEventListener('paste', function(e){
     addImagesToCurrentPage(files, {afterId: focusedBlockId()});
     return;
   }
-  /* Internal block clipboard (marker / empty system clipboard) → paste blocks; external text/HTML falls through */
-  if(blockClipPasteFromEvent(e)) return;
   const t = e.target;
   const inCell = !!(t && t.classList && t.classList.contains('stbl-cell'));
   const isBlkText = !!(t && t.classList && t.classList.contains('blk-text'));
@@ -17214,6 +17736,13 @@ modalRoot.addEventListener('input', e => {
     it.title = e.target.value;
     saveBlocks(st.pageId);
   }
+  if(e.target.id === 'embItemDesc'){
+    const st = S.embEdit; if(!st) return;
+    const loc = embBlockLoc(st.pageId, st.blockId); if(!loc) return;
+    const it = embLocalItem(loc.block, st.itemId); if(!it) return;
+    it.description = String(e.target.value == null ? '' : e.target.value);
+    saveBlocks(st.pageId);
+  }
 });
 modalRoot.addEventListener('keydown', e => {
   if(e.target.id !== 'gSearch') return;
@@ -17263,6 +17792,11 @@ modalRoot.addEventListener('change', e => {
     saveBlocks(st.pageId);
     renderBlocks(st.pageId);
   }
+  if(e.target.id === 'embItemParent'){
+    const st = S.embEdit; if(!st) return;
+    embSetParent(st.pageId, st.blockId, st.itemId, e.target.value || null);
+    openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:null});
+  }
 });
 modalRoot.addEventListener('keydown', e => {
   if(e.target.id !== 'setWsName') return;
@@ -17280,6 +17814,46 @@ modalRoot.addEventListener('keydown', e => {
   if(e.target.id !== 'embItemTitle') return;
   if(e.isComposing || e.keyCode === 229) return;
   if(e.key === 'Enter'){ e.preventDefault(); try{ e.target.blur(); }catch(err){} }
+});
+/* Ticket modal: inline subtask add · label add/remove · comment add */
+modalRoot.addEventListener('keydown', e => {
+  const t = e.target; if(!t) return;
+  if(e.isComposing || e.keyCode === 229) return;
+  const st = S.embEdit; if(!st) return;
+  if(t.id === 'embSubAdd'){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const v = String(t.value || '').trim(); if(!v) return;
+      embAddSubtask(st.pageId, st.blockId, st.itemId, v);
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:'sub'});
+    }
+    return;
+  }
+  if(t.id === 'embLabelInput'){
+    if(e.key === 'Enter' || e.key === ','){
+      e.preventDefault();
+      const v = String(t.value || '').replace(/,/g, '').trim(); if(!v) return;
+      embAddLabel(st.pageId, st.blockId, st.itemId, v);
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:'label'});
+    } else if(e.key === 'Backspace' && !t.value){
+      const loc = embBlockLoc(st.pageId, st.blockId);
+      const it = loc ? embLocalItem(loc.block, st.itemId) : null;
+      if(it && Array.isArray(it.labels) && it.labels.length){
+        embRemoveLabel(st.pageId, st.blockId, st.itemId, it.labels[it.labels.length - 1]);
+        openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:'label'});
+      }
+    }
+    return;
+  }
+  if(t.id === 'embCommentInput'){
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      const v = String(t.value || '').trim(); if(!v) return;
+      embAddComment(st.pageId, st.blockId, st.itemId, v);
+      openLocalItemModal(st.pageId, st.blockId, st.itemId, {noPush:true, focus:'comment'});
+    }
+    return;
+  }
 });
 
 /* Undo / Redo from the system edit menu / keyboard undo button (Safari beforeinput) */
@@ -17490,7 +18064,10 @@ function init(){
   }, 250));
   window.addEventListener('pagehide', () => { flushBlockSaves(); saveSession(); fsPersistTouch(); fsFlush(); gdFlush(); sbFlush(); });
   window.addEventListener('storage', onStorageEvent);
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ fsPersistTouch(); fsFlush(); gdFlush(); sbFlush(); } else { try{ snapshotMaybeAuto(); }catch(err){} try{ sbPoll(); }catch(err){} } });
+  /* leaving the window / tab after a block copy means the OS clipboard may now hold something from outside → internal wins only with the marker */
+  window.addEventListener('blur', () => { blockClipNoteAway(); });
+  window.addEventListener('focus', () => { blockClipNoteFocus(); });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ blockClipNoteAway(); fsPersistTouch(); fsFlush(); gdFlush(); sbFlush(); } else { blockClipNoteFocus(); try{ snapshotMaybeAuto(); }catch(err){} try{ sbPoll(); }catch(err){} } });
   try{ snapshotMaybeAuto(); }catch(err){}
   sbInit();
   fsInit();
@@ -17543,6 +18120,7 @@ window.__KW = {
   BLOCK_CLIP_KEY, blockClipMarker, isBlockClipMarker, storeBlockClipboard, loadBlockClipboardFromStorage, syncBlockClipboardFromStorage,
   hasBlockClipboard, blockClipboardPayloadFromSelection, isEmptyTextBlock, blockClipPasteFromEvent,
   modKeyOf, keyLetterOf, hasTextSelectionIn, isMacPlatform, shortcutLabel, nativePasteEventsAvailable,
+  BLOCK_CLIP_FRESH_MS, blockClipGuardActive, blockClipNoteAway, blockClipNoteFocus, writeBlockClipboardToSystem,
   sanitizeRichHTML, rtSafeHref, rtNormalizeHref, rtBlockHTML, rtHasFormatting, rtStoreHTML, rtApplyFormat, rtShortcut, rtShortcutLink, rtHideBar, rtCheckSelection, rtRootOf,
   rtOpenLinkPop, rtCloseLinkPop, rtLinkPopAct, rtAfterApply, rtHandleAction, rtEnsureLinkPop, rtEnsureBar, fmtState,
   mdInlineMatch, mdInlineApply, mdInlineTry, mdInlineToHTML, mdStripInline, mdParsePaste, parsedPasteToBlock, pasteBlocksFromMarkdown,
@@ -17557,6 +18135,11 @@ window.__KW = {
   kpiRowHTML, weekMonday, weekLabelText,
   embAddItem, embMoveItem, embCycleItem, embSetLocalStatus, embDeleteLocalItem, embOpenItem, embQuickAdd,
   openLocalItemModal, closeModal, embNormalizeView, embNormalizeScope, blockTypeLabel, ratio:0,
+  ISSUE_TYPES, ISSUE_TYPE_ORDER, ISSUE_TYPE_MAP, embIssueTypeOf, embIssueTypeMeta, embIsTicketItem,
+  embKeyPrefixOf, embEnsureKeys, embNextTicketKey, embSetKeyPrefix, embChildrenOf, embSubStats, embParentOf, embWouldCycle,
+  embSetParent, embAddSubtask, embToggleSubtaskDone, embSetIssueType, embSetDescription,
+  embAddLabel, embRemoveLabel, embAddComment, embDeleteComment, tktTimeText,
+  embCardTicketTopHTML, embCardTicketFootHTML, embTableTicketHTML,
   FS, fsSupported, fsStatusView, fsBadgeHTML, fsModalStatusHTML, fsRenderStatus, fsSetStatus, fsHHMM,
   fsNotifyLocalWrite, fsTouchLocal, fsPersistTouch, fsClearLocalDirty, fsGetLocalDirty,
   fsScheduleSave, fsFlush, fsWriteNow, fsSnapshotJSON, fsQueryPermission, fsRequestPermission,
