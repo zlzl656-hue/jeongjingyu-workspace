@@ -1270,6 +1270,111 @@ textarea.inp.tkt-comment-inp{ height:auto; min-height:54px; padding:8px 10px; li
   .tkt-comment-btn{ width:100%; }
   .tkt-comment-inp, .tkt-desc, .tkt-sub-inp, .tkt-label-inp{ font-size:16px; }
 }
+/* ---- Ticket description rich editor (Jira-style) ---- */
+.modal.ticket-modal.tkt-wide{ width:min(760px,100%); max-width:760px; max-height:88vh; display:flex; flex-direction:column; }
+.modal.ticket-modal.tkt-wide .tkt-body{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.tkt-desc-field{ margin-top:0; }
+.tkt-ed-wrap{ position:relative; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+.tkt-ed-wrap:focus-within{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.tkt-toolbar{ position:sticky; top:0; z-index:4; display:flex; align-items:center; gap:2px; flex-wrap:wrap; padding:5px 6px; background:var(--callout-bg); border-bottom:1px solid var(--line); border-radius:7px 7px 0 0; }
+.tkt-tblock-sel{ height:28px; padding:0 20px 0 8px; border:1px solid transparent; border-radius:5px; background-color:transparent; font-size:12.5px; font-weight:600; color:var(--text); cursor:pointer; outline:none; -webkit-appearance:none; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23787774' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 5px center; background-size:10px; }
+.tkt-tblock-sel:hover{ background-color:var(--hover); }
+.tkt-tb-btn{ display:inline-flex; align-items:center; justify-content:center; gap:1px; min-width:28px; height:28px; padding:0 5px; border-radius:5px; font-size:13px; font-weight:700; color:var(--text); line-height:1; }
+.tkt-tb-btn:hover{ background:var(--hover); }
+.tkt-tb-btn.on{ background:var(--blue-soft); color:var(--blue-text); }
+.tkt-tb-btn .glyph{ width:15px; height:15px; }
+.tkt-tb-btn b, .tkt-tb-btn i, .tkt-tb-btn u, .tkt-tb-btn s{ font-size:13.5px; }
+.tkt-tb-code{ font-family:var(--mono); font-size:10px; letter-spacing:-.02em; }
+.tkt-tb-a{ font-size:14px; font-weight:700; }
+.tkt-tb-caret{ font-size:8px; color:var(--muted); margin-left:1px; }
+.tkt-tb-sep{ width:1px; height:18px; margin:0 3px; background:var(--line); flex:0 0 1px; }
+.tkt-tb-btn.tkt-tb-hist .glyph{ width:14px; height:14px; }
+.tkt-ed{ position:relative; min-height:150px; max-height:460px; overflow-y:auto; padding:12px 14px 14px; font-size:14px; line-height:1.65; outline:none; word-break:keep-all; overflow-wrap:anywhere; }
+.tkt-ed.is-empty:before{ content:attr(data-placeholder); position:absolute; top:12px; left:14px; right:14px; color:var(--muted); pointer-events:none; font-size:13.5px; }
+.tkt-ed p{ margin:0 0 6px; min-height:1.2em; }
+.tkt-ed h2{ margin:6px 0 8px; font-size:20px; line-height:1.35; font-weight:700; letter-spacing:-.01em; }
+.tkt-ed h3{ margin:5px 0 7px; font-size:17px; line-height:1.4; font-weight:700; letter-spacing:-.01em; }
+.tkt-ed h4{ margin:4px 0 6px; font-size:15px; line-height:1.45; font-weight:700; }
+.tkt-ed ul, .tkt-ed ol{ margin:4px 0 8px; padding-left:22px; }
+.tkt-ed li{ margin:2px 0; }
+.tkt-ed blockquote{ margin:6px 0 8px; padding:6px 12px; border-left:3px solid var(--blue); border-radius:0 5px 5px 0; background:var(--callout-bg); color:var(--text); }
+.tkt-ed pre{ margin:6px 0 8px; padding:10px 12px; background:var(--callout-bg); border:1px solid var(--line); border-radius:6px; font-family:var(--mono); font-size:12.5px; line-height:1.55; white-space:pre-wrap; overflow-x:auto; }
+.tkt-ed code{ font-family:var(--mono); font-size:.9em; color:var(--c-red-fg); background:var(--callout-bg); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+.tkt-ed pre code{ color:var(--text); background:transparent; border:0; padding:0; font-size:12.5px; }
+.tkt-ed hr{ border:0; border-top:1px solid var(--line); margin:10px 0; }
+.tkt-ed table{ border-collapse:collapse; margin:8px 0; width:100%; table-layout:fixed; }
+.tkt-ed th, .tkt-ed td{ border:1px solid var(--line); padding:6px 8px; vertical-align:top; font-size:13px; min-width:36px; }
+.tkt-ed th{ background:var(--callout-bg); font-weight:700; text-align:left; }
+.tkt-ed img{ display:block; max-width:100%; height:auto; margin:6px 0; border-radius:6px; cursor:zoom-in; }
+.tkt-ed a{ color:var(--blue-text); text-decoration:underline; cursor:pointer; }
+.tkt-ed ul.tkt-checklist{ list-style:none; padding-left:2px; }
+.tkt-ed ul.tkt-checklist li{ position:relative; padding-left:24px; }
+.tkt-ed ul.tkt-checklist input[type="checkbox"]{ position:absolute; left:0; top:4px; width:16px; height:16px; margin:0; accent-color:var(--blue); cursor:pointer; }
+.tkt-ed li.tkt-done{ color:var(--muted); text-decoration:line-through; }
+.tkt-pop{ position:absolute; top:42px; left:8px; z-index:8; padding:10px 12px; background:var(--bg); border:1px solid var(--line); border-radius:9px; box-shadow:var(--shadow); }
+.tkt-pop[hidden]{ display:none; }
+.tkt-pop-title{ font-size:11px; font-weight:700; color:var(--muted); margin:2px 0 5px; }
+.tkt-swatches{ display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+.tkt-swatch{ min-width:28px; height:26px; padding:0 5px; border-radius:5px; border:1px solid var(--line); font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+.tkt-swatch:hover{ background:var(--hover); }
+.tkt-swatch.none{ color:var(--muted); font-size:11px; }
+.tkt-link-pop{ width:min(340px, calc(100% - 16px)); }
+.tkt-link-row{ display:flex; gap:6px; }
+.tkt-link-inp{ height:32px; flex:1; min-width:0; font-size:13px; }
+.tkt-link-btn{ height:32px; flex:0 0 auto; padding:0 12px; }
+.tkt-link-acts{ display:flex; gap:10px; margin-top:6px; }
+.tkt-link-mini{ font-size:12px; color:var(--muted); }
+.tkt-link-mini:hover{ color:var(--text); }
+.tkt-desc-legacy{ display:none !important; }
+/* ---- Sprints (ticket board) ---- */
+.tkt-sprint-btn{ display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 9px; border:1px solid var(--line); border-radius:6px; background:var(--bg); font-size:12px; font-weight:600; color:var(--text); white-space:nowrap; flex:0 0 auto; }
+.tkt-sprint-btn .glyph{ width:13px; height:13px; }
+.tkt-sprint-btn:hover{ background:var(--hover); }
+.tkt-sprint-btn.on{ border-color:var(--blue); background:var(--blue-soft); color:var(--blue-text); }
+.tkt-sprint-cur{ display:inline-flex; align-items:center; height:17px; padding:0 5px; border-radius:4px; background:var(--blue); color:#fff; font-size:10px; font-weight:700; letter-spacing:.02em; }
+.tkt-sprint{ display:inline-flex; align-items:center; height:18px; padding:0 5px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:.02em; background:var(--c-purple-bg); color:var(--c-purple-fg); white-space:nowrap; flex:0 0 auto; }
+.sprint-list{ display:flex; flex-direction:column; gap:10px; }
+.sprint-card{ border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--bg); }
+.sprint-card.s-active{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.sprint-card.s-completed{ opacity:.92; }
+.sprint-head{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.sprint-badge{ display:inline-flex; align-items:center; height:20px; padding:0 6px; border-radius:4px; background:var(--c-purple-bg); color:var(--c-purple-fg); font-size:11px; font-weight:800; letter-spacing:.02em; }
+.sprint-name{ font-size:14px; font-weight:700; letter-spacing:-.01em; }
+.sprint-st{ display:inline-flex; align-items:center; height:19px; padding:0 6px; border-radius:99px; font-size:10.5px; font-weight:700; }
+.sprint-st.chip-gray{ background:var(--c-gray-bg); color:var(--c-gray-fg); }
+.sprint-st.chip-blue{ background:var(--c-blue-bg); color:var(--c-blue-fg); }
+.sprint-st.chip-green{ background:var(--c-green-bg); color:var(--c-green-fg); }
+.sprint-dates{ font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.sprint-acts{ margin-left:auto; display:inline-flex; gap:5px; }
+.sprint-acts .btn{ height:26px; padding:0 9px; font-size:11.5px; border-radius:5px; }
+.sprint-goal{ margin-top:4px; font-size:12.5px; color:var(--muted); }
+.sprint-stats{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px; font-size:11.5px; color:var(--muted); }
+.sprint-stat b{ color:var(--text); font-weight:700; }
+.sprint-pct{ margin-left:auto; font-weight:800; color:var(--text); }
+.sprint-bar{ width:90px; height:5px; border-radius:3px; background:var(--hover); overflow:hidden; display:inline-block; }
+.sprint-bar i{ display:block; height:100%; background:var(--c-green-fg); border-radius:3px; }
+.sprint-carry{ margin-top:8px; padding:8px 10px; border-radius:6px; background:var(--callout-bg); border:1px dashed var(--line); }
+.sprint-carry-title{ font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:5px; }
+.sprint-carry-row{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.sprint-carry-row select.inp{ height:32px; flex:1; min-width:150px; font-size:12.5px; }
+.sprint-carry-row .btn{ height:32px; padding:0 10px; font-size:12px; }
+.sprint-tk-list{ list-style:none; margin:8px 0 0; padding:6px 0 0; display:flex; flex-direction:column; gap:1px; border-top:1px solid var(--line); }
+.sprint-tk-btn{ display:flex; align-items:center; gap:6px; width:100%; min-height:28px; padding:2px 4px; border-radius:5px; font-size:12.5px; text-align:left; }
+.sprint-tk-btn:hover{ background:var(--hover); }
+.sprint-tk-btn .tkt-key{ font-size:10.5px; font-weight:700; color:var(--muted); min-width:34px; }
+.sprint-tk-title{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sprint-tk-st{ font-size:11px; color:var(--muted); white-space:nowrap; }
+.sprint-tk.done .sprint-tk-title{ color:var(--muted); text-decoration:line-through; }
+.sprint-new-acts{ margin-top:8px; display:flex; justify-content:flex-end; }
+@media (max-width:560px){ .sprint-acts{ margin-left:0; width:100%; } .sprint-bar{ width:60px; } }
+@media (max-width:560px){
+  .modal-backdrop:has(.modal.ticket-modal){ padding-left:0; padding-right:0; }
+  .modal.ticket-modal.tkt-wide{ width:100%; max-width:100%; max-height:92vh; border-radius:10px 10px 0 0; }
+  .tkt-toolbar{ gap:1px; padding:4px; }
+  .tkt-tb-btn{ min-width:30px; height:30px; }
+  .tkt-tb-sep{ display:none; }
+  .tkt-ed{ font-size:16px; }
+}
 
 /* embed timeline */
 .etl-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
@@ -1866,6 +1971,26 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
 .pd-chip:hover{ background:var(--hover); color:var(--text); }
 .pd-chip.on{ background:var(--blue-soft); border-color:transparent; color:var(--blue-text); font-weight:700; }
 .edb-period-range{ margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* ---- embed_db ticket filter bar (local scope, all 5 views) ---- */
+.tkt-filter-bar{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding-top:4px; }
+.tkt-fsel{ display:inline-flex; align-items:center; gap:3px; height:28px; padding:0 4px 0 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); font-size:11.5px; color:var(--muted); }
+.tkt-fsel-cap{ font-weight:700; font-size:10.5px; color:var(--muted); white-space:nowrap; }
+select.tkt-filter-sel{ height:26px; border:0; background:transparent; outline:none; font-size:12px; font-weight:600; color:var(--text); cursor:pointer; max-width:128px; padding-right:2px; }
+.tkt-fsel:focus-within{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.tkt-fsel.on{ border-color:var(--blue); background:var(--blue-soft); }
+.tkt-fsel.on .tkt-fsel-cap{ color:var(--blue-text); }
+.tkt-fq-wrap{ display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); flex:1 1 140px; min-width:128px; max-width:220px; color:var(--muted); }
+.tkt-fq-wrap:focus-within{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.tkt-fq-wrap .glyph{ width:13px; height:13px; flex:0 0 13px; }
+.tkt-filter-q{ flex:1; min-width:0; height:24px; border:0; background:transparent; outline:none; font-size:12px; color:var(--text); }
+.tkt-freset{ height:28px; padding:0 9px; border-radius:6px; font-size:11.5px; font-weight:700; color:var(--blue-text); background:var(--blue-soft); white-space:nowrap; }
+.tkt-freset:hover{ filter:brightness(.97); }
+.tkt-fcount{ margin-left:auto; font-size:11.5px; font-weight:700; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.emb-hint.emb-filter-empty button{ color:var(--blue-text); font-weight:700; text-decoration:underline; }
+@media (max-width:640px){
+  .tkt-fcount{ margin-left:0; }
+  .tkt-fq-wrap{ max-width:none; flex-basis:160px; }
+}
 </style>
 </head>
 <body>
@@ -1920,6 +2045,12 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
   <symbol id="glyph-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
   <symbol id="glyph-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></symbol>
   <symbol id="glyph-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+  <symbol id="glyph-tkt-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="glyph-tkt-ol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></symbol>
+  <symbol id="glyph-tkt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="6" rx="1.2"/><path d="m4.2 7 1.1 1.1 2-2.2"/><rect x="3" y="14" width="6" height="6" rx="1.2"/><path d="M12 7h9M12 17h9"/></symbol>
+  <symbol id="glyph-tkt-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14"/><path d="M9 7h11M9 12h11M9 17h7"/></symbol>
+  <symbol id="glyph-tkt-codeblock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 10-2 2 2 2M15 10l2 2-2 2"/></symbol>
+  <symbol id="glyph-tkt-sprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H4z"/><path d="M8 16v4M16 16v4M8 9h8M8 12h5"/></symbol>
 </svg>
 <div id="app">
   <aside id="sidebar" aria-label="사이드바"></aside>
@@ -2296,6 +2427,2091 @@ function rtStoreHTML(b, rawHTML){
   const clean = sanitizeRichHTML(rawHTML);
   if(clean && rtHasFormatting(clean)) b.html = clean;
   else delete b.html;
+}
+
+/* ============================================================
+   Ticket description rich editor (Jira-style) — HTML model + sanitizer
+   Model: flat list of units (p · h2 · h3 · h4 · blockquote · pre · hr · table · ul/ol/check items)
+   Inline formatting is applied with run-based offsets so the same pure functions work in the
+   QuickJS tests and in the browser (selection offsets are read from / written to the DOM).
+   ============================================================ */
+const TKT_RICH_TAG = { H2:'h2', H3:'h3', H4:'h4', P:'p', DIV:'p', BR:'br', B:'b', STRONG:'b', I:'i', EM:'i', U:'u', S:'s', STRIKE:'s', DEL:'s', CODE:'code', PRE:'pre', BLOCKQUOTE:'blockquote', HR:'hr', UL:'ul', OL:'ol', LI:'li', INPUT:'input', A:'a', TABLE:'table', THEAD:'thead', TBODY:'tbody', TR:'tr', TH:'th', TD:'td', IMG:'img', SPAN:'span' };
+const TKT_RICH_DROP = { SCRIPT:1, STYLE:1, IFRAME:1, OBJECT:1, EMBED:1, TEMPLATE:1, NOSCRIPT:1, SVG:1, MATH:1, TITLE:1, TEXTAREA:1, SELECT:1, OPTION:1, FORM:1, BUTTON:1, VIDEO:1, AUDIO:1, CANVAS:1, PICTURE:1, LINK:1, META:1, BASE:1, SOURCE:1, TRACK:1, AREA:1, WBR:1, PARAM:1, COL:1 };
+const TKT_RICH_VOID = { br:1, hr:1, img:1, input:1 };
+const TKT_EDITOR_MAX_UNDO = 80;
+
+function tktSafeImgSrc(raw){
+  const s = String(raw == null ? '' : raw).trim();
+  if(!s) return '';
+  if(/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s.replace(/\s+/g, '');
+  if(/^https:\/\/[^\s"'<>`\\]+$/i.test(s)) return s;
+  return '';
+}
+function tktSpanClassOfAttrs(attrs){
+  /* reuse the block editor palette: class rt-fg- / rt-bg- tokens and rgb() style values from the same palette only */
+  let fg = '', bg = '';
+  const cls = rtAttrValue(attrs, 'class');
+  if(cls){
+    cls.split(/\s+/).forEach(tok => {
+      const m = /^rt-(fg|bg)-([a-z]+)$/.exec(tok);
+      if(m && RT_COLORS.indexOf(m[2]) >= 0){ if(m[1] === 'fg') fg = m[2]; else bg = m[2]; }
+    });
+  }
+  const style = rtAttrValue(attrs, 'style');
+  if(style){
+    if(!fg) fg = rtColorFromStyle(style, 'fg');
+    if(!bg) bg = rtColorFromStyle(style, 'bg');
+  }
+  const parts = [];
+  if(fg) parts.push('rt-fg-' + fg);
+  if(bg) parts.push('rt-bg-' + bg);
+  return parts.join(' ');
+}
+function sanitizeTicketRichHTML(html){
+  const src = String(html == null ? '' : html);
+  if(!src) return '';
+  let out = '';
+  const stack = [];
+  let skipTag = null, skipDepth = 0;
+  let i = 0;
+  const len = src.length;
+  const closeTo = (idx) => {
+    while(stack.length > idx){
+      const t = stack.pop();
+      if(t) out += '</' + t + '>';
+    }
+  };
+  while(i < len){
+    const lt = src.indexOf('<', i);
+    if(lt < 0){ if(!skipTag) out += src.slice(i); break; }
+    if(lt > i && !skipTag) out += src.slice(i, lt);
+    if(src.substr(lt, 4) === '<!--'){ const e = src.indexOf('-->', lt + 4); i = e < 0 ? len : e + 3; continue; }
+    if(src.substr(lt, 2) === '<!'){ const e = src.indexOf('>', lt + 2); i = e < 0 ? len : e + 1; continue; }
+    const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/.exec(src.slice(lt, (function(){ const g = src.indexOf('>', lt); return g < 0 ? len : Math.min(g + 1, lt + 6000000); })()));
+    if(!m){ if(!skipTag) out += '&lt;'; i = lt + 1; continue; }
+    const closing = m[1] === '/';
+    const name = m[2].toUpperCase();
+    const attrs = m[3] || '';
+    const selfClose = /\/\s*$/.test(attrs);
+    i = lt + m[0].length;
+    if(skipTag){
+      if(name === skipTag){
+        if(closing) skipDepth--;
+        else if(!selfClose) skipDepth++;
+        if(skipDepth <= 0){ skipTag = null; skipDepth = 0; }
+      }
+      continue;
+    }
+    if(TKT_RICH_DROP[name]){
+      if(!closing && !selfClose){
+        if(name === 'SCRIPT' || name === 'STYLE'){
+          const re = new RegExp('</' + name + '\\s*>', 'i');
+          const mm = re.exec(src.slice(i));
+          i = mm ? i + mm.index + mm[0].length : len;
+        } else {
+          skipTag = name; skipDepth = 1;
+        }
+      }
+      continue;
+    }
+    if(name === 'BR'){ if(!closing) out += '<br>'; continue; }
+    if(name === 'HR'){ if(!closing) out += '<hr>'; continue; }
+    if(name === 'IMG'){
+      if(closing) continue;
+      const s = tktSafeImgSrc(rtAttrValue(attrs, 'src'));
+      if(s){
+        const alt = rtAttrValue(attrs, 'alt') || '';
+        out += '<img src="' + escA(s) + '"' + (alt ? ' alt="' + escA(alt) + '"' : '') + '>';
+      }
+      continue;
+    }
+    if(name === 'INPUT'){
+      if(closing) continue;
+      const typ = String(rtAttrValue(attrs, 'type') || '').toLowerCase();
+      if(typ !== 'checkbox') continue;
+      const checked = /(^|\s)checked(\s|=|\/|$)/i.test(attrs);
+      out += '<input type="checkbox"' + (checked ? ' checked' : '') + '>';
+      continue;
+    }
+    const outTag = TKT_RICH_TAG[name];
+    if(!outTag) continue; /* unknown tag: dropped, its text content stays */
+    if(!closing){
+      if(selfClose){ continue; }
+      if(name === 'SPAN'){
+        const cls = tktSpanClassOfAttrs(attrs);
+        if(cls){ out += '<span class="' + cls + '">'; stack.push('span'); }
+        else stack.push(null);
+      } else if(name === 'A'){
+        const href = rtSafeHref(rtAttrValue(attrs, 'href'));
+        if(href){ out += '<a href="' + escA(href) + '" target="_blank" rel="noopener noreferrer">'; stack.push('a'); }
+        else stack.push(null);
+      } else if(name === 'UL'){
+        const chk = /(^|\s)tkt-checklist(\s|$)/i.test(rtAttrValue(attrs, 'class') || '');
+        out += chk ? '<ul class="tkt-checklist">' : '<ul>';
+        stack.push('ul');
+      } else if(name === 'LI'){
+        const done = /(^|\s)tkt-done(\s|$)/i.test(rtAttrValue(attrs, 'class') || '');
+        out += done ? '<li class="tkt-done">' : '<li>';
+        stack.push('li');
+      } else {
+        out += '<' + outTag + '>';
+        stack.push(outTag);
+      }
+    } else {
+      let idx = -1;
+      for(let k = stack.length - 1; k >= 0; k--){
+        const t = stack[k];
+        if(t && t === outTag){ idx = k; break; }
+      }
+      if(idx >= 0) closeTo(idx);
+    }
+  }
+  closeTo(0);
+  out = out.replace(/\u200B/g, '');
+  out = out.replace(/<br>\s*(<\/(?:p|h2|h3|h4|li|blockquote)>)/gi, '$1');
+  out = out.replace(/(?:<br>\s*)+$/, '');
+  out = out.replace(/<p>\s*<\/p>/gi, '<p></p>');
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(/<(b|i|u|s|code)><\/\1>/g, '');
+    out = out.replace(/<span class="rt-(?:fg|bg)-[a-z]+"><\/span>/g, '');
+    out = out.replace(/<a href="[^"]*" target="_blank" rel="noopener noreferrer"><\/a>/g, '');
+  } while(out !== prev);
+  return out;
+}
+
+/* ---- tiny HTML tree parser (for the sanitized ticket HTML) ---- */
+function tktEscText(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function tktDecodeText(s){ return String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); }
+function tktParseAttrs(raw){
+  const out = {};
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let m;
+  while((m = re.exec(String(raw || '')))){
+    const k = m[1].toLowerCase();
+    let v = m[2] != null ? m[2] : (m[3] != null ? m[3] : (m[4] != null ? m[4] : ''));
+    v = tktDecodeText(v);
+    if(k === 'class') v = v.replace(/[^A-Za-z0-9_\- ]/g, '');
+    if(k === 'href' || k === 'src' || k === 'style') v = v.replace(/\s+/g, ' ').trim();
+    out[k] = v;
+  }
+  return out;
+}
+function tktParseNodes(html){
+  const src = String(html == null ? '' : html);
+  const root = {t:'el', tag:'#root', attrs:{}, children:[]};
+  const stack = [root];
+  let i = 0; const len = src.length;
+  const pushText = (txt) => {
+    if(!txt) return;
+    const parent = stack[stack.length - 1];
+    const dec = tktDecodeText(txt);
+    const last = parent.children[parent.children.length - 1];
+    if(last && last.t === 'text') last.text += dec;
+    else parent.children.push({t:'text', text: dec});
+  };
+  while(i < len){
+    const lt = src.indexOf('<', i);
+    if(lt < 0){ pushText(src.slice(i)); break; }
+    if(lt > i) pushText(src.slice(i, lt));
+    if(src.substr(lt, 4) === '<!--'){ const e = src.indexOf('-->', lt + 4); i = e < 0 ? len : e + 3; continue; }
+    const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/.exec(src.slice(lt, (function(){ const g = src.indexOf('>', lt); return g < 0 ? len : Math.min(g + 1, lt + 6000000); })()));
+    if(!m){ pushText('<'); i = lt + 1; continue; }
+    i = lt + m[0].length;
+    const closing = m[1] === '/';
+    let tag = m[2].toLowerCase();
+    if(tag === 'strong') tag = 'b';
+    else if(tag === 'em') tag = 'i';
+    else if(tag === 'strike' || tag === 'del') tag = 's';
+    else if(tag === 'div') tag = 'p';
+    const attrs = tktParseAttrs(m[3] || '');
+    if(closing){
+      for(let k = stack.length - 1; k > 0; k--){ if(stack[k].tag === tag){ stack.length = k; break; } }
+      continue;
+    }
+    const node = {t:'el', tag: tag, attrs: attrs, children: []};
+    stack[stack.length - 1].children.push(node);
+    const selfClose = /\/\s*$/.test(m[3] || '');
+    if(!TKT_RICH_VOID[tag] && !selfClose) stack.push(node);
+  }
+  return root.children;
+}
+
+/* ---- units (top-level blocks; each list item is its own unit) ---- */
+function tktInlineText(nodes){
+  let s = '';
+  for(const n of (nodes || [])){
+    if(!n) continue;
+    if(n.t === 'text'){ s += n.text; continue; }
+    if(n.t !== 'el') continue;
+    if(n.tag === 'br') s += '\n';
+    else if(n.tag === 'img' || n.tag === 'input') s += '';
+    else s += tktInlineText(n.children);
+  }
+  return s;
+}
+function tktTableText(node){
+  if(!node) return '';
+  const rows = [];
+  const walk = (n) => {
+    if(!n || n.t !== 'el') return;
+    if(n.tag === 'tr'){
+      const cells = (n.children || []).filter(c => c && c.t === 'el' && (c.tag === 'td' || c.tag === 'th')).map(c => tktInlineText(c.children).replace(/\n/g, ' '));
+      rows.push(cells.join('\t'));
+      return;
+    }
+    for(const c of (n.children || [])) walk(c);
+  };
+  walk(node);
+  return rows.join('\n');
+}
+function tktPreContent(children){
+  const els = (children || []).filter(c => !(c.t === 'text' && !String(c.text || '').trim()));
+  if(els.length === 1 && els[0].t === 'el' && els[0].tag === 'code') return els[0].children || [];
+  return children || [];
+}
+function tktUnits(html){
+  const nodes = tktParseNodes(html);
+  const units = [];
+  let pend = [];
+  const pushInline = () => { if(pend.length){ units.push({k:'p', c: pend}); pend = []; } };
+  for(const n of nodes){
+    if(n.t === 'text'){ pend.push(n); continue; }
+    if(n.t !== 'el') continue;
+    const tag = n.tag;
+    if(tag === 'p' || tag === 'h2' || tag === 'h3' || tag === 'h4' || tag === 'blockquote' || tag === 'pre'){
+      pushInline();
+      if(tag === 'pre') units.push({k:'pre', c: tktPreContent(n.children)});
+      else units.push({k: tag, c: n.children});
+      continue;
+    }
+    if(tag === 'ul' || tag === 'ol'){
+      pushInline();
+      const isCheck = tag === 'ul' && /(^|\s)tkt-checklist(\s|$)/i.test((n.attrs && n.attrs.class) || '');
+      for(const li of (n.children || [])){
+        if(li.t !== 'el' || li.tag !== 'li') continue;
+        let checked = /(^|\s)tkt-done(\s|$)/i.test((li.attrs && li.attrs.class) || '');
+        const content = [];
+        for(const ch of (li.children || [])){
+          if(ch.t === 'el' && ch.tag === 'input'){
+            if(ch.attrs && ('checked' in ch.attrs)) checked = true;
+            continue;
+          }
+          content.push(ch);
+        }
+        units.push({k: isCheck ? 'check' : tag, c: content, checked: isCheck ? !!checked : false});
+      }
+      continue;
+    }
+    if(tag === 'hr'){ pushInline(); units.push({k:'hr', c:[]}); continue; }
+    if(tag === 'table'){ pushInline(); units.push({k:'table', node: n, c:[]}); continue; }
+    pend.push(n);
+  }
+  pushInline();
+  return units;
+}
+function tktSerializeInline(nodes){
+  let out = '';
+  for(const n of (nodes || [])){
+    if(!n) continue;
+    if(n.t === 'text'){ out += tktEscText(n.text); continue; }
+    if(n.t !== 'el') continue;
+    const tag = n.tag;
+    if(tag === 'br'){ out += '<br>'; continue; }
+    if(tag === 'img'){
+      const src = tktSafeImgSrc(n.attrs && n.attrs.src);
+      if(!src) continue;
+      const alt = (n.attrs && n.attrs.alt) || '';
+      out += '<img src="' + escA(src) + '"' + (alt ? ' alt="' + escA(alt) + '"' : '') + '>';
+      continue;
+    }
+    if(tag === 'input'){
+      const checked = !!(n.attrs && ('checked' in n.attrs) && (n.attrs.checked === true || n.attrs.checked === '' || n.attrs.checked === 'checked'));
+      out += '<input type="checkbox"' + (checked ? ' checked' : '') + '>';
+      continue;
+    }
+    if(tag === 'a'){
+      const href = rtSafeHref(n.attrs && n.attrs.href);
+      if(!href){ out += tktSerializeInline(n.children); continue; }
+      out += '<a href="' + escA(href) + '" target="_blank" rel="noopener noreferrer">' + tktSerializeInline(n.children) + '</a>';
+      continue;
+    }
+    if(tag === 'span'){
+      const cls = String((n.attrs && n.attrs.class) || '').split(/\s+/).filter(c => /^rt-(fg|bg)-[a-z]+$/.test(c)).join(' ');
+      if(!cls){ out += tktSerializeInline(n.children); continue; }
+      out += '<span class="' + escA(cls) + '">' + tktSerializeInline(n.children) + '</span>';
+      continue;
+    }
+    out += '<' + tag + '>' + tktSerializeInline(n.children) + '</' + tag + '>';
+  }
+  return out;
+}
+function tktUnitsToHTML(units){
+  let out = '';
+  let list = null;
+  const flush = () => {
+    if(!list) return;
+    const tag = list.k === 'ol' ? 'ol' : 'ul';
+    const cls = list.k === 'check' ? ' class="tkt-checklist"' : '';
+    let inner = '';
+    for(const u of list.items){
+      const doneCls = (list.k === 'check' && u.checked) ? ' class="tkt-done"' : '';
+      const box = list.k === 'check' ? ('<input type="checkbox"' + (u.checked ? ' checked' : '') + '>') : '';
+      inner += '<li' + doneCls + '>' + box + tktSerializeInline(u.c) + '</li>';
+    }
+    out += '<' + tag + cls + '>' + inner + '</' + tag + '>';
+    list = null;
+  };
+  for(const u of (units || [])){
+    if(!u) continue;
+    if(u.k === 'ul' || u.k === 'ol' || u.k === 'check'){
+      if(list && list.k === u.k) list.items.push(u);
+      else { flush(); list = {k: u.k, items: [u]}; }
+      continue;
+    }
+    flush();
+    if(u.k === 'hr'){ out += '<hr>'; continue; }
+    if(u.k === 'table'){ out += tktSerializeInline([u.node]); continue; }
+    if(u.k === 'pre'){ out += '<pre><code>' + tktSerializeInline(u.c) + '</code></pre>'; continue; }
+    out += '<' + u.k + '>' + tktSerializeInline(u.c) + '</' + u.k + '>';
+  }
+  flush();
+  return out;
+}
+function tktUnitText(u){
+  if(!u) return '';
+  if(u.k === 'pre') return tktInlineText(u.c);
+  if(u.k === 'hr') return '';
+  if(u.k === 'table') return tktTableText(u.node);
+  return tktInlineText(u.c);
+}
+function tktHTMLToPlain(html){
+  const units = tktUnits(sanitizeTicketRichHTML(html));
+  const lines = [];
+  for(const u of units){
+    if(u.k === 'hr') continue;
+    if(u.k === 'table'){ const t = tktTableText(u.node); if(t) lines.push(t); continue; }
+    let t = tktUnitText(u);
+    if(u.k === 'check') t = (u.checked ? '[x] ' : '[ ] ') + t;
+    lines.push(t);
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/[\u200B]/g, '').trim();
+}
+function tktHTMLHasContent(html){
+  const clean = sanitizeTicketRichHTML(html);
+  if(!clean) return false;
+  let found = false;
+  const walk = (nodes) => {
+    if(found) return;
+    for(const n of (nodes || [])){
+      if(!n) continue;
+      if(n.t === 'text'){ if(String(n.text || '').replace(/[\s\u200B\u00a0]+/g, '')) { found = true; return; } continue; }
+      if(n.t !== 'el') continue;
+      if(n.tag === 'img'){ found = true; return; }
+      if(n.tag === 'input'){ found = true; return; }
+      if(n.tag === 'hr'){ found = true; return; }
+      if(n.tag === 'table'){ found = true; return; }
+      walk(n.children);
+    }
+  };
+  walk(tktParseNodes(clean));
+  return found;
+}
+function tktDescInitialHTML(it){
+  if(!it) return '';
+  if(typeof it.descriptionHTML === 'string' && it.descriptionHTML.trim()){
+    const c = sanitizeTicketRichHTML(it.descriptionHTML);
+    if(c) return c;
+  }
+  const plain = String(it.description == null ? '' : it.description);
+  if(!plain) return '';
+  const lines = plain.replace(/\r\n?/g, '\n').split('\n');
+  return lines.map(l => '<p>' + esc(l) + '</p>').join('');
+}
+function tktApplyDescHTML(it, html){
+  if(!it) return '';
+  const clean = sanitizeTicketRichHTML(html);
+  if(tktHTMLHasContent(clean)){
+    it.descriptionHTML = clean;
+    it.description = tktHTMLToPlain(clean);
+  } else {
+    delete it.descriptionHTML;
+    it.description = '';
+  }
+  return clean;
+}
+function tktDescHasContent(it){
+  if(!it) return false;
+  if(String(it.description || '').trim()) return true;
+  return tktHTMLHasContent(it.descriptionHTML);
+}
+
+/* ---- inline run model ---- */
+function tktDescOfEl(n){
+  if(n.tag === 'a') return {tag:'a', attrs:{href: (n.attrs && n.attrs.href) || ''}};
+  if(n.tag === 'span'){
+    const cls = String((n.attrs && n.attrs.class) || '').split(/\s+/).filter(c => /^rt-(fg|bg)-[a-z]+$/.test(c)).join(' ');
+    return {tag:'span', attrs:{class: cls}};
+  }
+  return {tag: n.tag, attrs:{}};
+}
+function tktDescSame(a, b){
+  if(!a || !b) return false;
+  return a.tag === b.tag && (a.attrs.class || '') === (b.attrs.class || '') && (a.attrs.href || '') === (b.attrs.href || '');
+}
+function tktDescToEl(desc){
+  if(desc.tag === 'a') return {t:'el', tag:'a', attrs:{href: desc.attrs.href || ''}, children:[]};
+  if(desc.tag === 'span') return {t:'el', tag:'span', attrs:{class: desc.attrs.class || ''}, children:[]};
+  return {t:'el', tag: desc.tag, attrs:{}, children:[]};
+}
+function tktFlattenInline(nodes, fmts, out){
+  for(const n of (nodes || [])){
+    if(!n) continue;
+    if(n.t === 'text'){ if(n.text) out.push({leaf: n, fmts: fmts.slice()}); continue; }
+    if(n.t !== 'el') continue;
+    const tag = n.tag;
+    if(tag === 'br' || tag === 'img' || tag === 'input'){ out.push({leaf: n, fmts: fmts.slice()}); continue; }
+    if(tag === 'p'){
+      out.push({leaf:{t:'el', tag:'br', attrs:{}, children:[]}, fmts: fmts.slice()});
+      tktFlattenInline(n.children, fmts, out);
+      continue;
+    }
+    fmts.push(tktDescOfEl(n));
+    tktFlattenInline(n.children, fmts, out);
+    fmts.pop();
+  }
+}
+function tktRunsOfUnit(u){ const out = []; tktFlattenInline((u && u.c) || [], [], out); return out; }
+function tktRunLen(run){
+  const lf = run && run.leaf;
+  if(!lf) return 0;
+  if(lf.t === 'text') return lf.text.length;
+  if(lf.t === 'el'){
+    if(lf.tag === 'br') return 1;
+    if(lf.tag === 'img' || lf.tag === 'input') return 0;
+  }
+  return 0;
+}
+function tktRunsLen(runs){ let n = 0; for(const r of (runs || [])) n += tktRunLen(r); return n; }
+function tktRunsToNodes(runs){
+  const rootChildren = [];
+  const stack = [];
+  for(const run of (runs || [])){
+    const fmts = run.fmts || [];
+    let common = 0;
+    while(common < stack.length && common < fmts.length && tktDescSame(stack[common].desc, fmts[common])) common++;
+    while(stack.length > common) stack.pop();
+    for(let i = common; i < fmts.length; i++){
+      const el = tktDescToEl(fmts[i]);
+      const host0 = stack.length ? stack[stack.length - 1].node.children : rootChildren;
+      host0.push(el);
+      stack.push({desc: fmts[i], node: el});
+    }
+    const host = stack.length ? stack[stack.length - 1].node.children : rootChildren;
+    const leaf = run.leaf;
+    if(!leaf) continue;
+    if(leaf.t === 'text'){
+      const last = host[host.length - 1];
+      if(last && last.t === 'text') last.text += leaf.text;
+      else host.push({t:'text', text: leaf.text});
+    } else host.push(leaf);
+  }
+  return rootChildren;
+}
+function tktSplitRuns(runs, at){
+  const left = [], right = [];
+  let pos = 0;
+  for(const run of (runs || [])){
+    const len = tktRunLen(run);
+    if(pos + len <= at){ left.push(run); }
+    else if(pos >= at){ right.push(run); }
+    else {
+      const cut = at - pos;
+      const lf = run.leaf;
+      if(lf.t === 'text'){
+        left.push({leaf:{t:'text', text: lf.text.slice(0, cut)}, fmts: run.fmts.slice()});
+        right.push({leaf:{t:'text', text: lf.text.slice(cut)}, fmts: run.fmts.slice()});
+      } else if(cut > 0) left.push(run); else right.push(run);
+    }
+    pos += len;
+  }
+  return [left, right];
+}
+function tktSliceRuns(runs, from, to){
+  const p1 = tktSplitRuns(runs, from);
+  const p2 = tktSplitRuns(p1[1], to - from);
+  return {before: p1[0], mid: p2[0], after: p2[1]};
+}
+function tktInlinePred(kind){
+  switch(kind){
+    case 'bold': return (f) => f && f.tag === 'b';
+    case 'italic': return (f) => f && f.tag === 'i';
+    case 'underline': return (f) => f && f.tag === 'u';
+    case 'strike': return (f) => f && f.tag === 's';
+    case 'code': return (f) => f && f.tag === 'code';
+    case 'link': return (f) => f && f.tag === 'a';
+    case 'fg': return (f) => f && f.tag === 'span' && /(^|\s)rt-fg-/.test((f.attrs && f.attrs.class) || '');
+    case 'bg': return (f) => f && f.tag === 'span' && /(^|\s)rt-bg-/.test((f.attrs && f.attrs.class) || '');
+    case 'clear': return (f) => f && (f.tag === 'b' || f.tag === 'i' || f.tag === 'u' || f.tag === 's' || f.tag === 'code' || f.tag === 'span' || f.tag === 'a');
+  }
+  return null;
+}
+function tktDescFor(kind, value){
+  if(kind === 'bold') return {tag:'b', attrs:{}};
+  if(kind === 'italic') return {tag:'i', attrs:{}};
+  if(kind === 'underline') return {tag:'u', attrs:{}};
+  if(kind === 'strike') return {tag:'s', attrs:{}};
+  if(kind === 'code') return {tag:'code', attrs:{}};
+  if(kind === 'fg' || kind === 'bg'){
+    const c = RT_COLORS.indexOf(value) >= 0 ? value : '';
+    if(!c) return null;
+    return {tag:'span', attrs:{class: 'rt-' + kind + '-' + c}};
+  }
+  if(kind === 'link'){
+    const href = rtNormalizeHref(value) || rtSafeHref(value);
+    if(!href) return null;
+    return {tag:'a', attrs:{href: href}};
+  }
+  return null;
+}
+function tktApplyInlineRuns(runs, from, to, kind, value){
+  const total = tktRunsLen(runs);
+  from = Math.max(0, Math.min(total, from));
+  to = Math.max(0, Math.min(total, to));
+  if(from > to){ const t = from; from = to; to = t; }
+  const pred = tktInlinePred(kind);
+  if(!pred) return {runs: runs, changed: false};
+  const part = tktSliceRuns(runs, from, to);
+  const textRuns = part.mid.filter(r => r.leaf && r.leaf.t === 'text' && r.leaf.text.length > 0);
+  if(!textRuns.length) return {runs: runs, changed: false};
+  let changed = false;
+  const removeOnly = kind === 'clear' || ((kind === 'fg' || kind === 'bg' || kind === 'link') && !value);
+  if(removeOnly){
+    for(const r of part.mid){
+      if(!r.leaf || r.leaf.t !== 'text') continue;
+      const nf = r.fmts.filter(f => !pred(f));
+      if(nf.length !== r.fmts.length){ r.fmts = nf; changed = true; }
+    }
+  } else {
+    const allOn = textRuns.every(r => r.fmts.some(pred));
+    if(allOn){
+      for(const r of part.mid){
+        if(!r.leaf || r.leaf.t !== 'text') continue;
+        r.fmts = r.fmts.filter(f => !pred(f));
+      }
+      changed = true;
+    } else {
+      const desc = tktDescFor(kind, value);
+      if(!desc) return {runs: runs, changed: false};
+      for(const r of part.mid){
+        if(!r.leaf || r.leaf.t !== 'text' || !r.leaf.text.length) continue;
+        r.fmts = r.fmts.filter(f => !pred(f)).concat([desc]);
+      }
+      changed = true;
+    }
+  }
+  if(!changed) return {runs: runs, changed: false};
+  return {runs: part.before.concat(part.mid, part.after), changed: true};
+}
+
+/* ---- unit helpers & block operations ---- */
+function tktUnitLen(u){
+  if(!u) return 0;
+  if(u.k === 'hr' || u.k === 'table') return 0;
+  return tktRunsLen(tktRunsOfUnit(u));
+}
+function tktSelNorm(sel, units){
+  if(!sel || !sel.start || !sel.end || !units || !units.length) return null;
+  const clampPt = (p) => {
+    let u = parseInt(p && p.u, 10); if(isNaN(u)) u = 0;
+    u = Math.max(0, Math.min(units.length - 1, u));
+    let o = parseInt(p && p.o, 10); if(isNaN(o) || o < 0) o = 0;
+    o = Math.min(tktUnitLen(units[u]), o);
+    return {u: u, o: o};
+  };
+  let s = clampPt(sel.start), e = clampPt(sel.end);
+  if(s.u > e.u || (s.u === e.u && s.o > e.o)){ const t = s; s = e; e = t; }
+  return {start: s, end: e};
+}
+function tktPreToInline(c){
+  const out = [];
+  const walk = (nodes) => {
+    for(const n of (nodes || [])){
+      if(!n) continue;
+      if(n.t === 'text'){
+        const parts = String(n.text).split('\n');
+        for(let i = 0; i < parts.length; i++){
+          if(i > 0) out.push({t:'el', tag:'br', attrs:{}, children:[]});
+          if(parts[i]) out.push({t:'text', text: parts[i]});
+        }
+      } else if(n.t === 'el'){
+        if(n.tag === 'br') out.push({t:'el', tag:'br', attrs:{}, children:[]});
+        else if(n.tag === 'img' || n.tag === 'input') out.push(n);
+        else walk(n.children);
+      }
+    }
+  };
+  walk(c);
+  return out;
+}
+function tktUnitToKind(u, target){
+  if(!u) return {k: target === 'pre' ? 'pre' : target, c: []};
+  if(target === 'pre'){
+    if(u.k === 'pre') return u;
+    const txt = tktUnitText(u);
+    return {k:'pre', c: txt ? [{t:'text', text: txt}] : []};
+  }
+  let c = u.c || [];
+  if(u.k === 'pre') c = tktPreToInline(c);
+  if(target === 'ul' || target === 'ol' || target === 'check') return {k: target, c: c, checked: false};
+  return {k: target, c: c};
+}
+function tktBlockType(html, sel, target){
+  const units = tktUnits(html);
+  if(!units.length) units.push({k:'p', c:[]});
+  const s = tktSelNorm(sel, units) || {start:{u:0,o:0}, end:{u:0,o:0}};
+  let u1 = s.start.u, u2 = s.end.u;
+  if(u2 > u1 && s.end.o === 0) u2 = u2 - 1;
+  if(u2 < u1) u2 = u1;
+  const supported = [];
+  for(let i = u1; i <= u2; i++){ const u = units[i]; if(u && u.k !== 'hr' && u.k !== 'table') supported.push(i); }
+  if(!supported.length) return {html: tktUnitsToHTML(units), sel: s, changed: false};
+  const allTarget = supported.every(i => units[i].k === target);
+  if(target === 'p' && supported.every(i => units[i].k === 'p')) return {html: tktUnitsToHTML(units), sel: s, changed: false};
+  const to = allTarget ? 'p' : target;
+  for(const i of supported) units[i] = tktUnitToKind(units[i], to);
+  const outHtml = tktUnitsToHTML(units);
+  const lastU = Math.min(units.length - 1, s.end.u);
+  const outSel = {start:{u: s.start.u, o: Math.min(tktUnitLen(units[s.start.u]), s.start.o)}, end:{u: lastU, o: Math.min(tktUnitLen(units[lastU]), s.end.o)}};
+  return {html: outHtml, sel: outSel, changed: true, target: to};
+}
+function tktInsertHR(html, sel){
+  const units = tktUnits(html);
+  const s = units.length ? (tktSelNorm(sel, units) || {start:{u: units.length - 1, o: 0}, end:{u: units.length - 1, o: 0}}) : {start:{u:0,o:0}, end:{u:0,o:0}};
+  const idx = units.length ? s.start.u : 0;
+  if(!units.length || (units[idx] && units[idx].k === 'p' && tktUnitLen(units[idx]) === 0)){
+    units.splice(idx, units.length ? 1 : 0, {k:'hr', c:[]}, {k:'p', c:[]});
+    return {html: tktUnitsToHTML(units), sel:{start:{u: idx + 1, o: 0}, end:{u: idx + 1, o: 0}}, changed: true};
+  }
+  units.splice(idx + 1, 0, {k:'hr', c:[]}, {k:'p', c:[]});
+  return {html: tktUnitsToHTML(units), sel:{start:{u: idx + 2, o: 0}, end:{u: idx + 2, o: 0}}, changed: true};
+}
+function tktMakeTableNode(){
+  const cell = (tag) => ({t:'el', tag: tag, attrs:{}, children:[]});
+  const row = (tag) => ({t:'el', tag:'tr', attrs:{}, children:[cell(tag), cell(tag), cell(tag)]});
+  return {t:'el', tag:'table', attrs:{}, children:[
+    {t:'el', tag:'thead', attrs:{}, children:[row('th')]},
+    {t:'el', tag:'tbody', attrs:{}, children:[row('td'), row('td')]}
+  ]};
+}
+function tktInsertTable(html, sel){
+  const units = tktUnits(html);
+  let idx = -1;
+  const s = units.length ? tktSelNorm(sel, units) : null;
+  if(s) idx = s.start.u;
+  const at = idx + 1;
+  units.splice(at, 0, {k:'table', node: tktMakeTableNode(), c:[]}, {k:'p', c:[]});
+  return {html: tktUnitsToHTML(units), sel:{start:{u: at, o: 0}, end:{u: at, o: 0}}, changed: true};
+}
+function tktInsertImage(html, sel, src, alt){
+  const ssrc = tktSafeImgSrc(src);
+  if(!ssrc) return {html: html, sel: sel || null, changed: false};
+  const units = tktUnits(html);
+  if(!units.length) units.push({k:'p', c:[]});
+  const img = {t:'el', tag:'img', attrs:{src: ssrc, alt: alt || ''}, children:[]};
+  const s = tktSelNorm(sel, units);
+  let idx = s ? s.start.u : units.length - 1;
+  let imgIdx;
+  if(units[idx] && units[idx].k === 'p' && tktUnitLen(units[idx]) === 0){
+    units[idx] = {k:'p', c:[img]};
+    imgIdx = idx;
+  } else {
+    units.splice(idx + 1, 0, {k:'p', c:[img]});
+    imgIdx = idx + 1;
+  }
+  units.splice(imgIdx + 1, 0, {k:'p', c:[]});
+  return {html: tktUnitsToHTML(units), sel:{start:{u: imgIdx + 1, o: 0}, end:{u: imgIdx + 1, o: 0}}, changed: true};
+}
+function tktToggleCheck(html, unitIdx, checked){
+  const units = tktUnits(html);
+  const u = units[unitIdx];
+  if(!u || u.k !== 'check') return {html: html, changed: false};
+  const next = (checked === undefined || checked === null) ? !u.checked : !!checked;
+  if(next === u.checked) return {html: tktUnitsToHTML(units), changed: false, checked: u.checked};
+  u.checked = next;
+  return {html: tktUnitsToHTML(units), changed: true, checked: next};
+}
+function tktMdShortcut(html, sel, key){
+  const units = tktUnits(html);
+  const s = tktSelNorm(sel, units);
+  if(!s || s.start.u !== s.end.u || s.start.o !== s.end.o) return {html: html, sel: s, changed: false};
+  const idx = s.start.u;
+  const u = units[idx];
+  if(!u || u.k === 'hr' || u.k === 'table') return {html: html, sel: s, changed: false};
+  const isSpace = (key === ' ' || key === 'Space' || key === 'Spacebar');
+  const isEnter = (key === 'Enter');
+  if(!isSpace && !isEnter) return {html: html, sel: s, changed: false};
+  const text = tktUnitText(u);
+  let pre = text.slice(0, s.start.o).replace(/\u00a0/g, ' ');
+  const restText = text.slice(s.start.o);
+  if(pre.length > 1 && pre.charAt(pre.length - 1) === ' ') pre = pre.slice(0, -1);
+  let target = '';
+  if(pre === '---' && restText.trim() === '') target = 'hr';
+  else if(pre === '```') target = 'pre';
+  else if(isEnter) return {html: html, sel: s, changed: false};
+  else if(pre === '#') target = 'h2';
+  else if(pre === '##') target = 'h3';
+  else if(pre === '###') target = 'h4';
+  else if(pre === '-' || pre === '*' || pre === '+') target = 'ul';
+  else if(pre === '[]' || pre === '[ ]') target = 'check';
+  else if(pre === '>') target = 'blockquote';
+  else if(/^\d{1,3}\.$/.test(pre)) target = 'ol';
+  if(!target) return {html: html, sel: s, changed: false};
+  const runs = tktRunsOfUnit(u);
+  const rest = tktSplitRuns(runs, s.start.o)[1];
+  if(target === 'hr'){
+    units.splice(idx, 1, {k:'hr', c:[]}, {k:'p', c:[]});
+    return {html: tktUnitsToHTML(units), sel:{start:{u: idx + 1, o: 0}, end:{u: idx + 1, o: 0}}, changed: true, type:'hr'};
+  }
+  let nu;
+  if(target === 'pre'){
+    nu = {k:'pre', c:[{t:'text', text: tktInlineText(tktRunsToNodes(rest))}]};
+  } else if(target === 'ul' || target === 'ol' || target === 'check'){
+    nu = {k: target, c: tktRunsToNodes(rest), checked: false};
+  } else {
+    nu = {k: target, c: tktRunsToNodes(rest)};
+  }
+  units[idx] = nu;
+  return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true, type: target};
+}
+function tktMdInlineMatch(prefix){
+  if(!prefix) return null;
+  const nl = prefix.lastIndexOf('\n');
+  const seg = nl >= 0 ? prefix.slice(nl + 1) : prefix;
+  const base = prefix.length - seg.length;
+  let m;
+  if((m = /\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*$/.exec(seg))) return {kind:'bold', content: m[1], raw: m[0], start: base + m.index, end: base + m.index + m[0].length};
+  if((m = /~~([^\s~](?:[^~\n]*[^\s~])?)~~$/.exec(seg))) return {kind:'strike', content: m[1], raw: m[0], start: base + m.index, end: base + m.index + m[0].length};
+  if((m = /`([^\s`](?:[^`\n]*[^\s`])?)`$/.exec(seg))){
+    const prev = seg.charAt(m.index - 1);
+    if(prev !== '`') return {kind:'code', content: m[1], raw: m[0], start: base + m.index, end: base + m.index + m[0].length};
+  }
+  if((m = /\*([^\s*](?:[^*\n]*[^\s*])?)\*$/.exec(seg))){
+    const prev = seg.charAt(m.index - 1);
+    if(prev !== '*') return {kind:'italic', content: m[1], raw: m[0], start: base + m.index, end: base + m.index + m[0].length};
+  }
+  return null;
+}
+function tktMdInline(html, sel){
+  const units = tktUnits(html);
+  const s = tktSelNorm(sel, units);
+  if(!s || s.start.u !== s.end.u || s.start.o !== s.end.o) return {html: html, sel: s, changed: false};
+  const idx = s.start.u;
+  const u = units[idx];
+  if(!u || u.k === 'hr' || u.k === 'table' || u.k === 'pre') return {html: html, sel: s, changed: false};
+  const text = tktUnitText(u);
+  const m = tktMdInlineMatch(text.slice(0, s.start.o));
+  if(!m) return {html: html, sel: s, changed: false};
+  const desc = tktDescFor(m.kind, '');
+  if(!desc) return {html: html, sel: s, changed: false};
+  const runs = tktRunsOfUnit(u);
+  const p1 = tktSplitRuns(runs, m.start);
+  const p2 = tktSplitRuns(p1[1], m.end - m.start);
+  let baseFmts = [];
+  for(const r of p2[0]){ if(r.leaf && r.leaf.t === 'text' && r.leaf.text.length){ baseFmts = r.fmts.filter(f => f.tag !== 'code' && f.tag !== 'a'); break; } }
+  const wrapped = baseFmts.concat([desc]);
+  const newRuns = p1[0].concat([{leaf:{t:'text', text: m.content}, fmts: wrapped}], p2[1]);
+  units[idx] = Object.assign({}, u, {c: tktRunsToNodes(newRuns)});
+  const no = m.start + m.content.length;
+  return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: no}, end:{u: idx, o: no}}, changed: true, kind: m.kind};
+}
+function tktEnter(html, sel){
+  const units = tktUnits(html);
+  const s = tktSelNorm(sel, units);
+  if(!s || s.start.u !== s.end.u || s.start.o !== s.end.o) return {html: html, sel: s, changed: false};
+  const idx = s.start.u;
+  const u = units[idx];
+  if(!u) return {html: html, sel: s, changed: false};
+  const k = u.k;
+  if(!(k === 'check' || k === 'ul' || k === 'ol' || k === 'h2' || k === 'h3' || k === 'h4' || k === 'blockquote')) return {html: html, sel: s, changed: false};
+  const runs = tktRunsOfUnit(u);
+  const p = tktSplitRuns(runs, s.start.o);
+  const beforeText = tktInlineText(tktRunsToNodes(p[0]));
+  const afterText = tktInlineText(tktRunsToNodes(p[1]));
+  if(k === 'check' || k === 'ul' || k === 'ol'){
+    if(!beforeText.length && !afterText.length){
+      units[idx] = {k:'p', c:[]};
+      return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true, type:'exit'};
+    }
+    units[idx] = Object.assign({}, u, {c: tktRunsToNodes(p[0])});
+    units.splice(idx + 1, 0, {k: k, c: tktRunsToNodes(p[1]), checked: false});
+    return {html: tktUnitsToHTML(units), sel:{start:{u: idx + 1, o: 0}, end:{u: idx + 1, o: 0}}, changed: true, type:'newitem'};
+  }
+  units[idx] = Object.assign({}, u, {c: tktRunsToNodes(p[0])});
+  units.splice(idx + 1, 0, {k:'p', c: tktRunsToNodes(p[1])});
+  return {html: tktUnitsToHTML(units), sel:{start:{u: idx + 1, o: 0}, end:{u: idx + 1, o: 0}}, changed: true, type:'newline'};
+}
+function tktBackspace(html, sel){
+  const units = tktUnits(html);
+  const s = tktSelNorm(sel, units);
+  if(!s || s.start.u !== s.end.u || s.start.o !== s.end.o || s.start.o !== 0) return {html: html, sel: s, changed: false};
+  const idx = s.start.u;
+  const u = units[idx];
+  if(!u) return {html: html, sel: s, changed: false};
+  const k = u.k;
+  if(!(k === 'check' || k === 'ul' || k === 'ol' || k === 'h2' || k === 'h3' || k === 'h4' || k === 'blockquote')) return {html: html, sel: s, changed: false};
+  if(tktUnitText(u).length) return {html: html, sel: s, changed: false};
+  units[idx] = {k:'p', c:[]};
+  return {html: tktUnitsToHTML(units), sel:{start:{u: idx, o: 0}, end:{u: idx, o: 0}}, changed: true};
+}
+function tktRichFormat(html, sel, action, value){
+  const src = String(html == null ? '' : html);
+  const act = String(action == null ? '' : action);
+  try {
+    if(act === 'p' || act === 'h2' || act === 'h3' || act === 'h4' || act === 'blockquote' || act === 'ul' || act === 'ol' || act === 'check' || act === 'codeblock'){
+      const target = act === 'codeblock' ? 'pre' : act;
+      return tktBlockType(src, sel, target);
+    }
+    if(act === 'hr') return tktInsertHR(src, sel);
+    if(act === 'table') return tktInsertTable(src, sel);
+    let units = tktUnits(src);
+    if(!units.length) units = [{k:'p', c:[]}];
+    const s = tktSelNorm(sel, units) || {start:{u:0,o:0}, end:{u:0,o:0}};
+    if(act === 'bold' || act === 'italic' || act === 'underline' || act === 'strike' || act === 'code' || act === 'fg' || act === 'bg' || act === 'link' || act === 'clear'){
+      const collapsed = (s.start.u === s.end.u && s.start.o === s.end.o);
+      if(collapsed){
+        if(act === 'link'){
+          const href = rtNormalizeHref(value);
+          const u = units[s.start.u];
+          if(href && u && u.k !== 'hr' && u.k !== 'table' && u.k !== 'pre'){
+            const runs = tktRunsOfUnit(u);
+            const parts = tktSplitRuns(runs, s.start.o);
+            const newRuns = parts[0].concat([{leaf:{t:'text', text: href}, fmts:[{tag:'a', attrs:{href: href}}]}], parts[1]);
+            units[s.start.u] = Object.assign({}, u, {c: tktRunsToNodes(newRuns)});
+            const no = s.start.o + href.length;
+            return {html: tktUnitsToHTML(units), sel:{start:{u: s.start.u, o: no}, end:{u: s.start.u, o: no}}, changed: true};
+          }
+        }
+        return {html: tktUnitsToHTML(units), sel: s, changed: false};
+      }
+      let changed = false;
+      const newUnits = units.slice();
+      for(let ui = s.start.u; ui <= s.end.u; ui++){
+        const u = units[ui];
+        if(!u || u.k === 'hr' || u.k === 'table' || u.k === 'pre') continue;
+        const from = (ui === s.start.u) ? s.start.o : 0;
+        const to = (ui === s.end.u) ? s.end.o : tktUnitLen(u);
+        if(from >= to) continue;
+        const runs = tktRunsOfUnit(u);
+        const res = tktApplyInlineRuns(runs, from, to, act, value);
+        if(res.changed){
+          newUnits[ui] = Object.assign({}, u, {c: tktRunsToNodes(res.runs)});
+          changed = true;
+        }
+      }
+      return {html: tktUnitsToHTML(newUnits), sel: s, changed: changed};
+    }
+    return {html: src, sel: s, changed: false};
+  } catch(err){
+    return {html: src, sel: sel, changed: false, error: String(err && err.message || err)};
+  }
+}
+function tktStateAt(html, sel){
+  const units = tktUnits(html);
+  const out = {block:'p', list:'', fmts:{bold:false, italic:false, underline:false, strike:false, code:false, fg:false, bg:false, link:false}, linkHref:''};
+  if(!units.length) return out;
+  const s = tktSelNorm(sel, units) || {start:{u:0,o:0}, end:{u:0,o:0}};
+  const u = units[s.start.u];
+  if(!u) return out;
+  if(u.k === 'ul' || u.k === 'ol' || u.k === 'check'){ out.list = u.k; out.block = 'p'; }
+  else out.block = u.k;
+  const runs = tktRunsOfUnit(u);
+  let pos = 0;
+  const hitRuns = [];
+  const sameUnit = s.start.u === s.end.u;
+  const hasRange = sameUnit && (s.end.o > s.start.o);
+  for(const r of runs){
+    const len = tktRunLen(r);
+    if(len > 0){
+      const rs = pos, re = pos + len;
+      if(hasRange){ if(rs >= s.start.o && re <= s.end.o) hitRuns.push(r); }
+      else if(s.start.o >= rs && s.start.o < re) hitRuns.push(r);
+      else if(s.start.o === re && !hitRuns.length) hitRuns.push(r);
+    }
+    pos += len;
+  }
+  if(!hitRuns.length && runs.length && !hasRange){
+    // caret at the very end (or an empty block): use the nearest text run if any
+    for(const r of runs){ if(r.leaf && r.leaf.t === 'text' && r.leaf.text.length){ hitRuns.length = 0; hitRuns.push(r); } }
+  }
+  const someAll = (pred) => hitRuns.length > 0 && hitRuns.every(r => r.fmts.some(pred));
+  out.fmts.bold = someAll(tktInlinePred('bold'));
+  out.fmts.italic = someAll(tktInlinePred('italic'));
+  out.fmts.underline = someAll(tktInlinePred('underline'));
+  out.fmts.strike = someAll(tktInlinePred('strike'));
+  out.fmts.code = someAll(tktInlinePred('code'));
+  out.fmts.fg = someAll(tktInlinePred('fg'));
+  out.fmts.bg = someAll(tktInlinePred('bg'));
+  out.fmts.link = someAll(tktInlinePred('link'));
+  if(out.fmts.link){
+    for(const r of hitRuns){ const a = r.fmts.filter(f => f.tag === 'a')[0]; if(a){ out.linkHref = a.attrs.href || ''; break; } }
+  }
+  return out;
+}
+
+/* ============================================================
+   Ticket description editor — browser wiring (contenteditable + toolbar)
+   ============================================================ */
+let tktSelRaf = 0;
+let tktBusy = false;
+
+function tktEditorEl(){
+  try{ return document.getElementById('embItemDescEditor'); }catch(err){ return null; }
+}
+function tktDomHTMLOf(html){
+  let h = sanitizeTicketRichHTML(html);
+  const hasBlock = /<(?:p|h2|h3|h4|blockquote|pre|ul|ol|hr|table|div)(?:\s|>)/i.test(h);
+  if(!h || !hasBlock) return '<p><br></p>';
+  /* empty block elements need a <br> so the caret has somewhere to sit in contenteditable */
+  h = h.replace(/<p><\/p>/gi, '<p><br></p>');
+  h = h.replace(/<h([234])><\/h\1>/gi, '<h$1><br></h$1>');
+  h = h.replace(/<blockquote><\/blockquote>/gi, '<blockquote><br></blockquote>');
+  h = h.replace(/<pre><code><\/code><\/pre>/gi, '<pre><code><br></code></pre>');
+  return h;
+}
+function tktToolbarHTML(){
+  const btn = (fmt, label, title, extra) => {
+    extra = extra || {};
+    return `<button type="button" class="tkt-tb-btn${extra.cls ? ' ' + extra.cls : ''}" data-act="tkt-fmt" data-fmt="${fmt}" title="${escA(title)}" aria-label="${escA(title)}"${extra.pop ? ' aria-haspopup="true" aria-expanded="false"' : ''}>${label}</button>`;
+  };
+  return `<div class="tkt-toolbar" id="tktToolbar" role="toolbar" aria-label="티켓 설명 서식">
+    <select class="tkt-tblock-sel" id="tktBlockSel" title="텍스트 스타일" aria-label="텍스트 스타일">
+      <option value="p">본문</option>
+      <option value="h2">제목 1</option>
+      <option value="h3">제목 2</option>
+      <option value="h4">제목 3</option>
+    </select>
+    <span class="tkt-tb-sep" aria-hidden="true"></span>
+    ${btn('bold', '<b>B</b>', '굵게 (⌘B / Ctrl+B)')}
+    ${btn('italic', '<i>I</i>', '기울임 (⌘I / Ctrl+I)')}
+    ${btn('underline', '<u>U</u>', '밑줄 (⌘U / Ctrl+U)')}
+    ${btn('strike', '<s>S</s>', '취소선 (⌘⇧X)')}
+    ${btn('code', '<span class="tkt-tb-code">&lt;/&gt;</span>', '인라인 코드 (⌘E)')}
+    ${btn('color', '<span class="tkt-tb-a">A</span><span class="tkt-tb-caret" aria-hidden="true">▾</span>', '글자색 · 형광펜', {cls:'tkt-tb-color', pop:true})}
+    <span class="tkt-tb-sep" aria-hidden="true"></span>
+    ${btn('ul', G('list'), '글머리 기호 목록')}
+    ${btn('ol', G('tkt-ol'), '번호 매기기 목록')}
+    ${btn('check', G('tkt-check'), '체크리스트')}
+    ${btn('blockquote', G('tkt-quote'), '인용')}
+    ${btn('codeblock', G('tkt-codeblock'), '코드 블록')}
+    ${btn('hr', G('minus'), '구분선')}
+    ${btn('table', G('kw-table'), '표 삽입 (3×3)')}
+    ${btn('link', G('link'), '링크 (⌘K / Ctrl+K)', {pop:true})}
+    ${btn('image', G('image'), '이미지 첨부')}
+    <span class="tkt-tb-sep" aria-hidden="true"></span>
+    ${btn('undo', G('rotate-ccw'), '실행 취소 (⌘Z / Ctrl+Z)', {cls:'tkt-tb-hist'})}
+    ${btn('redo', G('tkt-redo'), '다시 실행 (⌘⇧Z / Ctrl+Y)', {cls:'tkt-tb-hist'})}
+  </div>`;
+}
+function tktColorPopHTML(){
+  const sw = (which) => {
+    const none = which === 'fg'
+      ? '<button type="button" class="tkt-swatch none" data-act="tkt-color" data-which="fg" data-v="" title="기본 글씨색" aria-label="기본 글씨색">기본</button>'
+      : '<button type="button" class="tkt-swatch none" data-act="tkt-color" data-which="bg" data-v="" title="형광펜 없음" aria-label="형광펜 없음">없음</button>';
+    return none + RT_COLORS.map(c => {
+      const lab = RT_COLOR_LABELS[c] || c;
+      if(which === 'fg') return '<button type="button" class="tkt-swatch fg" data-act="tkt-color" data-which="fg" data-v="' + c + '" title="' + escA(lab) + ' 글씨색" aria-label="' + escA(lab) + ' 글씨색"><span style="color:var(--rt-' + c + '-fg)">A</span></button>';
+      return '<button type="button" class="tkt-swatch bg" data-act="tkt-color" data-which="bg" data-v="' + c + '" title="' + escA(lab) + ' 형광펜" aria-label="' + escA(lab) + ' 형광펜"><span style="background:var(--rt-' + c + '-bg);color:var(--rt-' + c + '-fg)">가</span></button>';
+    }).join('');
+  };
+  return `<div class="tkt-pop tkt-color-pop" id="tktColorPop" role="menu" aria-label="글자색과 형광펜" hidden>
+    <div class="tkt-pop-title">글자색</div><div class="tkt-swatches">${sw('fg')}</div>
+    <div class="tkt-pop-title">형광펜</div><div class="tkt-swatches">${sw('bg')}</div>
+  </div>`;
+}
+function tktLinkPopHTML(){
+  return `<div class="tkt-pop tkt-link-pop" id="tktLinkPop" hidden>
+    <div class="tkt-pop-title">링크</div>
+    <div class="tkt-link-row"><input type="text" id="tktLinkInp" class="inp tkt-link-inp" placeholder="https://example.com" autocomplete="off" spellcheck="false" aria-label="링크 주소">
+    <button type="button" class="btn primary tkt-link-btn" data-act="tkt-link-apply">적용</button></div>
+    <div class="tkt-link-acts"><button type="button" class="tkt-link-mini" data-act="tkt-link-remove">링크 제거</button><button type="button" class="tkt-link-mini" data-act="tkt-link-cancel">취소</button></div>
+  </div>`;
+}
+function tktEditorFieldHTML(it){
+  const initHTML = tktDescInitialHTML(it);
+  return `<div class="field tkt-desc-field"><label for="embItemDescEditor">설명 · 메모</label>
+    <div class="tkt-ed-wrap" id="tktEdWrap">
+      ${tktToolbarHTML()}
+      <div class="tkt-ed" id="embItemDescEditor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="티켓 설명" data-placeholder="설명, 재현 방법, 체크리스트 등을 자유롭게 적어 두세요">${tktDomHTMLOf(initHTML)}</div>
+      ${tktColorPopHTML()}
+      ${tktLinkPopHTML()}
+      <input type="file" id="tktImgInput" accept="image/*" multiple hidden>
+      <textarea id="embItemDesc" class="tkt-desc-legacy" hidden aria-hidden="true" tabindex="-1">${esc(it.description || '')}</textarea>
+    </div>
+  </div>`;
+}
+function tktEditorInit(pageId, blockId, it){
+  const html = tktDescInitialHTML(it);
+  const el = tktEditorEl();
+  const st = {pageId: pageId, blockId: blockId, itemId: it && it.id, html: html, sel: null, undo: [], redo: [], popOpen: '', el: el || null};
+  S.tktEd = st;
+  if(el){ try{ el.innerHTML = tktDomHTMLOf(html); }catch(err){} }
+  tktUpdateEmptyHint();
+  tktUpdateToolbarState();
+  return st;
+}
+function tktWriteItem(st, clean){
+  if(!st) return;
+  const loc = embBlockLoc(st.pageId, st.blockId);
+  if(!loc) return;
+  const it = embLocalItem(loc.block, st.itemId);
+  if(!it) return;
+  tktApplyDescHTML(it, clean);
+  saveBlocks(st.pageId);
+}
+function tktFlushEditor(){
+  const st = S.tktEd;
+  if(!st) return '';
+  const el = st.el || tktEditorEl();
+  if(!el || el.isConnected === false) return st.html;
+  tktDomCheckboxSync(el);
+  const clean = sanitizeTicketRichHTML(el.innerHTML);
+  st.html = clean;
+  tktWriteItem(st, clean);
+  return clean;
+}
+function tktUpdateEmptyHint(){
+  const st = S.tktEd; if(!st) return;
+  const el = st.el || tktEditorEl(); if(!el || !el.classList) return;
+  try{ el.classList.toggle('is-empty', !tktHTMLHasContent(st.html)); }catch(err){}
+}
+function tktSetEditorHTML(html, sel){
+  const st = S.tktEd; if(!st) return;
+  const clean = sanitizeTicketRichHTML(html);
+  st.html = clean;
+  const el = st.el || tktEditorEl();
+  if(el){
+    st.el = el;
+    try{ el.innerHTML = tktDomHTMLOf(clean); }catch(err){}
+  }
+  st.sel = sel || null;
+  tktWriteItem(st, clean);
+  tktUpdateEmptyHint();
+  if(el && sel){
+    tktBusy = true;
+    try{
+      try{ if(el.focus) el.focus(); }catch(err){}
+      tktRestoreDomSel(sel);
+    } finally { tktBusy = false; }
+  }
+  tktUpdateToolbarState();
+}
+function tktPushUndo(prevHtml){
+  const st = S.tktEd; if(!st) return;
+  if(st.undo.length && st.undo[st.undo.length - 1] === prevHtml){ st.redo = []; return; }
+  st.undo.push(prevHtml);
+  if(st.undo.length > TKT_EDITOR_MAX_UNDO) st.undo.shift();
+  st.redo = [];
+}
+function tktSelAtEnd(html){
+  const units = tktUnits(html);
+  if(!units.length) return {start:{u:0,o:0}, end:{u:0,o:0}};
+  const u = units.length - 1;
+  const o = tktUnitLen(units[u]);
+  return {start:{u: u, o: o}, end:{u: u, o: o}};
+}
+function tktUndo(){
+  const st = S.tktEd; if(!st || !st.undo.length) return false;
+  const cur = st.html;
+  const prev = st.undo.pop();
+  st.redo.push(cur);
+  tktSetEditorHTML(prev, tktSelAtEnd(prev));
+  return true;
+}
+function tktRedo(){
+  const st = S.tktEd; if(!st || !st.redo.length) return false;
+  const cur = st.html;
+  const next = st.redo.pop();
+  st.undo.push(cur);
+  tktSetEditorHTML(next, tktSelAtEnd(next));
+  return true;
+}
+function tktClosePops(){
+  const st = S.tktEd;
+  try{
+    const cp = document.getElementById('tktColorPop'); if(cp) cp.hidden = true;
+    const lp = document.getElementById('tktLinkPop'); if(lp) lp.hidden = true;
+  }catch(err){}
+  if(st) st.popOpen = '';
+  try{
+    const wrap = document.getElementById('tktEdWrap');
+    if(wrap && wrap.querySelectorAll){
+      const bs = wrap.querySelectorAll('.tkt-tb-color, [data-fmt="link"]');
+      for(let i = 0; i < bs.length; i++) bs[i].setAttribute('aria-expanded', 'false');
+    }
+  }catch(err){}
+}
+function tktToggleColorPop(){
+  const st = S.tktEd; if(!st) return;
+  const pop = document.getElementById('tktColorPop'); if(!pop) return;
+  const wasOpen = st.popOpen === 'color';
+  tktClosePops();
+  if(wasOpen) return;
+  pop.hidden = false;
+  st.popOpen = 'color';
+  const btn = document.querySelector ? document.querySelector('.tkt-tb-color') : null;
+  if(btn) btn.setAttribute('aria-expanded', 'true');
+}
+function tktOpenLinkPop(){
+  const st = S.tktEd; if(!st) return false;
+  const sel = tktDomSelection() || st.sel;
+  if(!sel) return false;
+  st.sel = sel;
+  const pop = document.getElementById('tktLinkPop'); if(!pop) return false;
+  tktClosePops();
+  const inp = document.getElementById('tktLinkInp');
+  const state = tktStateAt(st.html, sel);
+  if(inp) inp.value = state.linkHref || '';
+  pop.hidden = false;
+  st.popOpen = 'link';
+  const btn = document.querySelector ? document.querySelector('.tkt-toolbar [data-fmt="link"]') : null;
+  if(btn) btn.setAttribute('aria-expanded', 'true');
+  try{ if(inp){ inp.focus(); inp.select(); } }catch(err){}
+  return true;
+}
+function tktLinkApply(){
+  const st = S.tktEd; if(!st) return false;
+  const inp = document.getElementById('tktLinkInp');
+  const raw = inp ? String(inp.value || '').trim() : '';
+  if(!raw){ return tktLinkRemove(); }
+  const sel = st.sel || tktDomSelection();
+  if(!sel){ tktClosePops(); return false; }
+  const res = tktRichFormat(st.html, sel, 'link', raw);
+  if(!res.changed){ toast('링크를 적용할 내용을 선택해 주세요'); return false; }
+  tktPushUndo(st.html);
+  tktClosePops();
+  tktSetEditorHTML(res.html, res.sel || sel);
+  return true;
+}
+function tktLinkRemove(){
+  const st = S.tktEd; if(!st) return false;
+  const sel = st.sel || tktDomSelection();
+  if(!sel){ tktClosePops(); return false; }
+  const res = tktRichFormat(st.html, sel, 'link', '');
+  if(res.changed){ tktPushUndo(st.html); tktSetEditorHTML(res.html, res.sel || sel); }
+  tktClosePops();
+  return res.changed;
+}
+function tktColorPick(which, color){
+  const st = S.tktEd; if(!st) return false;
+  const sel = (tktDomSelection() || st.sel);
+  if(!sel){ tktClosePops(); return false; }
+  const res = tktRichFormat(st.html, sel, which === 'bg' ? 'bg' : 'fg', color || '');
+  if(res.changed){ tktPushUndo(st.html); tktSetEditorHTML(res.html, res.sel || sel); }
+  tktClosePops();
+  return res.changed;
+}
+function tktEditAction(fmt, value, selOverride){
+  const st = S.tktEd; if(!st) return false;
+  let sel = selOverride || tktDomSelection() || st.sel || null;
+  if(!sel){
+    const units = tktUnits(st.html);
+    if(units.length){ const li = units.length - 1; const o = tktUnitLen(units[li]); sel = {start:{u: li, o: o}, end:{u: li, o: o}}; }
+    else sel = {start:{u:0,o:0}, end:{u:0,o:0}};
+  }
+  const res = tktRichFormat(st.html, sel, fmt, value || '');
+  if(!res || !res.changed){ tktUpdateToolbarState(); return false; }
+  tktPushUndo(st.html);
+  tktSetEditorHTML(res.html, res.sel || sel);
+  return true;
+}
+function tktToolbarAction(fmt, value){
+  const st = S.tktEd; if(!st) return false;
+  fmt = String(fmt || '');
+  if(fmt === 'undo') return tktUndo();
+  if(fmt === 'redo') return tktRedo();
+  if(fmt === 'color'){ tktToggleColorPop(); return true; }
+  if(fmt === 'link'){ if(st.popOpen === 'link') tktClosePops(); else tktOpenLinkPop(); return true; }
+  if(fmt === 'image'){ tktPickImage(); return true; }
+  return tktEditAction(fmt, value || '');
+}
+function tktPickImage(){
+  const inp = document.getElementById('tktImgInput');
+  if(!inp) return;
+  try{ inp.value = ''; }catch(err){}
+  try{ inp.click(); }catch(err){}
+}
+function tktInsertImages(files){
+  const st = S.tktEd; if(!st) return 0;
+  const list = Array.prototype.slice.call(files || []).filter(f => f && typeof f.type === 'string' && f.type.indexOf('image/') === 0);
+  if(!list.length) return 0;
+  list.forEach((file) => {
+    processImageFile(file, (dataUrl) => {
+      if(!dataUrl) return;
+      const cur = S.tktEd;
+      if(!cur || cur !== st) return;
+      const sel = cur.sel || tktDomSelection();
+      const res = tktInsertImage(cur.html, sel, dataUrl, file.name || '');
+      if(res.changed){
+        tktPushUndo(cur.html);
+        tktSetEditorHTML(res.html, res.sel);
+      }
+    });
+  });
+  return list.length;
+}
+
+/* ---- DOM <-> model selection mapping ---- */
+function tktDomUnitEls(ed){
+  const out = [];
+  if(!ed || !ed.childNodes) return out;
+  const kids = ed.childNodes;
+  for(let i = 0; i < kids.length; i++){
+    const n = kids[i];
+    if(n.nodeType === 3){ if(String(n.nodeValue || '').trim()) out.push(n); continue; }
+    if(n.nodeType !== 1) continue;
+    const tag = String(n.tagName || '').toUpperCase();
+    if(tag === 'UL' || tag === 'OL'){
+      const lic = n.children || [];
+      for(let j = 0; j < lic.length; j++){
+        if(lic[j] && lic[j].tagName && String(lic[j].tagName).toUpperCase() === 'LI') out.push(lic[j]);
+      }
+      continue;
+    }
+    if(tag === 'BR') continue;
+    out.push(n);
+  }
+  return out;
+}
+function tktDomOffsetIn(unitEl, targetNode, targetOffset){
+  let total = 0, found = false, res = 0;
+  const walk = (n) => {
+    if(found || !n) return;
+    if(n.nodeType === 3){
+      if(n === targetNode){ res = total + Math.max(0, Math.min(targetOffset, String(n.nodeValue || '').length)); found = true; return; }
+      total += String(n.nodeValue || '').length; return;
+    }
+    if(n.nodeType !== 1) return;
+    const tag = String(n.tagName || '').toUpperCase();
+    if(tag === 'IMG' || tag === 'INPUT') return;
+    if(tag === 'BR'){
+      if(n === targetNode){ res = total; found = true; return; }
+      total += 1; return;
+    }
+    const kids = n.childNodes || [];
+    if(n === targetNode){
+      const lim = Math.min(targetOffset, kids.length);
+      for(let i = 0; i < lim; i++) walk(kids[i]);
+      if(!found){ res = total; found = true; }
+      return;
+    }
+    for(let i = 0; i < kids.length; i++) walk(kids[i]);
+  };
+  walk(unitEl);
+  return found ? res : total;
+}
+function tktDomChildIndex(parent, child){
+  const kids = parent && parent.childNodes ? parent.childNodes : [];
+  for(let i = 0; i < kids.length; i++){ if(kids[i] === child) return i; }
+  return -1;
+}
+function tktDomSelection(){
+  const ed = tktEditorEl(); if(!ed) return null;
+  let sel = null;
+  try{ sel = window.getSelection ? window.getSelection() : null; }catch(err){ sel = null; }
+  if(!sel || !sel.rangeCount) return null;
+  const range = sel.getRangeAt(0);
+  if(!range || !ed.contains(range.startContainer) || !ed.contains(range.endContainer)) return null;
+  const unitEls = tktDomUnitEls(ed);
+  if(!unitEls.length) return null;
+  const findUnit = (node) => {
+    for(let i = 0; i < unitEls.length; i++){
+      const ue = unitEls[i];
+      if(ue === node) return i;
+      if(ue.nodeType === 1 && ue.contains && ue.contains(node)) return i;
+    }
+    return -1;
+  };
+  const unitIndexOfChild = (childOffset) => {
+    let cnt = 0;
+    const kids = ed.childNodes || [];
+    for(let i = 0; i < kids.length && i < childOffset; i++){
+      const n = kids[i];
+      if(n.nodeType === 3){ if(String(n.nodeValue || '').trim()) cnt++; continue; }
+      if(n.nodeType !== 1) continue;
+      const tag = String(n.tagName || '').toUpperCase();
+      if(tag === 'BR') continue;
+      if(tag === 'UL' || tag === 'OL'){ cnt += (n.children ? n.children.length : 0); continue; }
+      cnt++;
+    }
+    return cnt;
+  };
+  const unitElEndOffset = (ue) => ue.nodeType === 3 ? String(ue.nodeValue || '').length : tktDomOffsetIn(ue, ue, (ue.childNodes ? ue.childNodes.length : 0));
+  const boundaryPos = (container, childOffset) => {
+    if(container === ed){
+      const cnt = unitIndexOfChild(childOffset);
+      if(cnt <= 0) return {u: 0, o: 0};
+      const idx = Math.min(unitEls.length - 1, cnt - 1);
+      return {u: idx, o: unitElEndOffset(unitEls[idx])};
+    }
+    const tagB = container.nodeType === 1 ? String(container.tagName || '').toUpperCase() : '';
+    if(tagB === 'UL' || tagB === 'OL'){
+      const kids = container.childNodes || [];
+      for(let k = Math.max(0, childOffset); k < kids.length; k++){
+        const ui = unitEls.indexOf(kids[k]);
+        if(ui >= 0) return {u: ui, o: 0};
+      }
+      for(let k = kids.length - 1; k >= 0; k--){
+        const ui = unitEls.indexOf(kids[k]);
+        if(ui >= 0) return {u: ui, o: unitElEndOffset(unitEls[ui])};
+      }
+      return {u: 0, o: 0};
+    }
+    const kids2 = container.childNodes || [];
+    for(let k = Math.min(childOffset, kids2.length); k < kids2.length; k++){
+      const ch = kids2[k];
+      const ui = unitEls.indexOf(ch);
+      if(ui >= 0) return {u: ui, o: 0};
+      for(let j = 0; j < unitEls.length; j++){ if(ch.nodeType === 1 && ch.contains && ch.contains(unitEls[j])) return {u: j, o: 0}; }
+    }
+    for(let j = unitEls.length - 1; j >= 0; j--){ if(container.contains && container.contains(unitEls[j])) return {u: j, o: unitElEndOffset(unitEls[j])}; }
+    return {u: 0, o: 0};
+  };
+  const pt = (node, offset) => {
+    const ui = findUnit(node);
+    if(ui >= 0) return {u: ui, o: tktDomOffsetIn(unitEls[ui], node, offset)};
+    return boundaryPos(node, offset);
+  };
+  const s = pt(range.startContainer, range.startOffset);
+  const e = pt(range.endContainer, range.endOffset);
+  return {start: s, end: e};
+}
+function tktDomPointIn(unitEl, off){
+  if(!unitEl) return {node: null, offset: 0};
+  if(unitEl.nodeType === 3){
+    return {node: unitEl, offset: Math.max(0, Math.min(off, String(unitEl.nodeValue || '').length))};
+  }
+  let total = 0, res = null;
+  const walk = (n) => {
+    if(res) return;
+    if(n.nodeType === 3){
+      const len = String(n.nodeValue || '').length;
+      if(off <= total + len){ res = {node: n, offset: Math.max(0, off - total)}; return; }
+      total += len; return;
+    }
+    if(n.nodeType !== 1) return;
+    const tag = String(n.tagName || '').toUpperCase();
+    if(tag === 'IMG' || tag === 'INPUT') return;
+    if(tag === 'BR'){
+      if(off <= total){ res = {parent: n.parentNode, before: n}; return; }
+      if(off === total + 1){ res = {parent: n.parentNode, after: n}; return; }
+      total += 1; return;
+    }
+    const kids = n.childNodes || [];
+    for(let i = 0; i < kids.length; i++) walk(kids[i]);
+  };
+  walk(unitEl);
+  if(res) return res;
+  const kids = unitEl.childNodes || [];
+  return {node: unitEl, offset: kids.length};
+}
+function tktRestoreDomSel(sel){
+  const st = S.tktEd; if(!st || !sel) return false;
+  const ed = st.el || tktEditorEl(); if(!ed) return false;
+  const unitEls = tktDomUnitEls(ed);
+  if(!unitEls.length) return false;
+  const pointAt = (pt) => {
+    let u = parseInt(pt && pt.u, 10); if(isNaN(u)) u = 0;
+    u = Math.max(0, Math.min(unitEls.length - 1, u));
+    const ue = unitEls[u];
+    const tag = ue.nodeType === 1 ? String(ue.tagName || '').toUpperCase() : '';
+    if(tag === 'TABLE'){
+      const cell = ue.querySelector ? ue.querySelector('th, td') : null;
+      if(cell) return {node: cell, offset: 0};
+      return {node: ue, offset: 0};
+    }
+    const off = pt && pt.o != null ? pt.o : 0;
+    return tktDomPointIn(ue, off);
+  };
+  try{
+    const s = pointAt(sel.start || sel);
+    const e = pointAt(sel.end || sel);
+    const toRangePoint = (p) => {
+      if(p.before) return [p.parent, Math.max(0, tktDomChildIndex(p.parent, p.before))];
+      if(p.after) return [p.parent, Math.max(0, tktDomChildIndex(p.parent, p.after)) + 1];
+      return [p.node, p.offset];
+    };
+    const sp = toRangePoint(s), ep = toRangePoint(e);
+    if(!sp[0] || !ep[0]) return false;
+    const range = document.createRange();
+    range.setStart(sp[0], sp[1]);
+    range.setEnd(ep[0], ep[1]);
+    const ws = window.getSelection ? window.getSelection() : null;
+    if(ws){ ws.removeAllRanges(); ws.addRange(range); }
+    return true;
+  } catch(err){ return false; }
+}
+function tktDomCheckboxSync(el){
+  if(!el || !el.querySelectorAll) return;
+  let boxes;
+  try{ boxes = el.querySelectorAll('input[type="checkbox"]'); }catch(err){ return; }
+  if(!boxes) return;
+  for(let i = 0; i < boxes.length; i++){
+    const cb = boxes[i];
+    const li = cb.closest ? cb.closest('li') : null;
+    if(cb.checked){
+      if(cb.setAttribute) cb.setAttribute('checked', '');
+      if(li && li.classList) li.classList.add('tkt-done');
+    } else {
+      if(cb.removeAttribute) cb.removeAttribute('checked');
+      if(li && li.classList) li.classList.remove('tkt-done');
+    }
+  }
+}
+function tktSyncFromDOM(pushUndoIfChanged){
+  const st = S.tktEd; if(!st) return '';
+  const el = st.el || tktEditorEl(); if(!el) return st.html;
+  const prev = st.html;
+  tktDomCheckboxSync(el);
+  const clean = sanitizeTicketRichHTML(el.innerHTML);
+  st.html = clean;
+  tktWriteItem(st, clean);
+  tktUpdateEmptyHint();
+  const sel = tktDomSelection();
+  if(sel) st.sel = sel;
+  tktUpdateToolbarState();
+  if(pushUndoIfChanged && clean !== prev) tktPushUndo(prev);
+  return clean;
+}
+function tktOnEditorInput(e){
+  const st = S.tktEd; if(!st) return;
+  if(e && e.isComposing) return;
+  const el = st.el || tktEditorEl(); if(!el) return;
+  tktDomCheckboxSync(el);
+  const clean = sanitizeTicketRichHTML(el.innerHTML);
+  st.html = clean;
+  tktWriteItem(st, clean);
+  tktUpdateEmptyHint();
+  const sel = tktDomSelection();
+  if(sel) st.sel = sel;
+  if(sel){
+    const res = tktMdInline(st.html, sel);
+    if(res && res.changed){
+      tktPushUndo(st.html);
+      tktSetEditorHTML(res.html, res.sel);
+      return;
+    }
+  }
+  tktUpdateToolbarState();
+}
+function tktSyncSelectionFromDOM(){
+  if(!S.tktEd || tktBusy) return;
+  const sel = tktDomSelection();
+  if(!sel) return;
+  S.tktEd.sel = sel;
+  tktUpdateToolbarState();
+}
+function tktUpdateToolbarState(){
+  const st = S.tktEd; if(!st) return;
+  const el = st.el || tktEditorEl(); if(!el) return;
+  let root = null;
+  try{ root = (el.closest && el.closest('.tkt-ed-wrap')) || document.getElementById('tktEdWrap'); }catch(err){ root = null; }
+  if(!root || !root.querySelectorAll) return;
+  const state = tktStateAt(st.html, st.sel);
+  let btns;
+  try{ btns = root.querySelectorAll('[data-fmt]'); }catch(err){ btns = null; }
+  if(btns){
+    for(let i = 0; i < btns.length; i++){
+      const b = btns[i];
+      const fmt = b.getAttribute ? b.getAttribute('data-fmt') : '';
+      let on = false;
+      if(fmt === 'bold' || fmt === 'italic' || fmt === 'underline' || fmt === 'strike' || fmt === 'code' || fmt === 'link') on = !!state.fmts[fmt];
+      else if(fmt === 'ul' || fmt === 'ol' || fmt === 'check') on = state.list === fmt;
+      else if(fmt === 'blockquote') on = state.block === 'blockquote';
+      else if(fmt === 'codeblock') on = state.block === 'pre';
+      else if(fmt === 'color') on = !!(state.fmts.fg || state.fmts.bg);
+      try{ b.classList.toggle('on', !!on); }catch(err){}
+    }
+  }
+  const selEl = document.getElementById('tktBlockSel');
+  if(selEl){
+    let v = 'p';
+    if(state.block === 'h2' || state.block === 'h3' || state.block === 'h4') v = state.block;
+    try{ selEl.value = v; }catch(err){}
+  }
+}
+function tktEditorPasteTarget(e){
+  if(!S.tktEd) return false;
+  const t = e && e.target;
+  if(!t || !t.closest) return false;
+  try{ return !!(t.closest('#embItemDescEditor') || t.closest('.tkt-ed')); }catch(err){ return false; }
+}
+function tktHandleEditorPaste(e){
+  const cd = e && (e.clipboardData || (typeof window !== 'undefined' ? window.clipboardData : null));
+  const files = imageFilesFromClipboard(cd);
+  if(files.length){
+    if(e.preventDefault) e.preventDefault();
+    tktInsertImages(files);
+    return true;
+  }
+  return false;
+}
+function tktSelOfAnchor(linkEl){
+  const ed = tktEditorEl(); if(!ed || !linkEl) return null;
+  const unitEls = tktDomUnitEls(ed);
+  let ui = -1;
+  for(let i = 0; i < unitEls.length; i++){
+    const ue = unitEls[i];
+    if(ue === linkEl || (ue.nodeType === 1 && ue.contains && ue.contains(linkEl))){ ui = i; break; }
+  }
+  if(ui < 0) return null;
+  const ue = unitEls[ui];
+  const parent = linkEl.parentNode;
+  let startOff = 0;
+  if(parent === ue) startOff = tktDomOffsetIn(ue, ue, tktDomChildIndex(ue, linkEl));
+  else startOff = tktDomOffsetIn(ue, parent, Math.max(0, tktDomChildIndex(parent, linkEl)));
+  const len = tktDomOffsetIn(linkEl, linkEl, (linkEl.childNodes || []).length);
+  return {start:{u: ui, o: startOff}, end:{u: ui, o: startOff + len}};
+}
+function tktInsertTextAtCaret(txt){
+  try{
+    const ws = window.getSelection ? window.getSelection() : null;
+    if(!ws || !ws.rangeCount) return false;
+    const range = ws.getRangeAt(0);
+    range.deleteContents();
+    const tn = document.createTextNode(String(txt));
+    range.insertNode(tn);
+    range.setStartAfter(tn); range.collapse(true);
+    ws.removeAllRanges(); ws.addRange(range);
+    return true;
+  }catch(err){ return false; }
+}
+function tktFocusCell(cell){
+  try{
+    const ws = window.getSelection ? window.getSelection() : null;
+    if(!ws) return false;
+    const range = document.createRange();
+    range.setStart(cell, 0); range.collapse(true);
+    ws.removeAllRanges(); ws.addRange(range);
+    return true;
+  }catch(err){ return false; }
+}
+function tktTableKeydown(e, cell){
+  const table = cell.closest ? cell.closest('table') : null;
+  if(!table) return false;
+  let rows = [];
+  try{ rows = Array.prototype.slice.call(table.querySelectorAll('tr')); }catch(err){ rows = []; }
+  if(!rows.length) return false;
+  let ri = -1, ci = -1;
+  for(let i = 0; i < rows.length; i++){
+    if(rows[i] === cell.parentNode){ ri = i; break; }
+  }
+  if(ri < 0) return false;
+  const rowCells = Array.prototype.slice.call(rows[ri].children || []).filter(c => c.tagName && (String(c.tagName).toUpperCase() === 'TD' || String(c.tagName).toUpperCase() === 'TH'));
+  ci = rowCells.indexOf(cell);
+  if(ci < 0) return false;
+  const k = e.key;
+  if(k === 'Tab'){
+    e.preventDefault(); e.stopPropagation();
+    if(e.shiftKey){
+      for(let r = ri; r >= 0; r--){
+        const rc = Array.prototype.slice.call(rows[r].children || []).filter(c => c.tagName && (String(c.tagName).toUpperCase() === 'TD' || String(c.tagName).toUpperCase() === 'TH'));
+        if(r === ri){ if(ci > 0){ tktFocusCell(rc[ci - 1]); return true; } }
+        else if(rc.length){ tktFocusCell(rc[rc.length - 1]); return true; }
+      }
+      return true;
+    }
+    if(ci < rowCells.length - 1){ tktFocusCell(rowCells[ci + 1]); return true; }
+    if(ri < rows.length - 1){
+      const nr = Array.prototype.slice.call(rows[ri + 1].children || []).filter(c => c.tagName && (String(c.tagName).toUpperCase() === 'TD' || String(c.tagName).toUpperCase() === 'TH'));
+      if(nr.length){ tktFocusCell(nr[0]); return true; }
+    }
+    /* last cell → add a new row */
+    try{
+      const lastRow = rows[rows.length - 1];
+      const colCount = lastRow.children ? lastRow.children.length : 3;
+      const tr = document.createElement('tr');
+      for(let i = 0; i < colCount; i++){ const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); }
+      (lastRow.parentNode || table).appendChild(tr);
+      const added = Array.prototype.slice.call(tr.children || []);
+      if(added.length) tktFocusCell(added[0]);
+      tktSyncFromDOM(false);
+    }catch(err){}
+    return true;
+  }
+  if(k === 'Enter' && !e.shiftKey){
+    e.preventDefault(); e.stopPropagation();
+    if(ri < rows.length - 1){
+      const nr = Array.prototype.slice.call(rows[ri + 1].children || []).filter(c => c.tagName && (String(c.tagName).toUpperCase() === 'TD' || String(c.tagName).toUpperCase() === 'TH'));
+      if(nr.length){ tktFocusCell(nr[Math.min(ci, nr.length - 1)]); return true; }
+    }
+    try{
+      const lastRow = rows[rows.length - 1];
+      const colCount = lastRow.children ? lastRow.children.length : 3;
+      const tr = document.createElement('tr');
+      for(let i = 0; i < colCount; i++){ const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); }
+      (lastRow.parentNode || table).appendChild(tr);
+      const added = Array.prototype.slice.call(tr.children || []);
+      if(added.length) tktFocusCell(added[Math.min(ci, added.length - 1)]);
+      tktSyncFromDOM(false);
+    }catch(err){}
+    return true;
+  }
+  return false;
+}
+function tktCaretEl(t){
+  /* contenteditable keydown targets the editing host, not the cell/pre under the caret → use the selection anchor */
+  if(t && t.closest){
+    const own = t.closest('td, th, pre');
+    if(own) return own;
+  }
+  try{
+    const ws = window.getSelection ? window.getSelection() : null;
+    if(!ws || !ws.rangeCount) return null;
+    const sn = ws.getRangeAt(0).startContainer;
+    const el = sn && (sn.nodeType === 1 ? sn : sn.parentNode);
+    return (el && el.closest) ? el.closest('td, th, pre') : null;
+  }catch(err){ return null; }
+}
+function tktEditorKeydown(e){
+  const st = S.tktEd; if(!st) return false;
+  const t = e.target; if(!t) return false;
+  if(t.id === 'tktLinkInp'){
+    if(e.isComposing || e.keyCode === 229) return false;
+    if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); tktLinkApply(); return true; }
+    if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); tktClosePops(); return true; }
+    return false;
+  }
+  const inEditor = !!(t.closest && (t.closest('#embItemDescEditor') || t.closest('.tkt-ed')));
+  if(!inEditor) return false;
+  if(e.isComposing || e.keyCode === 229) return false;
+  const k = e.key;
+  const mod = modKeyOf(e);
+  const letter = keyLetterOf(e);
+  if(mod && !e.altKey){
+    if(letter === 'b' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); tktEditAction('bold'); return true; }
+    if(letter === 'i' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); tktEditAction('italic'); return true; }
+    if(letter === 'u' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); tktEditAction('underline'); return true; }
+    if(letter === 'x' && e.shiftKey){ e.preventDefault(); e.stopPropagation(); tktEditAction('strike'); return true; }
+    if(letter === 'e' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); tktEditAction('code'); return true; }
+    if(letter === 'k' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); tktOpenLinkPop(); return true; }
+    if(letter === 'z'){ e.preventDefault(); e.stopPropagation(); if(e.shiftKey) tktRedo(); else tktUndo(); return true; }
+    if(letter === 'y'){ e.preventDefault(); e.stopPropagation(); tktRedo(); return true; }
+    return false;
+  }
+  if(k === 'Escape'){
+    if(S.tktEd.popOpen){ e.preventDefault(); e.stopPropagation(); tktClosePops(); return true; }
+    tktFlushEditor();
+    return false; /* let the global Escape close the modal (closeModal also flushes) */
+  }
+  const caretCell = tktCaretEl(t);
+  const cell = caretCell && caretCell.tagName && (String(caretCell.tagName).toUpperCase() === 'TD' || String(caretCell.tagName).toUpperCase() === 'TH') ? caretCell : null;
+  if(cell){
+    if(tktTableKeydown(e, cell)) return true;
+  }
+  if(k === 'Tab'){
+    e.preventDefault(); e.stopPropagation();
+    if(caretCell && String(caretCell.tagName).toUpperCase() === 'PRE'){ tktInsertTextAtCaret('  '); tktSyncFromDOM(false); }
+    return true;
+  }
+  if(k === ' ' || k === 'Spacebar' || k === 'Space' || e.code === 'Space' || k === 'Enter'){
+    const key = k === 'Enter' ? 'Enter' : ' ';
+    const sel0 = tktDomSelection() || st.sel;
+    if(sel0){
+      const md = tktMdShortcut(st.html, sel0, key);
+      if(md.changed){
+        e.preventDefault(); e.stopPropagation();
+        tktClosePops();
+        tktPushUndo(st.html);
+        tktSetEditorHTML(md.html, md.sel);
+        return true;
+      }
+    }
+    if(key === 'Enter' && sel0){
+      const en = tktEnter(st.html, sel0);
+      if(en.changed){
+        e.preventDefault(); e.stopPropagation();
+        tktPushUndo(st.html);
+        tktSetEditorHTML(en.html, en.sel);
+        return true;
+      }
+    }
+    tktClosePops();
+    return false;
+  }
+  if(k === 'Backspace'){
+    const sel0 = tktDomSelection();
+    if(sel0 && sel0.start.u === sel0.end.u && sel0.start.o === 0 && sel0.end.o === 0){
+      const res = tktBackspace(st.html, sel0);
+      if(res.changed){
+        e.preventDefault(); e.stopPropagation();
+        tktPushUndo(st.html);
+        tktSetEditorHTML(res.html, res.sel);
+        return true;
+      }
+    }
+    return false;
+  }
+  return false;
+}
+
+/* ============================================================
+   Ticket filter bar (embed_db local scope — all 5 views)
+   ============================================================ */
+const TKT_FILTER_TYPES = ['epic','task','bug','subtask'];
+function embTicketFilterOf(b){
+  const f = (b && b.filter && typeof b.filter === 'object') ? b.filter : {};
+  const type = ISSUE_TYPE_MAP[f.type] ? f.type : 'all';
+  const status = STATUS[f.status] ? f.status : 'all';
+  const priority = PRIORITY[f.priority] ? f.priority : 'all';
+  const parent = (f.parent === 'none' || (typeof f.parent === 'string' && f.parent)) ? String(f.parent) : 'all';
+  const sprint = (f.sprint === 'none' || (typeof f.sprint === 'string' && f.sprint)) ? String(f.sprint) : 'all';
+  const label = (typeof f.label === 'string' && f.label) ? f.label : 'all';
+  const q = String(f.q == null ? '' : f.q).slice(0, 80);
+  return {type: type, status: status, priority: priority, parent: parent, sprint: sprint, label: label, q: q};
+}
+function embTicketFilterActive(b){
+  const f = embTicketFilterOf(b);
+  return !!(f.type !== 'all' || f.status !== 'all' || f.priority !== 'all' || f.parent !== 'all' || f.sprint !== 'all' || f.label !== 'all' || f.q.trim());
+}
+function embTicketUnderParent(b, it, ancestorId){
+  if(!it || !ancestorId) return false;
+  let cur = it, guard = 0;
+  while(cur && guard++ < 500){
+    const pid = cur.parentId;
+    if(pid === ancestorId) return true;
+    if(!pid) return false;
+    cur = (b.items || []).find(x => x && x.id === pid) || null;
+  }
+  return false;
+}
+function embFilterItems(b, items){
+  if(!embTicketFilterActive(b)) return items || [];
+  const f = embTicketFilterOf(b);
+  const q = f.q.trim().toLowerCase();
+  return (items || []).filter(it => {
+    if(!it) return false;
+    if(f.type !== 'all' && (it.issueType || 'task') !== f.type) return false;
+    if(f.status !== 'all' && it.status !== f.status) return false;
+    if(f.priority !== 'all' && it.priority !== f.priority) return false;
+    if(f.parent !== 'all'){
+      if(f.parent === 'none'){ if(it.parentId) return false; }
+      else if(!embTicketUnderParent(b, it, f.parent)) return false;
+    }
+    if(f.sprint !== 'all'){
+      if(f.sprint === 'none'){ if(it.sprintId && embSprintById(b, it.sprintId)) return false; }
+      else if(it.sprintId !== f.sprint) return false;
+    }
+    if(f.label !== 'all'){
+      const labs = Array.isArray(it.labels) ? it.labels : [];
+      if(labs.indexOf(f.label) < 0) return false;
+    }
+    if(q){
+      const hay = [it.key || '', it.title || '', it.description || '', (it.labels || []).join(' ')].join(' ').toLowerCase();
+      if(hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+}
+function embFilterParentOptions(b){
+  const items = (b && Array.isArray(b.items)) ? b.items.filter(Boolean) : [];
+  const ids = {};
+  items.forEach(it => { if(it && it.parentId) ids[it.parentId] = 1; });
+  return items.filter(it => it && ids[it.id]).map(it => ({id: it.id, label: ((it.key ? it.key + ' ' : '') + (it.title || '제목 없음')).trim()}));
+}
+function embFilterLabelOptions(b){
+  const items = (b && Array.isArray(b.items)) ? b.items.filter(Boolean) : [];
+  const seen = {}, out = [];
+  items.forEach(it => { (Array.isArray(it.labels) ? it.labels : []).forEach(l => { if(l && !seen[l]){ seen[l] = 1; out.push(l); } }); });
+  return out;
+}
+function embTicketFilterBarHTML(b, shown, baseCount){
+  const items = (b && Array.isArray(b.items)) ? b.items.filter(Boolean) : [];
+  const active = embTicketFilterActive(b);
+  if(!items.length && !active) return '';
+  const f = embTicketFilterOf(b);
+  const parents = embFilterParentOptions(b);
+  const labels = embFilterLabelOptions(b);
+  const opt = (v, lab, cur) => `<option value="${escA(v)}"${v === cur ? ' selected' : ''}>${esc(lab)}</option>`;
+  const sel = (fk, cap, opts) => {
+    const on = f[fk] !== 'all';
+    return `<label class="tkt-fsel${on ? ' on' : ''}" title="${escA(cap)}"><span class="tkt-fsel-cap">${esc(cap)}</span><select class="tkt-filter-sel" data-emb="${b.id}" data-fk="${fk}" aria-label="${escA(cap)}">${opts}</select></label>`;
+  };
+  const typeOpts = opt('all', '전체 유형', f.type) + TKT_FILTER_TYPES.map(t => opt(t, (ISSUE_TYPE_MAP[t] || {}).label || t, f.type)).join('');
+  const statusOpts = opt('all', '전체 상태', f.status) + STATUS_ORDER.map(s => opt(s, STATUS[s].label, f.status)).join('');
+  const prioOpts = opt('all', '전체 우선순위', f.priority) + PRIORITY_ORDER.map(p => opt(p, PRIORITY[p].label, f.priority)).join('');
+  const parentOpts = opt('all', '전체 상위', f.parent) + opt('none', '상위 없음', f.parent) + parents.map(p => opt(p.id, p.label, f.parent)).join('');
+  const sprints = embSprints(b);
+  const sprintSel = sprints.length ? sel('sprint', '스프린트', opt('all', '전체 스프린트', f.sprint) + opt('none', '미배정 (백로그)', f.sprint) + sprints.map((sp, i) => opt(sp.id, embSprintBadgeText(sp, i) + ' · ' + String(sp.name || '스프린트'), f.sprint)).join('')) : '';
+  const labelSel = labels.length ? sel('label', '라벨', opt('all', '전체 라벨', f.label) + labels.map(l => opt(l, l, f.label)).join('')) : '';
+  const cnt = (shown ? shown.length : 0) + '/' + (baseCount == null ? items.length : baseCount) + '개';
+  return `<div class="tkt-filter-bar" role="group" aria-label="티켓 필터">
+    ${sel('type', '유형', typeOpts)}
+    ${sel('status', '상태', statusOpts)}
+    ${sel('priority', '우선순위', prioOpts)}
+    ${sel('parent', '상위', parentOpts)}
+    ${sprintSel}
+    ${labelSel}
+    <label class="tkt-fq-wrap" title="키·제목·설명·라벨 검색">${G('search')}<input type="text" class="tkt-filter-q" data-emb="${b.id}" value="${escA(f.q)}" placeholder="키·제목 검색" autocomplete="off" spellcheck="false" aria-label="티켓 검색"></label>
+    ${active ? `<button type="button" class="tkt-freset" data-act="tkt-filter-reset" data-emb="${b.id}" title="필터 초기화" aria-label="필터 초기화">초기화</button>` : ''}
+    <span class="tkt-fcount num" title="필터 결과">${cnt}</span>
+  </div>`;
+}
+function embSetTicketFilter(pageId, blockId, key, value, opts){
+  opts = opts || {};
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  histFlush();
+  const b = loc.block;
+  if(!b.filter || typeof b.filter !== 'object') b.filter = {};
+  const f = b.filter;
+  const k = String(key || '');
+  if(k === 'q') f.q = String(value == null ? '' : value).slice(0, 80);
+  else if(k === 'type') f.type = ISSUE_TYPE_MAP[value] ? value : 'all';
+  else if(k === 'status') f.status = STATUS[value] ? value : 'all';
+  else if(k === 'priority') f.priority = PRIORITY[value] ? value : 'all';
+  else if(k === 'parent'){
+    const v = value == null ? '' : String(value);
+    f.parent = (v === 'none' || v) ? v : 'all';
+  }
+  else if(k === 'sprint'){
+    const v = value == null ? '' : String(value);
+    f.sprint = (v === 'none' || v) ? v : 'all';
+  }
+  else if(k === 'label') f.label = (typeof value === 'string' && value) ? value : 'all';
+  else return false;
+  /* pruning: only keep non-default keys so the saved payload stays tidy */
+  const clean = {};
+  const nf = embTicketFilterOf(b);
+  if(nf.type !== 'all') clean.type = nf.type;
+  if(nf.status !== 'all') clean.status = nf.status;
+  if(nf.priority !== 'all') clean.priority = nf.priority;
+  if(nf.parent !== 'all') clean.parent = nf.parent;
+  if(nf.sprint !== 'all') clean.sprint = nf.sprint;
+  if(nf.label !== 'all') clean.label = nf.label;
+  if(nf.q) clean.q = nf.q;
+  if(Object.keys(clean).length) b.filter = clean; else delete b.filter;
+  saveBlocks(pageId);
+  renderBlocks(pageId);
+  if(opts.keepFocus){
+    try{
+      const inp = document.querySelector('#blocksList .tkt-filter-q[data-emb="' + blockId + '"]');
+      if(inp){ inp.focus(); const n = String(inp.value || '').length; try{ inp.setSelectionRange(n, n); }catch(err){} }
+    }catch(err){}
+  }
+  return true;
+}
+function embResetTicketFilter(pageId, blockId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  histFlush();
+  delete loc.block.filter;
+  saveBlocks(pageId);
+  renderBlocks(pageId);
+  return true;
+}
+
+/* ============================================================
+   Sprints (embed_db local boards) — b.sprints + it.sprintId
+   ============================================================ */
+const SPRINT_STATUS = { planned:{label:'예정', color:'gray'}, active:{label:'진행 중', color:'blue'}, completed:{label:'완료', color:'green'} };
+function embSprints(b){
+  if(!b || !Array.isArray(b.sprints)) return [];
+  return b.sprints.filter(sp => sp && typeof sp === 'object' && sp.id);
+}
+function embSprintById(b, id){
+  if(!id) return null;
+  return embSprints(b).find(sp => sp.id === id) || null;
+}
+function embSprintStatus(sp){
+  return (sp && SPRINT_STATUS[sp.status]) ? sp.status : 'planned';
+}
+function embSprintBadgeText(sp, idx){
+  return 'S' + ((parseInt(idx, 10) >= 0 ? parseInt(idx, 10) : 0) + 1);
+}
+function embSprintBadgeOf(b, sprintId){
+  const list = embSprints(b);
+  for(let i = 0; i < list.length; i++){ if(list[i].id === sprintId) return embSprintBadgeText(list[i], i); }
+  return '';
+}
+function embActiveSprint(b){
+  const list = embSprints(b);
+  for(let i = 0; i < list.length; i++){ if(list[i].status === 'active') return list[i]; }
+  return null;
+}
+function embSprintCreate(pageId, blockId, data){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return null;
+  const b = loc.block;
+  data = data || {};
+  const name = String(data.name == null ? '' : data.name).trim().slice(0, 60);
+  if(!name) return null;
+  if(!Array.isArray(b.sprints)) b.sprints = [];
+  let sd = data.startDate ? String(data.startDate) : todayDS();
+  if(!parseDS(sd)) sd = todayDS();
+  let ed = data.endDate ? String(data.endDate) : toDS(addDays(parseDS(sd), 13));
+  if(!parseDS(ed)) ed = toDS(addDays(parseDS(sd), 13));
+  if(ed < sd) ed = sd;
+  histFlush();
+  const sp = {id: uid('sp_'), name: name, goal: String(data.goal == null ? '' : data.goal).trim().slice(0, 200), startDate: sd, endDate: ed, status: 'planned', completedAt: null};
+  b.sprints.push(sp);
+  saveBlocks(pageId); renderBlocks(pageId);
+  return sp;
+}
+function embSprintStart(pageId, blockId, sprintId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const sp = embSprintById(loc.block, sprintId); if(!sp) return false;
+  histFlush();
+  sp.status = 'active';
+  sp.completedAt = null;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embSprintComplete(pageId, blockId, sprintId, moveTo){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return null;
+  const b = loc.block;
+  const sp = embSprintById(b, sprintId); if(!sp) return null;
+  histFlush();
+  sp.status = 'completed';
+  sp.completedAt = new Date().toISOString();
+  const target = (moveTo && moveTo !== 'backlog' && embSprintById(b, moveTo)) ? moveTo : null;
+  let moved = 0;
+  (Array.isArray(b.items) ? b.items : []).forEach(it => {
+    if(it && it.sprintId === sprintId && it.status !== 'done'){ it.sprintId = target; moved++; }
+  });
+  saveBlocks(pageId); renderBlocks(pageId);
+  return {moved: moved, to: target};
+}
+function embSprintDelete(pageId, blockId, sprintId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const b = loc.block;
+  if(!embSprintById(b, sprintId)) return false;
+  histFlush();
+  b.sprints = embSprints(b).filter(sp => sp.id !== sprintId);
+  (Array.isArray(b.items) ? b.items : []).forEach(it => { if(it && it.sprintId === sprintId) it.sprintId = null; });
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embSetItemSprint(pageId, blockId, itemId, sprintId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  const it = embLocalItem(loc.block, itemId); if(!it) return false;
+  const v = (sprintId && embSprintById(loc.block, sprintId)) ? String(sprintId) : null;
+  histFlush();
+  it.sprintId = v;
+  saveBlocks(pageId); renderBlocks(pageId);
+  return true;
+}
+function embSprintReport(b, sp){
+  const items = (b && Array.isArray(b.items) ? b.items : []).filter(it => it && it.sprintId === sp.id);
+  const done = items.filter(it => it.status === 'done').length;
+  const doing = items.filter(it => it.status === 'doing').length;
+  const review = items.filter(it => it.status === 'review').length;
+  const backlog = items.filter(it => it.status === 'backlog').length;
+  const unfinished = items.length - done;
+  const pct = items.length ? Math.round(done / items.length * 100) : 0;
+  return {total: items.length, done: done, doing: doing, review: review, backlog: backlog, unfinished: unfinished, pct: pct, items: items};
+}
+function embSprintCardHTML(b, sp, idx, ui){
+  const rep = embSprintReport(b, sp);
+  const st = embSprintStatus(sp);
+  const meta = SPRINT_STATUS[st];
+  const badge = embSprintBadgeText(sp, idx);
+  const busy = !!(ui && ui.completing === sp.id);
+  const all = embSprints(b);
+  const others = all.filter(x => x.id !== sp.id && x.status !== 'completed');
+  const moveTo = (ui && ui.moveTo) ? ui.moveTo : 'backlog';
+  const rows = rep.items.map(it => {
+    const done = it.status === 'done';
+    const stt = STATUS[it.status] || STATUS.backlog;
+    return `<li class="sprint-tk${done ? ' done' : ''}">
+      <button type="button" class="sprint-tk-btn" data-act="tkt-sprint-open" data-emb="${escA(b.id)}" data-item="${escA(it.id)}" title="티켓 열기">
+        <span class="dot c-${stt.color}"></span><span class="tkt-key">${esc(it.key || '')}</span><span class="sprint-tk-title">${esc(it.title || '제목 없음')}</span><span class="sprint-tk-st">${esc(stt.label)}</span>
+      </button></li>`;
+  }).join('');
+  let acts = '';
+  if(st === 'planned') acts += `<button type="button" class="btn sprint-start-btn" data-act="tkt-sprint-start" data-emb="${escA(b.id)}" data-sprint="${escA(sp.id)}">시작</button>`;
+  if(st !== 'completed') acts += `<button type="button" class="btn sprint-done-btn" data-act="tkt-sprint-done" data-emb="${escA(b.id)}" data-sprint="${escA(sp.id)}">완료</button>`;
+  let carry = '';
+  if(busy){
+    const moveOpts = `<option value="backlog"${moveTo === 'backlog' ? ' selected' : ''}>백로그로 이동 (스프린트 없음)</option>` + others.map(o => {
+      const oi = all.indexOf(o);
+      return `<option value="${escA(o.id)}"${moveTo === o.id ? ' selected' : ''}>${esc(embSprintBadgeText(o, oi) + ' · ' + o.name)} 으로 이월</option>`;
+    }).join('');
+    carry = `<div class="sprint-carry">
+      <div class="sprint-carry-title">미완료 티켓 ${rep.unfinished}개 처리</div>
+      <div class="sprint-carry-row"><select id="sprintMoveTo" class="inp" aria-label="미완료 티켓 처리">${moveOpts}</select>
+      <button type="button" class="btn primary" data-act="tkt-sprint-complete-ok" data-emb="${escA(b.id)}" data-sprint="${escA(sp.id)}">완료하기</button>
+      <button type="button" class="btn" data-act="tkt-sprint-cancel" data-emb="${escA(b.id)}">취소</button></div>
+    </div>`;
+  }
+  return `<section class="sprint-card s-${st}" data-sprint-card="${escA(sp.id)}">
+    <div class="sprint-head">
+      <span class="sprint-badge">${esc(badge)}</span>
+      <strong class="sprint-name">${esc(sp.name || '스프린트')}</strong>
+      <span class="sprint-st chip-${meta.color}">${esc(meta.label)}</span>
+      <span class="sprint-dates">${esc(sp.startDate ? (fmtMD(sp.startDate) + ' – ' + fmtMD(sp.endDate || sp.startDate)) : '기간 미정')}</span>
+      <span class="sprint-acts">${acts}</span>
+    </div>
+    ${sp.goal ? `<div class="sprint-goal">${esc(sp.goal)}</div>` : ''}
+    <div class="sprint-stats">
+      <span class="sprint-stat">전체 <b>${rep.total}</b></span>
+      <span class="sprint-stat">완료 <b>${rep.done}</b></span>
+      <span class="sprint-stat">진행 중 <b>${rep.doing}</b></span>
+      <span class="sprint-stat">미완료 <b>${rep.unfinished}</b></span>
+      <span class="sprint-pct num">${rep.pct}%</span>
+      <span class="sprint-bar" aria-hidden="true"><i style="width:${rep.pct}%"></i></span>
+    </div>
+    ${carry}
+    ${rep.items.length ? `<ul class="sprint-tk-list">${rows}</ul>` : '<div class="tkt-empty">이 스프린트에 배정된 티켓이 없습니다.</div>'}
+  </section>`;
+}
+function sprintModalHTML(b, ui){
+  const sprints = embSprints(b);
+  const tds = todayDS();
+  const defEnd = toDS(addDays(parseDS(tds), 13));
+  const cards = sprints.length ? sprints.map((sp, i) => embSprintCardHTML(b, sp, i, ui)).join('') : '<div class="tkt-empty">아직 스프린트가 없습니다. 아래에서 첫 스프린트를 만들어 보세요.</div>';
+  return `<div class="modal ticket-modal tkt-wide sprint-modal" role="dialog" aria-modal="true" aria-label="스프린트 관리">
+    <div class="modal-head tkt-head"><div class="tkt-head-l"><h3 style="margin:0;font-size:15px;">스프린트</h3></div><button type="button" class="icon-btn" data-act="close-modal" aria-label="닫기">${G('x')}</button></div>
+    <div class="modal-body tkt-body">
+      <div class="sprint-list">${cards}</div>
+      <section class="tkt-sec sprint-new">
+        <div class="tkt-sec-head"><strong>새 스프린트</strong></div>
+        <div class="tkt-grid">
+          <div class="field" style="margin-top:0"><label for="sprintName">이름</label><input type="text" id="sprintName" class="inp" placeholder="예: 스프린트 1" autocomplete="off"></div>
+          <div class="field" style="margin-top:0"><label for="sprintGoal">목표</label><input type="text" id="sprintGoal" class="inp" placeholder="이번 스프린트에서 이루려는 것" autocomplete="off"></div>
+        </div>
+        <div class="tkt-grid">
+          <div class="field" style="margin-top:0"><label for="sprintStart">시작일</label><input type="date" id="sprintStart" class="inp" value="${tds}"></div>
+          <div class="field" style="margin-top:0"><label for="sprintEnd">종료일</label><input type="date" id="sprintEnd" class="inp" value="${defEnd}"></div>
+        </div>
+        <div class="sprint-new-acts"><button type="button" class="btn primary" data-act="tkt-sprint-create" data-emb="${escA(b.id)}">스프린트 만들기</button></div>
+      </section>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn primary" data-act="close-modal">완료</button></div>
+  </div>`;
+}
+function renderSprintModal(){
+  const ui = S.sprintUi;
+  if(!ui){ return; }
+  const loc = embBlockLoc(ui.pageId, ui.blockId);
+  if(!loc){ S.sprintUi = null; return; }
+  openModal(sprintModalHTML(loc.block, ui));
+}
+function openSprintModal(pageId, blockId){
+  const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
+  S.sprintUi = {pageId: pageId, blockId: blockId, completing: null, moveTo: 'backlog'};
+  renderSprintModal();
+  return true;
+}
+function embSprintBtnHTML(b){
+  const list = embSprints(b);
+  const act = embActiveSprint(b);
+  const badge = act ? embSprintBadgeText(act, list.indexOf(act)) : '';
+  return `<button type="button" class="tkt-sprint-btn${act ? ' on' : ''}" data-act="tkt-sprints" data-emb="${escA(b.id)}" title="스프린트 관리 · 현황">${G('tkt-sprint')}<span>스프린트${list.length ? ' ' + list.length : ''}</span>${act ? `<span class="tkt-sprint-cur">${esc(badge)}</span>` : ''}</button>`;
+}
+function tktSprintBadgeHTML(b, it){
+  if(!it || !it.sprintId) return '';
+  const sp = embSprintById(b, it.sprintId);
+  if(!sp) return '';
+  return `<span class="tkt-sprint" title="스프린트 ${escA(sp.name || '')}">${esc(embSprintBadgeText(sp, embSprints(b).indexOf(sp)))}</span>`;
 }
 
 /* ============================================================
@@ -3429,6 +5645,7 @@ function makeLocalItem(preset){
     issueType: ISSUE_TYPE_MAP[preset.issueType] ? preset.issueType : 'task',
     description: preset.description != null ? String(preset.description) : '',
     parentId: preset.parentId || null,
+    sprintId: preset.sprintId || null,
     labels: Array.isArray(preset.labels) ? preset.labels.map(x => String(x).trim()).filter(Boolean) : [],
     comments: Array.isArray(preset.comments) ? preset.comments.filter(c => c && typeof c === 'object').map(c => ({
       id: (c.id ? String(c.id) : uid('cm_')),
@@ -3567,6 +5784,7 @@ function embSetDescription(pageId, blockId, itemId, text){
   const loc = embBlockLoc(pageId, blockId); if(!loc) return false;
   const it = embLocalItem(loc.block, itemId); if(!it) return false;
   it.description = String(text == null ? '' : text);
+  delete it.descriptionHTML; /* plain description replaces any rich HTML */
   saveBlocks(pageId);
   return true;
 }
@@ -3627,8 +5845,8 @@ function embItemList(b, pageId, scope){
         startDate: src.startDate || null, endDate: src.endDate || null,
         progress: Math.max(0, Math.min(100, prog)),
         /* ticket fields (legacy items default cleanly) */
-        key: src.key || '', issueType: embIssueTypeOf(src), description: src.description || '',
-        parentId: src.parentId || null,
+        key: src.key || '', issueType: embIssueTypeOf(src), description: src.description || '', descriptionHTML: src.descriptionHTML || '',
+        parentId: src.parentId || null, sprintId: src.sprintId || null,
         labels: Array.isArray(src.labels) ? src.labels : [],
         comments: Array.isArray(src.comments) ? src.comments : [],
         src
@@ -3707,7 +5925,8 @@ function embedHTML(b, pageId){
   if(scope === 'local' && embEnsureKeys(b) && pageId) saveBlocks(pageId);
   const rawItems = embItemList(b, pageId, scope);
   const periodOn = !!(b && b.periodBar);
-  let items = periodOn ? embPeriodFilter(rawItems, embPeriodOf(b)) : rawItems;
+  const periodItems = periodOn ? embPeriodFilter(rawItems, embPeriodOf(b)) : rawItems;
+  const items = scope === 'local' ? embFilterItems(b, periodItems) : periodItems;
   const v = EMBED_VIEWS.find(x => x.id === view) || EMBED_VIEWS[0];
   let body = '';
   if(!b.collapsed){
@@ -3717,13 +5936,16 @@ function embedHTML(b, pageId){
     else if(view === 'timeline') inner = embTimelineHTML(b, items, scope);
     else if(view === 'chart') inner = embChartHTML(b, items, scope);
     else inner = embBoardHTML(b, items, scope);
-    const periodEmpty = (periodOn && !items.length && rawItems.length)
+    const periodEmpty = (periodOn && !periodItems.length && rawItems.length)
       ? `<div class="emb-hint emb-period-empty"><span>‘${esc(EMB_PERIODS.filter(p => p.id === embPeriodOf(b)).map(p => p.label)[0] || '')}’ 기간에 겹치는 일정이 없습니다. 다른 기간 칩을 눌러 보세요.</span></div>`
+      : '';
+    const filterEmpty = (scope === 'local' && !items.length && periodItems.length && embTicketFilterActive(b))
+      ? `<div class="emb-hint emb-filter-empty"><span>조건에 맞는 티켓이 없습니다. <button type="button" data-act="tkt-filter-reset" data-emb="${b.id}">필터 초기화</button></span></div>`
       : '';
     const hint = (!items.length && scope !== 'local' && !periodEmpty)
       ? `<div class="emb-hint"><span>${scope === 'page' ? '이 페이지에 연결된 일정이 아직 없습니다.' : '아직 일정이 없습니다.'} 일정을 추가하거나 <button type="button" data-act="emb-scope" data-emb="${b.id}" data-v="local">독립 보드</button>로 이 블록만의 항목을 만들어 보세요.</span></div>`
       : '';
-    body = `<div class="edb-body">${periodEmpty}${hint}${inner}</div>`;
+    body = `<div class="edb-body">${periodEmpty}${filterEmpty}${hint}${inner}</div>`;
   }
   return `<div class="edb${b.collapsed ? ' is-collapsed' : ''}" data-emb="${b.id}">
     <div class="edb-head">
@@ -3743,8 +5965,10 @@ function embedHTML(b, pageId){
         </div>
         <button type="button" class="edb-add" data-act="emb-add" data-emb="${b.id}">${G('plus')}<span>추가</span></button>
         ${scope === 'local' ? `<label class="tkt-prefix-wrap" title="새 티켓 키 접두사 (예: CAL · DEV · MKT)"><span class="tkt-prefix-lbl">KEY</span><input type="text" class="tkt-prefix-inp" data-emb-prefix="${b.id}" value="${escA(embKeyPrefixOf(b))}" maxlength="6" aria-label="티켓 키 접두사" autocomplete="off" spellcheck="false"></label>` : ''}
+        ${scope === 'local' ? embSprintBtnHTML(b) : ''}
       </div>
       ${periodOn ? embPeriodBarHTML(b) : ''}
+      ${scope === 'local' ? embTicketFilterBarHTML(b, items, periodItems.length) : ''}
     </div>
     ${body}
   </div>`;
@@ -3755,16 +5979,17 @@ function embCardTicketTopHTML(b, it){
   const par = embParentOf(b, it);
   let out = `<span class="tkt-chip tkt-t-${meta.color}" title="${escA(meta.label + (it.key ? ' · ' + it.key : ''))}">${G(meta.icon)}<span class="tkt-key">${esc(it.key || '')}</span></span>`;
   if(par && par.key) out += `<span class="tkt-parent" title="상위 티켓 ${escA(par.title || '')}">↳ ${esc(par.key)}</span>`;
+  out += tktSprintBadgeHTML(b, it);
   return out;
 }
 function embCardTicketFootHTML(b, it){
   if(!embIsTicketItem(b, it)) return '';
-  const desc = String(it.description || '').trim();
+  const hasDesc = tktDescHasContent(it);
   const st = embSubStats(b, it.id);
   const nC = Array.isArray(it.comments) ? it.comments.length : 0;
   const labels = Array.isArray(it.labels) ? it.labels : [];
   let out = '';
-  if(desc) out += `<span class="tkt-meta tkt-memo" title="메모 있음">${G('kw-note')}</span>`;
+  if(hasDesc) out += `<span class="tkt-meta tkt-memo" title="메모 있음">${G('kw-note')}</span>`;
   if(st.total) out += `<span class="tkt-meta tkt-subc" title="하위 티켓 ${st.done}/${st.total} 완료">${G('kw-subtask')}${st.done}/${st.total}</span>`;
   if(nC) out += `<span class="tkt-meta tkt-cmt" title="코멘트 ${nC}개">💬 ${nC}</span>`;
   if(labels.length){
@@ -3777,13 +6002,14 @@ function embTableTicketHTML(b, it){
   if(!embIsTicketItem(b, it)) return '';
   const meta = embIssueTypeMeta(it.issueType);
   const par = embParentOf(b, it);
-  const desc = String(it.description || '').trim();
+  const hasDesc = tktDescHasContent(it);
   const st = embSubStats(b, it.id);
   const nC = Array.isArray(it.comments) ? it.comments.length : 0;
   const labels = Array.isArray(it.labels) ? it.labels : [];
   let bits = `<span class="tkt-chip tkt-t-${meta.color}" title="${escA(meta.label)}">${G(meta.icon)}<span class="tkt-key">${esc(it.key || '')}</span></span>`;
   if(par && par.key) bits += `<span class="tkt-parent">↳ ${esc(par.key)}</span>`;
-  if(desc) bits += `<span class="tkt-meta tkt-memo" title="메모 있음">${G('kw-note')}</span>`;
+  bits += tktSprintBadgeHTML(b, it);
+  if(hasDesc) bits += `<span class="tkt-meta tkt-memo" title="메모 있음">${G('kw-note')}</span>`;
   if(st.total) bits += `<span class="tkt-meta tkt-subc" title="하위 티켓 ${st.done}/${st.total}">${G('kw-subtask')}${st.done}/${st.total}</span>`;
   if(nC) bits += `<span class="tkt-meta tkt-cmt">💬 ${nC}</span>`;
   if(labels.length){
@@ -4212,6 +6438,8 @@ function openLocalItemModal(pageId, blockId, itemId, opts){
   const labels = Array.isArray(it.labels) ? it.labels : [];
   const comments = Array.isArray(it.comments) ? it.comments : [];
   const parentOpts = `<option value="">— 상위 티켓 없음 —</option>` + (b.items || []).filter(x => x && x.id !== it.id && !embWouldCycle(b, it.id, x.id)).map(x => `<option value="${escA(x.id)}"${x.id === it.parentId ? ' selected' : ''}>${esc((x.key ? x.key + ' · ' : '') + (x.title || '제목 없음'))}</option>`).join('');
+  const sprintList = embSprints(b);
+  const sprintOpts = `<option value="">— 스프린트 없음 (백로그) —</option>` + sprintList.map((sp, i) => `<option value="${escA(sp.id)}"${it.sprintId === sp.id ? ' selected' : ''}>${esc(embSprintBadgeText(sp, i) + ' · ' + (sp.name || '스프린트') + (sp.status === 'active' ? ' (진행 중)' : (sp.status === 'completed' ? ' (완료)' : '')))}</option>`).join('');
   const subRows = kids.map(k => {
     const kDone = k.status === 'done';
     return `<li class="tkt-sub-row${kDone ? ' done' : ''}">
@@ -4231,7 +6459,7 @@ function openLocalItemModal(pageId, blockId, itemId, opts){
     const bl = bv ? ((bv.key ? bv.key + ' ' : '') + (bv.title || '제목 없음')).trim() : '이전';
     backBtn = `<button type="button" class="tkt-back-btn" data-act="tkt-back" title="이전 티켓으로 돌아가기">← ${esc(bl)}</button>`;
   }
-  openModal(`<div class="modal ticket-modal" role="dialog" aria-modal="true" aria-label="티켓 편집">
+  openModal(`<div class="modal ticket-modal tkt-wide" role="dialog" aria-modal="true" aria-label="티켓 편집">
     <div class="modal-head tkt-head">
       <div class="tkt-head-l">
         ${backBtn}
@@ -4250,13 +6478,14 @@ function openLocalItemModal(pageId, blockId, itemId, opts){
         <div class="field" style="margin-top:0"><label>상태</label><div class="seg" id="embItemStatus">${STATUS_ORDER.map(x => `<button type="button" class="seg-btn${st === x ? ' on' : ''}" data-act="emb-modal-status" data-v="${x}"><span class="dot c-${STATUS[x].color}"></span>${STATUS[x].label}</button>`).join('')}</div></div>
         <div class="field" style="margin-top:0"><label>우선순위</label><div class="seg" id="embItemPrio">${PRIORITY_ORDER.map(x => `<button type="button" class="seg-btn${pr === x ? ' on' : ''}" data-act="emb-modal-prio" data-v="${x}"><span class="prio c-${PRIORITY[x].color}">${G('flag')}</span>${PRIORITY[x].label}</button>`).join('')}</div></div>
       </div>
-      <div class="field"><label for="embItemDesc">설명 · 메모</label><textarea id="embItemDesc" class="inp tkt-desc" rows="4" placeholder="설명, 메모, 재현 방법 등을 자유롭게 적어 두세요">${esc(it.description || '')}</textarea></div>
+      ${tktEditorFieldHTML(it)}
       <div class="tkt-grid">
         <div class="field" style="margin-top:0"><label for="embItemParent">상위 티켓</label><select id="embItemParent" class="inp">${parentOpts}</select></div>
         <div class="field" style="margin-top:0"><label for="embLabelInput">라벨</label>
           <div class="tkt-labels" id="embItemLabels">${labels.map(l => `<span class="tkt-lbl">${esc(l)}<button type="button" class="tkt-lbl-x" data-act="tkt-label-del" data-emb="${b.id}" data-item="${escA(it.id)}" data-label="${escA(l)}" aria-label="${escA(l)} 라벨 삭제">×</button></span>`).join('')}<input type="text" id="embLabelInput" class="tkt-label-inp" placeholder="+ 라벨 입력 후 Enter" autocomplete="off"></div>
         </div>
       </div>
+      <div class="field"><label for="embItemSprint">스프린트</label><select id="embItemSprint" class="inp">${sprintOpts}</select></div>
       <div class="tkt-grid tkt-grid-3">
         <div class="field" style="margin-top:0"><label for="embItemStart">시작일</label><input type="date" id="embItemStart" class="inp" value="${it.startDate || ''}"></div>
         <div class="field" style="margin-top:0"><label for="embItemEnd">마감일</label><input type="date" id="embItemEnd" class="inp" value="${it.endDate || ''}"></div>
@@ -4285,6 +6514,7 @@ function openLocalItemModal(pageId, blockId, itemId, opts){
       <button type="button" class="btn primary" data-act="close-modal">완료</button>
     </div>
   </div>`);
+  tktEditorInit(pageId, blockId, it);
   const focusId = opts.focus === 'sub' ? 'embSubAdd' : (opts.focus === 'comment' ? 'embCommentInput' : (opts.focus === 'label' ? 'embLabelInput' : (opts.focus === null ? '' : 'embItemTitle')));
   if(focusId){
     setTimeout(() => {
@@ -5481,6 +7711,10 @@ function openModal(html){
   root.innerHTML = `<div class="modal-backdrop" data-act="close-modal-bg">${html}</div>`;
 }
 function closeModal(){
+  if(S.tktEd){ try{ tktFlushEditor(); }catch(err){} }
+  S.tktEd = null;
+  S.tktLightboxBack = null;
+  S.sprintUi = null;
   const root = document.getElementById('modalRoot');
   if(root) root.innerHTML = '';
   S.modalAction = null;
@@ -9904,6 +12138,15 @@ function cloneBlockWithNewIds(block){
         if(it.parentId) it.parentId = idMap[it.parentId] || null;
         if(Array.isArray(it.comments)) it.comments.forEach(c => { if(c && typeof c === 'object') c.id = uid('cm_'); });
       });
+      /* sprint ids get fresh ids too, and every ticket keeps pointing at its cloned sprint */
+      if(Array.isArray(b.sprints)){
+        const spMap = {};
+        b.sprints.forEach(sp => { if(sp && sp.id){ const nid = uid('sp_'); spMap[sp.id] = nid; sp.id = nid; } });
+        b.items.forEach(it => { if(it && it.sprintId) it.sprintId = spMap[it.sprintId] || null; });
+      }
+    } else if(b.type === 'embed_db' && Array.isArray(b.sprints)){
+      const spMap2 = {};
+      b.sprints.forEach(sp => { if(sp && sp.id){ const nid = uid('sp_'); spMap2[sp.id] = nid; sp.id = nid; } });
     }
     if(Array.isArray(b.columns)) b.columns.forEach(col => {
       if(!col || typeof col !== 'object') return;
@@ -16178,6 +18421,36 @@ document.addEventListener('click', function(e){
       if(mpid && isLivePage(getPage(mpid))){ e.preventDefault(); navigate({type:'page', pageId: mpid}); return; }
     }
   }
+  /* Ticket description editor: checklist toggle sync · image lightbox · link edit/open */
+  if(S.tktEd && e.target && e.target.closest){
+    const tktChk = e.target.closest('#embItemDescEditor input[type="checkbox"]');
+    if(tktChk){
+      const prev = S.tktEd.html;
+      setTimeout(() => { if(S.tktEd){ const cur = tktSyncFromDOM(false); if(cur !== prev) tktPushUndo(prev); } }, 0);
+      return;
+    }
+    const tktImg = e.target.closest('#embItemDescEditor img');
+    if(tktImg){
+      e.preventDefault();
+      const stE = S.embEdit;
+      if(stE){
+        tktFlushEditor();
+        S.tktLightboxBack = {pageId: stE.pageId, blockId: stE.blockId, itemId: stE.itemId};
+        S.tktEd = null;
+        openLightbox(tktImg.getAttribute('src') || '', tktImg.getAttribute('alt') || '');
+      }
+      return;
+    }
+    const tktLink = e.target.closest('#embItemDescEditor a[href]');
+    if(tktLink){
+      const href = tktLink.getAttribute('href') || '';
+      if(e.metaKey || e.ctrlKey){ e.preventDefault(); try{ window.open(href, '_blank', 'noopener,noreferrer'); }catch(err){} return; }
+      e.preventDefault();
+      const asel = tktSelOfAnchor(tktLink);
+      if(asel && S.tktEd){ S.tktEd.sel = asel; tktOpenLinkPop(); }
+      return;
+    }
+  }
   if(S.popover){
     const insidePop = e.target.closest && e.target.closest('.popover');
     const isTrigger = e.target.closest && e.target.closest('[data-act="block-menu"], [data-act="page-menu"], [data-act="stbl-menu"], [data-act="ws-switcher"], [data-act="img-pct-menu"], [data-act="mb-color-open"], [data-act="stbl-row-menu"], [data-act="stbl-col-menu"], [data-act="stbl-cell-menu"], [data-act="stbl-color-open"]');
@@ -16788,8 +19061,14 @@ document.addEventListener('click', function(e){
     }
     case 'export-copy': { exportCopyMarkdown(); break; }
     case 'export-download': { exportDownload(el.dataset.format === 'html' ? 'html' : 'md'); break; }
-    case 'lightbox-close': closeModal(); break;
-    case 'lightbox-close-bg': closeModal(); break;
+    case 'lightbox-close':
+      if(S.tktLightboxBack){ const lb = S.tktLightboxBack; S.tktLightboxBack = null; openLocalItemModal(lb.pageId, lb.blockId, lb.itemId, {noPush:true, focus:null}); }
+      else closeModal();
+      break;
+    case 'lightbox-close-bg':
+      if(S.tktLightboxBack){ const lb2 = S.tktLightboxBack; S.tktLightboxBack = null; openLocalItemModal(lb2.pageId, lb2.blockId, lb2.itemId, {noPush:true, focus:null}); }
+      else closeModal();
+      break;
     case 'open-task': if(el.dataset.id) openPeek(el.dataset.id); break;
     case 'quick-done': {
       const t = store.tasks[el.dataset.id];
@@ -16962,6 +19241,70 @@ document.addEventListener('click', function(e){
       const loc = embBlockLoc(pid, el.dataset.emb); if(!loc) break;
       loc.block.collapsed = !loc.block.collapsed;
       saveBlocks(pid); renderBlocks(pid);
+      break;
+    }
+    case 'tkt-filter-reset': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.emb) embResetTicketFilter(pid, el.dataset.emb);
+      break;
+    }
+    case 'tkt-fmt': tktToolbarAction(el.dataset.fmt || '', el.dataset.v || ''); break;
+    case 'tkt-color': tktColorPick(el.dataset.which || 'fg', el.dataset.v || ''); break;
+    case 'tkt-link-apply': tktLinkApply(); break;
+    case 'tkt-link-remove': tktLinkRemove(); break;
+    case 'tkt-link-cancel': tktClosePops(); break;
+    case 'tkt-sprints': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.emb) openSprintModal(pid, el.dataset.emb);
+      break;
+    }
+    case 'tkt-sprint-create': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!pid || !el.dataset.emb) break;
+      const gn = document.getElementById('sprintName');
+      const gg = document.getElementById('sprintGoal');
+      const gs = document.getElementById('sprintStart');
+      const ge = document.getElementById('sprintEnd');
+      const spName = String(gn && gn.value != null ? gn.value : '').trim();
+      if(!spName){ toast('스프린트 이름을 입력해 주세요'); break; }
+      const created = embSprintCreate(pid, el.dataset.emb, {name: spName, goal: gg ? gg.value : '', startDate: gs ? gs.value : '', endDate: ge ? ge.value : ''});
+      if(created){ renderSprintModal(); toast('스프린트를 만들었어요'); }
+      break;
+    }
+    case 'tkt-sprint-start': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(pid && el.dataset.emb && el.dataset.sprint){
+        if(embSprintStart(pid, el.dataset.emb, el.dataset.sprint)){ renderSprintModal(); toast('스프린트를 시작했어요'); }
+      }
+      break;
+    }
+    case 'tkt-sprint-done': {
+      if(S.sprintUi){ S.sprintUi.completing = el.dataset.sprint || ''; S.sprintUi.moveTo = 'backlog'; renderSprintModal(); }
+      break;
+    }
+    case 'tkt-sprint-cancel': {
+      if(S.sprintUi){ S.sprintUi.completing = null; renderSprintModal(); }
+      break;
+    }
+    case 'tkt-sprint-complete-ok': {
+      const ui = S.sprintUi; const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!ui || !pid || !el.dataset.emb || !el.dataset.sprint) break;
+      let moveTo = ui.moveTo || 'backlog';
+      const mv = document.getElementById('sprintMoveTo');
+      if(mv && mv.value) moveTo = mv.value;
+      const done = embSprintComplete(pid, el.dataset.emb, el.dataset.sprint, moveTo);
+      ui.completing = null;
+      renderSprintModal();
+      if(done) toast(done.moved ? ('스프린트 완료 · 미완료 티켓 ' + done.moved + '개 이월') : '스프린트를 완료했어요');
+      break;
+    }
+    case 'tkt-sprint-open': {
+      const pid = S.route.type === 'page' ? S.route.pageId : null;
+      if(!pid || !el.dataset.emb || !el.dataset.item) break;
+      const sloc = embBlockLoc(pid, el.dataset.emb); if(!sloc) break;
+      if(!embLocalItem(sloc.block, el.dataset.item)) break;
+      S.embEdit = {pageId: pid, blockId: el.dataset.emb, itemId: null, confirmDel: false, back: []};
+      openLocalItemModal(pid, el.dataset.emb, el.dataset.item, {focus: null});
       break;
     }
     case 'emb-del': {
@@ -17146,6 +19489,12 @@ document.addEventListener('click', function(e){
 const view = document.getElementById('view');
 view.addEventListener('input', e => {
   const t = e.target;
+  if(t && t.classList && t.classList.contains('tkt-filter-q')){
+    if(e.isComposing) return;
+    const fpid = S.route.type === 'page' ? S.route.pageId : null;
+    if(fpid) embSetTicketFilter(fpid, t.dataset ? t.dataset.emb : '', 'q', t.value, {keepFocus: true});
+    return;
+  }
   if(t.id === 'pageTitle'){
     const p = getPage(S.route.pageId);
     if(p){ p.title = t.innerText.replace(/\n+/g, ' '); savePagesDebounced(); renderSidebar(); renderTopbar(); }
@@ -17192,6 +19541,11 @@ view.addEventListener('input', e => {
 });
 view.addEventListener('change', e => {
   const id = e.target.id;
+  if(e.target.classList && e.target.classList.contains('tkt-filter-sel')){
+    const fpid = S.route.type === 'page' ? S.route.pageId : null;
+    if(fpid) embSetTicketFilter(fpid, e.target.dataset ? e.target.dataset.emb : '', e.target.dataset ? e.target.dataset.fk : '', e.target.value);
+    return;
+  }
   if(e.target.classList && e.target.classList.contains('tkt-prefix-inp')){
     const ppid = S.route.type === 'page' ? S.route.pageId : null;
     if(ppid) embSetKeyPrefix(ppid, e.target.dataset ? e.target.dataset.embPrefix : '', e.target.value);
@@ -17205,6 +19559,13 @@ view.addEventListener('change', e => {
   if(id === 'fStatus'){ S.filter.status = e.target.value; saveSession(); renderDBBody(); }
   else if(id === 'fGroup'){ S.filter.group = e.target.value; saveSession(); renderDBBody(); }
   else if(id === 'fPriority'){ S.filter.priority = e.target.value; saveSession(); renderDBBody(); }
+});
+view.addEventListener('compositionend', e => {
+  const t = e.target;
+  if(t && t.classList && t.classList.contains('tkt-filter-q')){
+    const fpid = S.route.type === 'page' ? S.route.pageId : null;
+    if(fpid) embSetTicketFilter(fpid, t.dataset ? t.dataset.emb : '', 'q', t.value, {keepFocus: true});
+  }
 });
 view.addEventListener('keydown', e => {
   const t = e.target;
@@ -17530,6 +19891,12 @@ document.addEventListener('cut', function(e){
 /* Clipboard image paste (page view) + plain-text paste into blocks */
 document.addEventListener('paste', function(e){
   if(!S.route || S.route.type !== 'page') return;
+  /* Ticket description editor is focused: clipboard images go INTO the ticket description (never page blocks).
+     Text/HTML paste falls through to the browser default and is sanitised by the editor input handler. */
+  if(tktEditorPasteTarget(e)){
+    if(tktHandleEditorPaste(e)) return;
+    return;
+  }
   /* Internal block clipboard is judged BEFORE image files: macOS Chrome/Safari can keep a previous screenshot
      file item in the OS clipboard after execCommand('copy') wrote our marker. blockClipPasteFromEvent claims a
      Files clipboard only when the marker text is there or a fresh in-window block copy has no away-since. */
@@ -17741,6 +20108,8 @@ modalRoot.addEventListener('input', e => {
     const loc = embBlockLoc(st.pageId, st.blockId); if(!loc) return;
     const it = embLocalItem(loc.block, st.itemId); if(!it) return;
     it.description = String(e.target.value == null ? '' : e.target.value);
+    delete it.descriptionHTML;
+    if(S.tktEd){ S.tktEd.html = tktDescInitialHTML(it); }
     saveBlocks(st.pageId);
   }
 });
@@ -17854,6 +20223,61 @@ modalRoot.addEventListener('keydown', e => {
     }
     return;
   }
+});
+
+/* Ticket description editor: input · composition · change · mousedown (keep selection) · keydown · selectionchange */
+modalRoot.addEventListener('input', e => {
+  if(e.target && e.target.id === 'embItemDescEditor') tktOnEditorInput(e);
+});
+modalRoot.addEventListener('compositionstart', e => {
+  if(e.target && e.target.id === 'embItemDescEditor' && S.tktEd) S.tktEd.composing = true;
+});
+modalRoot.addEventListener('compositionend', e => {
+  if(e.target && e.target.id === 'embItemDescEditor' && S.tktEd){
+    S.tktEd.composing = false;
+    tktOnEditorInput({isComposing:false});
+  }
+});
+modalRoot.addEventListener('change', e => {
+  const t = e.target; if(!t) return;
+  if(t.id === 'tktImgInput'){
+    const fs = t.files ? Array.prototype.slice.call(t.files) : [];
+    try{ t.value = ''; }catch(err){}
+    if(fs.length) tktInsertImages(fs);
+    return;
+  }
+  if(t.id === 'tktBlockSel'){
+    tktToolbarAction(t.value || 'p', '');
+    return;
+  }
+  if(t.id === 'embItemSprint'){
+    const st = S.embEdit; if(!st) return;
+    embSetItemSprint(st.pageId, st.blockId, st.itemId, t.value || null);
+    return;
+  }
+  if(t.id === 'sprintMoveTo'){
+    if(S.sprintUi) S.sprintUi.moveTo = t.value || 'backlog';
+    return;
+  }
+});
+modalRoot.addEventListener('mousedown', e => {
+  const t = e.target;
+  if(!t || !t.closest) return;
+  if(t.closest('select')) return;
+  if(t.closest('.tkt-toolbar') || t.closest('.tkt-color-pop') || t.closest('.tkt-link-pop .btn, .tkt-link-pop .tkt-link-mini')){
+    e.preventDefault(); /* keep the editor selection while clicking toolbar / popover buttons */
+  }
+});
+modalRoot.addEventListener('keydown', e => {
+  if(!S.tktEd) return;
+  tktEditorKeydown(e);
+});
+document.addEventListener('selectionchange', () => {
+  if(!S.tktEd || tktBusy) return;
+  if(tktSelRaf) return;
+  try{
+    tktSelRaf = requestAnimationFrame(() => { tktSelRaf = 0; tktSyncSelectionFromDOM(); });
+  }catch(err){ tktSelRaf = 0; }
 });
 
 /* Undo / Redo from the system edit menu / keyboard undo button (Safari beforeinput) */
@@ -18140,6 +20564,15 @@ window.__KW = {
   embSetParent, embAddSubtask, embToggleSubtaskDone, embSetIssueType, embSetDescription,
   embAddLabel, embRemoveLabel, embAddComment, embDeleteComment, tktTimeText,
   embCardTicketTopHTML, embCardTicketFootHTML, embTableTicketHTML,
+  sanitizeTicketRichHTML, tktSafeImgSrc, tktHTMLToPlain, tktHTMLHasContent, tktDescInitialHTML, tktApplyDescHTML, tktDescHasContent,
+  tktParseNodes, tktUnits, tktUnitsToHTML, tktRichFormat, tktToggleCheck, tktMdShortcut, tktMdInline, tktEnter, tktBackspace,
+  tktInsertImage, tktInsertTable, tktInsertHR, tktStateAt, tktToolbarAction, tktEditAction, tktEditorInit, tktOnEditorInput, tktUndo, tktRedo,
+  tktInsertImages, tktEditorPasteTarget, tktHandleEditorPaste, tktEditorFieldHTML, tktDomHTMLOf,
+  embTicketFilterOf, embTicketFilterActive, embFilterItems, embFilterParentOptions, embFilterLabelOptions, embTicketFilterBarHTML,
+  embSetTicketFilter, embResetTicketFilter, embTicketUnderParent,
+  SPRINT_STATUS, embSprints, embSprintById, embSprintStatus, embSprintBadgeText, embSprintBadgeOf, embActiveSprint,
+  embSprintCreate, embSprintStart, embSprintComplete, embSprintDelete, embSetItemSprint, embSprintReport,
+  embSprintCardHTML, sprintModalHTML, renderSprintModal, openSprintModal, embSprintBtnHTML, tktSprintBadgeHTML,
   FS, fsSupported, fsStatusView, fsBadgeHTML, fsModalStatusHTML, fsRenderStatus, fsSetStatus, fsHHMM,
   fsNotifyLocalWrite, fsTouchLocal, fsPersistTouch, fsClearLocalDirty, fsGetLocalDirty,
   fsScheduleSave, fsFlush, fsWriteNow, fsSnapshotJSON, fsQueryPermission, fsRequestPermission,
