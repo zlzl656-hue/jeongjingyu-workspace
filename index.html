@@ -1823,6 +1823,7 @@ body.cover-dragging .page-cover{ cursor:ns-resize; }
   <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="glyph-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="glyph-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></symbol>
   <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="glyph-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
   <symbol id="glyph-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
@@ -3104,6 +3105,8 @@ const S = {
   mention: null,
   _cmdA: null,
   blockClipboard: null,
+  blockClipAt: 0,
+  _clipWritePending: null,
   stblSel: null,
   peek: null,
   popover: null,
@@ -9342,8 +9345,9 @@ function renderMultiBar(){
   }
   bar.hidden = false;
   bar.innerHTML = `<span class="mb-count">${ids.length}개 블록 선택</span>`
-    + `<button type="button" class="mb-btn" data-act="mb-dup" title="복제 (⌘D)">${G('repeat')} 복제</button>`
-    + `<button type="button" class="mb-btn" data-act="mb-copy" title="복사 (⌘C)">${G('copy')} 복사</button>`
+    + `<button type="button" class="mb-btn" data-act="mb-dup" title="복제 (${esc(shortcutLabel('D'))})">${G('repeat')} 복제</button>`
+    + `<button type="button" class="mb-btn" data-act="mb-copy" title="복사 (${esc(shortcutLabel('C'))})">${G('copy')} 복사</button>`
+    + `<button type="button" class="mb-btn" data-act="mb-cut" title="잘라내기 (${esc(shortcutLabel('X'))})">${G('scissors')} 잘라내기</button>`
     + `<button type="button" class="mb-btn" data-act="mb-color-open" aria-haspopup="true">색상 ▾</button>`
     + `<button type="button" class="mb-btn danger" data-act="mb-del" title="삭제 (Delete)">${G('trash')} 삭제</button>`
     + `<button type="button" class="mb-btn" data-act="mb-clear" title="선택 해제 (Esc)">×</button>`;
@@ -9477,48 +9481,213 @@ function cloneBlockWithNewIds(block){
   };
   return walk(clone);
 }
-function copySelectedBlock(){
+/* ---- Block clipboard: memory + localStorage backup (kw:blockClipboard is LOCAL-ONLY — never part of backups/sync) ---- */
+const BLOCK_CLIP_KEY = 'kw:blockClipboard';
+const BLOCK_CLIP_MARK_PREFIX = '[[워크스페이스 블록 ';
+function blockClipMarker(count){ return BLOCK_CLIP_MARK_PREFIX + Math.max(1, count || 1) + '개]]'; }
+function isBlockClipMarker(txt){
+  const s = String(txt == null ? '' : txt).trim();
+  return s.length > 0 && s.length < 64 && s.indexOf(BLOCK_CLIP_MARK_PREFIX) === 0 && /개\]\]$/.test(s);
+}
+function blockClipCount(data){ return Array.isArray(data) ? data.length : (data ? 1 : 0); }
+function storeBlockClipboard(data){
+  S.blockClipboard = data;
+  S.blockClipAt = Math.max(Date.now(), (Number(S.blockClipAt) || 0) + 1);
+  try{
+    localStorage.setItem(BLOCK_CLIP_KEY, JSON.stringify({ at: S.blockClipAt, data: data }));
+  }catch(err){ /* QuotaExceededError etc. → keep the in-memory clipboard only */ }
+  return blockClipCount(data);
+}
+function loadBlockClipboardFromStorage(){
+  try{
+    const raw = localStorage.getItem(BLOCK_CLIP_KEY);
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(!o || !o.data) return null;
+    return { at: Number(o.at) || 0, data: o.data };
+  }catch(err){ return null; }
+}
+function syncBlockClipboardFromStorage(){
+  /* memory empty, or another tab / a reload left a newer copy in localStorage → restore it */
+  const saved = loadBlockClipboardFromStorage();
+  if(saved && (!S.blockClipboard || saved.at > (Number(S.blockClipAt) || 0))){
+    S.blockClipboard = saved.data;
+    S.blockClipAt = saved.at;
+  }
+  return S.blockClipboard || null;
+}
+function hasBlockClipboard(){
+  if(S.blockClipboard) return true;
+  const saved = loadBlockClipboardFromStorage();
+  return !!(saved && saved.data);
+}
+/* Put a recognisable, human-readable marker into the system clipboard so pasting can tell
+   "internal block copy" apart from text copied in another app. Silent no-op in headless/stub envs. */
+function writeBlockClipboardToSystem(count){
+  const marker = blockClipMarker(count);
+  let ok = false;
+  S._clipWritePending = Math.max(1, count || 1);
+  try{ ok = !!(document.execCommand && document.execCommand('copy')); }catch(err){ ok = false; }
+  S._clipWritePending = null;
+  if(!ok && typeof navigator !== 'undefined' && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+    try{ const p = navigator.clipboard.writeText(marker); if(p && p.catch) p.catch(function(){}); }catch(err){}
+  }
+  return ok;
+}
+function blockClipboardPayloadFromSelection(){
   const cur = selectedBlockLoc();
-  if(!cur) return false;
-  S.blockClipboard = JSON.parse(JSON.stringify(cur.loc.block));
+  if(!cur) return null;
+  const ids = blockSelectedIds();
+  if(ids.length > 1){
+    const tops = selectedTopLocs(cur.pageId);
+    if(!tops.length) return null;
+    return tops.map(t => JSON.parse(JSON.stringify(t.loc.block)));
+  }
+  return JSON.parse(JSON.stringify(cur.loc.block));
+}
+function copySelectedBlock(){
+  const data = blockClipboardPayloadFromSelection();
+  if(!data || Array.isArray(data)) return false;
+  const n = storeBlockClipboard(data);
+  writeBlockClipboardToSystem(n);
   toast('블록 복사됨');
   return true;
 }
 function copySelectedBlocks(){
-  const ids = blockSelectedIds();
-  if(ids.length > 1){
-    const cur = selectedBlockLoc();
-    if(!cur) return false;
-    const tops = selectedTopLocs(cur.pageId);
+  const data = blockClipboardPayloadFromSelection();
+  if(!data) return false;
+  const isMany = Array.isArray(data);
+  const n = storeBlockClipboard(data);
+  writeBlockClipboardToSystem(n);
+  toast(isMany ? (n + '개 블록 복사됨') : '블록 복사됨');
+  return true;
+}
+function cutSelectedBlocks(){
+  const cur = selectedBlockLoc();
+  if(!cur) return false;
+  const pageId = cur.pageId;
+  const data = blockClipboardPayloadFromSelection();
+  if(!data) return false;
+  const isMany = Array.isArray(data);
+  const n = storeBlockClipboard(data);
+  writeBlockClipboardToSystem(n);
+  histFlush();
+  if(isMany){
+    const tops = selectedTopLocs(pageId);
     if(!tops.length) return false;
-    S.blockClipboard = tops.map(t => JSON.parse(JSON.stringify(t.loc.block)));
-    toast(tops.length + '개 블록 복사됨');
+    const groups = [];
+    tops.forEach(t => { let g = groups.find(g => g.arr === t.loc.arr); if(!g){ g = {arr:t.loc.arr, items:[]}; groups.push(g); } g.items.push(t.loc); });
+    groups.forEach(g => g.items.sort((a, b) => b.index - a.index).forEach(l => g.arr.splice(l.index, 1)));
+    if(S.stblSel && !findBlock(getBlocks(pageId), S.stblSel.blockId)) S.stblSel = null;
+    clearBlockSelectionState();
+    saveBlocks(pageId); renderBlocks(pageId);
+    toast(n + '개 블록 잘라냄');
     return true;
   }
-  return copySelectedBlock();
+  const id = cur.loc.block.id;
+  clearBlockSelectionState();
+  deleteBlock(pageId, id);
+  toast('블록 잘라냄');
+  return true;
 }
-function pasteBlockClipboard(){
+function isEmptyTextBlock(b){
+  if(!b || b.type !== 'text') return false;
+  if(String(b.text || '').replace(/\u200B/g, '').trim() !== '') return false;
+  const html = String(b.html || '').replace(/<br\s*\/?>/gi, '').replace(/&nbsp;/g, ' ').trim();
+  if(html) return false;
+  if(Array.isArray(b.children) && b.children.length) return false;
+  return true;
+}
+function pasteBlockClipboard(opts){
+  opts = opts || {};
   const pageId = S.route && S.route.type === 'page' ? S.route.pageId : null;
-  if(!pageId || !S.blockClipboard) return false;
-  const blocks = getBlocks(pageId);
+  if(!pageId) return false;
+  syncBlockClipboardFromStorage();
+  if(!S.blockClipboard) return false;
   const isMany = Array.isArray(S.blockClipboard);
   const srcList = isMany ? S.blockClipboard : [S.blockClipboard];
   if(!srcList.length) return false;
-  const clones = srcList.map(b => cloneBlockWithNewIds(b));
   histFlush();
+  const blocks = getBlocks(pageId);
+  const clones = srcList.map(b => cloneBlockWithNewIds(b));
+  const interactive = !!(opts.replaceBlockId || opts.afterId);
   /* insert next to the selected/focused block — inside the same column when the base block lives in a columns block */
-  let host = blocks, at = blocks.length;
-  const baseId = S.selectedBlockId || focusedBlockId();
-  if(baseId){
-    const loc = findBlock(blocks, baseId);
-    if(loc){ host = loc.arr; at = loc.index + 1; }
+  let host = blocks, at = blocks.length, replaceLoc = null;
+  if(opts.replaceBlockId){
+    const rl = findBlock(blocks, opts.replaceBlockId);
+    if(rl && isEmptyTextBlock(rl.block)) replaceLoc = rl;
   }
+  if(replaceLoc){ host = replaceLoc.arr; at = replaceLoc.index; }
+  else {
+    const baseId = opts.afterId || opts.replaceBlockId || S.selectedBlockId || focusedBlockId();
+    if(baseId){
+      const loc = findBlock(blocks, baseId);
+      if(loc){ host = loc.arr; at = loc.index + 1; }
+    }
+  }
+  if(replaceLoc) host.splice(at, 1); /* the empty text block the caret was in is replaced by the pasted blocks */
   host.splice(at, 0, ...clones);
-  S.selectedBlockIds = clones.map(b => b.id);
-  S.selectedBlockId = clones[clones.length - 1].id;
-  S.blockSelAnchor = clones[0].id;
-  saveBlocks(pageId); renderBlocks(pageId);
+  if(interactive){
+    clearBlockSelectionState();
+    saveBlocks(pageId); renderBlocks(pageId);
+    const lastNb = clones[clones.length - 1];
+    if(lastNb && lastNb.type !== 'divider' && lastNb.type !== 'image') focusBlock(pageId, lastNb.id, 'end');
+  } else {
+    S.selectedBlockIds = clones.map(b => b.id);
+    S.selectedBlockId = clones[clones.length - 1].id;
+    S.blockSelAnchor = clones[0].id;
+    saveBlocks(pageId); renderBlocks(pageId);
+  }
   toast(isMany ? (clones.length + '개 블록 붙여넣기 완료') : '블록 붙여넣기 완료');
+  return true;
+}
+/* Decide at the paste event: internal block clipboard (marker / empty system clipboard) → paste blocks;
+   external text / HTML / files already in the system clipboard → return false so the browser's own paste wins. */
+function blockClipPasteFromEvent(e){
+  if(!e || !S.route || S.route.type !== 'page' || !S.route.pageId) return false;
+  if(modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')) return false;
+  const t = e.target;
+  const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+  if(t && t.classList && t.classList.contains('stbl-cell')) return false;
+  if(t && t.closest && t.closest('.stbl-cell')) return false;
+  const cd = e.clipboardData || (typeof window !== 'undefined' ? window.clipboardData : null) || null;
+  let rawTxt = '', html = '', types = [];
+  if(cd){
+    try{ rawTxt = (cd.getData && cd.getData('text/plain')) || ''; }catch(err){ rawTxt = ''; }
+    try{ html = (cd.getData && cd.getData('text/html')) || ''; }catch(err){ html = ''; }
+    try{ types = cd.types ? Array.prototype.slice.call(cd.types) : []; }catch(err){ types = []; }
+  }
+  if(types.indexOf('Files') >= 0) return false; /* image / file paste handled elsewhere */
+  const marker = isBlockClipMarker(rawTxt);
+  const sysEmpty = (!rawTxt && !html);
+  if(!marker && !sysEmpty) return false; /* real external text / HTML in the clipboard → default paste wins */
+  if(!syncBlockClipboardFromStorage()) return false;
+  const editableOutside = !!(t && t.isContentEditable && !(t.closest && t.closest('#blocksList')));
+  if(editableOutside) return false;
+  const blkTextEl = t && t.closest ? t.closest('#blocksList .blk-text') : null;
+  if(blkTextEl && blkTextEl.classList && blkTextEl.classList.contains('bt-code')) return false;
+  const blkEl = t && t.closest ? t.closest('#blocksList .blk') : null;
+  const bid = blkEl && blkEl.dataset ? (blkEl.dataset.id || '') : '';
+  const loc = bid ? findBlock(getBlocks(S.route.pageId), bid) : null;
+  if(blkTextEl && loc && loc.block){
+    let hasSel = false;
+    try{ const sel = window.getSelection ? window.getSelection() : null; hasSel = !!(sel && sel.rangeCount && !sel.isCollapsed); }catch(err){}
+    if(e.preventDefault) e.preventDefault();
+    if(loc.block.type === 'text' && isEmptyTextBlock(loc.block) && !hasSel) pasteBlockClipboard({replaceBlockId: bid});
+    else pasteBlockClipboard({afterId: bid});
+    return true;
+  }
+  if(t && t.isContentEditable && blkEl){
+    /* editable inside a block that is not a text block (e.g. inline DB title): only rescue our own marker */
+    if(!marker) return false;
+    if(e.preventDefault) e.preventDefault();
+    pasteBlockClipboard({afterId: bid});
+    return true;
+  }
+  /* page background / non-editable area → after the selected block or at the end of the page */
+  if(e.preventDefault) e.preventDefault();
+  pasteBlockClipboard();
   return true;
 }
 function duplicateBlockById(pageId, blockId){
@@ -14292,8 +14461,10 @@ function renderPopover(){
       <button class="pop-item" data-act="bm-action" data-bm="indent" role="menuitem">${G('arrow-right')} 들여쓰기 <kbd class="pop-kbd">Tab</kbd></button>
       <button class="pop-item" data-act="bm-action" data-bm="outdent" role="menuitem">${G('arrow-left')} 내어쓰기 <kbd class="pop-kbd">⇧Tab</kbd></button>
       <div class="pop-sep"></div>
-      <button class="pop-item" data-act="bm-action" data-bm="copy" role="menuitem">${G('copy')} 복사 <kbd class="pop-kbd">⌘C</kbd></button>
-      <button class="pop-item" data-act="bm-action" data-bm="dup" role="menuitem">${G('repeat')} 복제 <kbd class="pop-kbd">⌘D</kbd></button>
+      <button class="pop-item" data-act="bm-action" data-bm="copy" role="menuitem">${G('copy')} 복사 <kbd class="pop-kbd">${esc(shortcutLabel('C'))}</kbd></button>
+      <button class="pop-item" data-act="bm-action" data-bm="cut" role="menuitem">${G('scissors')} 잘라내기 <kbd class="pop-kbd">${esc(shortcutLabel('X'))}</kbd></button>
+      ${hasBlockClipboard() ? `<button class="pop-item" data-act="bm-action" data-bm="paste" role="menuitem">${G('copy')} 아래에 붙여넣기 <kbd class="pop-kbd">${esc(shortcutLabel('V'))}</kbd></button>` : ''}
+      <button class="pop-item" data-act="bm-action" data-bm="dup" role="menuitem">${G('repeat')} 복제 <kbd class="pop-kbd">${esc(shortcutLabel('D'))}</kbd></button>
       <div class="pop-sep"></div>
       <div class="pop-label">블록 타입</div>
       <div class="pop-types">${BLOCK_TYPES.map(t => `<button class="pop-type${t.type === embTypeKey(b) ? ' on' : ''}" data-act="bm-action" data-bm="type" data-type="${t.type}">${G(t.icon)}<span>${t.label}</span></button>`).join('')}</div>
@@ -15811,7 +15982,9 @@ document.addEventListener('click', function(e){
       else if(bm === 'down') moveBlock(pageId, blockId, 1);
       else if(bm === 'indent') indentBlock(pageId, blockId);
       else if(bm === 'outdent') outdentBlock(pageId, blockId);
-      else if(bm === 'copy'){ S.selectedBlockId = blockId; copySelectedBlock(); }
+      else if(bm === 'copy'){ S.selectedBlockId = blockId; S.selectedBlockIds = [blockId]; copySelectedBlock(); }
+      else if(bm === 'cut'){ S.selectedBlockId = blockId; S.selectedBlockIds = [blockId]; cutSelectedBlocks(); }
+      else if(bm === 'paste'){ S.selectedBlockId = blockId; S.selectedBlockIds = [blockId]; pasteBlockClipboard(); }
       else if(bm === 'dup'){ const dup = duplicateBlockById(pageId, blockId); if(dup) toast('블록 복제됨'); }
       else if(bm === 'delete'){ deleteBlock(pageId, blockId); toast('블록을 삭제했습니다'); }
       else if(bm === 'type') changeBlockType(pageId, blockId, el.dataset.type);
@@ -15837,6 +16010,7 @@ document.addEventListener('click', function(e){
     }
     case 'mb-dup': duplicateSelectedBlock(); break;
     case 'mb-copy': copySelectedBlocks(); break;
+    case 'mb-cut': cutSelectedBlocks(); break;
     case 'mb-del': deleteSelectedBlock(); break;
     case 'mb-clear': clearBlockSelection(); break;
     case 'mb-color-open': {
@@ -16775,18 +16949,62 @@ document.addEventListener('pointerout', e => {
 });
 view.addEventListener('dragleave', e => { if(!e.relatedTarget) showPageDropHint(false); });
 
-/* Copy table range as TSV (Excel · Google Sheets · Notion compatible) */
+/* System clipboard write while copySelectedBlocks()/cutSelectedBlocks() runs: put a recognisable marker
+   so the paste event can tell an internal block copy apart from text copied in another app. */
 document.addEventListener('copy', function(e){
-  const s = S.stblSel;
-  if(!s || !S.route || S.route.type !== 'page' || !S.route.pageId) return;
-  const loc = stblBlockLoc(S.route.pageId, s.blockId);
-  if(!loc) return;
-  const tsv = stblRangeTSV(loc.block, s);
-  if(e && e.clipboardData && e.clipboardData.setData){
-    e.clipboardData.setData('text/plain', tsv);
-    e.preventDefault();
-    toast('셀 ' + stblSelCellCount(s) + '개 복사됨');
+  if(S._clipWritePending){
+    const marker = blockClipMarker(S._clipWritePending);
+    if(e && e.clipboardData && e.clipboardData.setData){
+      try{
+        e.clipboardData.setData('text/plain', marker);
+        e.clipboardData.setData('text/html', '');
+      }catch(err){}
+    }
+    if(e && e.preventDefault) e.preventDefault();
+    return;
   }
+  /* Copy table range as TSV (Excel · Google Sheets · Notion compatible) */
+  const s = S.stblSel;
+  if(s && S.route && S.route.type === 'page' && S.route.pageId){
+    const loc = stblBlockLoc(S.route.pageId, s.blockId);
+    if(loc){
+      const tsv = stblRangeTSV(loc.block, s);
+      if(e && e.clipboardData && e.clipboardData.setData){
+        e.clipboardData.setData('text/plain', tsv);
+        e.preventDefault();
+        toast('셀 ' + stblSelCellCount(s) + '개 복사됨');
+      }
+      return;
+    }
+  }
+  /* Native copy (browser menu / Ctrl+C we did not see) with a selected block and no text selection → block copy */
+  if(!S.selectedBlockId || !S.route || S.route.type !== 'page' || !S.route.pageId) return;
+  if(modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')) return;
+  const ct = e.target;
+  const cTag = ct && ct.tagName ? String(ct.tagName).toUpperCase() : '';
+  const cEditOutside = !!(ct && ct.isContentEditable && !(ct.closest && ct.closest('#blocksList')));
+  const cInField = cTag === 'INPUT' || cTag === 'TEXTAREA' || cTag === 'SELECT' || cEditOutside;
+  if(cInField || hasTextSelectionIn(e)) return;
+  const cData = blockClipboardPayloadFromSelection();
+  if(!cData) return;
+  const cN = storeBlockClipboard(cData);
+  if(e && e.clipboardData && e.clipboardData.setData){
+    try{ e.clipboardData.setData('text/plain', blockClipMarker(cN)); e.clipboardData.setData('text/html', ''); }catch(err){}
+    e.preventDefault();
+  }
+  toast(Array.isArray(cData) ? (cN + '개 블록 복사됨') : '블록 복사됨');
+});
+/* Native cut (browser menu / Ctrl+X we did not see) with a selected block and no text selection → block cut */
+document.addEventListener('cut', function(e){
+  if(!S.selectedBlockId || !S.route || S.route.type !== 'page' || !S.route.pageId) return;
+  if(modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')) return;
+  const ct = e.target;
+  const cTag = ct && ct.tagName ? String(ct.tagName).toUpperCase() : '';
+  const cEditOutside = !!(ct && ct.isContentEditable && !(ct.closest && ct.closest('#blocksList')));
+  const cInField = cTag === 'INPUT' || cTag === 'TEXTAREA' || cTag === 'SELECT' || cEditOutside;
+  if(cInField || hasTextSelectionIn(e)) return; /* text selected → browser's own text cut */
+  if(e && e.preventDefault) e.preventDefault();
+  cutSelectedBlocks();
 });
 
 /* Clipboard image paste (page view) + plain-text paste into blocks */
@@ -16799,6 +17017,8 @@ document.addEventListener('paste', function(e){
     addImagesToCurrentPage(files, {afterId: focusedBlockId()});
     return;
   }
+  /* Internal block clipboard (marker / empty system clipboard) → paste blocks; external text/HTML falls through */
+  if(blockClipPasteFromEvent(e)) return;
   const t = e.target;
   const inCell = !!(t && t.classList && t.classList.contains('stbl-cell'));
   const isBlkText = !!(t && t.classList && t.classList.contains('blk-text'));
@@ -17090,6 +17310,34 @@ document.addEventListener('change', function(e){
 /* ============================================================
    Global keyboard
    ============================================================ */
+/* Shared modifier / key helpers — Mac ⌘ and Windows Ctrl behave identically, and Korean IME
+   (e.key === 'Process' on Windows Chrome) is handled through e.code (KeyZ/KeyY/KeyX/KeyC/KeyV/KeyD/KeyA). */
+function modKeyOf(e){ return !!((e.metaKey || e.ctrlKey) && !e.altKey); }
+function keyLetterOf(e){
+  const code = String(e && e.code || '');
+  const m = /^Key([A-Z])$/.exec(code);
+  if(m) return m[1].toLowerCase();
+  const k = String(e && e.key || '');
+  return k.length === 1 ? k.toLowerCase() : '';
+}
+function hasTextSelectionIn(e){
+  try{
+    const gsel = window.getSelection ? window.getSelection() : null;
+    return !!(gsel && gsel.rangeCount && !gsel.isCollapsed && String(gsel.toString() || ''));
+  }catch(err){ return false; }
+}
+function isMacPlatform(){
+  try{
+    const nav = (typeof navigator !== 'undefined') ? navigator : null;
+    if(!nav) return true;
+    const p = String((nav.userAgentData && nav.userAgentData.platform) || nav.platform || nav.userAgent || '');
+    return p ? /mac|iphone|ipad|ipod/i.test(p) : true;
+  }catch(err){ return true; }
+}
+function shortcutLabel(letter){ return isMacPlatform() ? ('⌘' + String(letter || '').toUpperCase()) : ('Ctrl+' + String(letter || '').toUpperCase()); }
+function nativePasteEventsAvailable(){
+  return (typeof ClipboardEvent === 'function') || !!(typeof window !== 'undefined' && window && typeof window.ClipboardEvent === 'function');
+}
 document.addEventListener('keydown', e => {
   const k = e.key;
   if(e.target && e.target.id === 'coverUrl' && S.coverPicker){
@@ -17102,47 +17350,47 @@ document.addEventListener('keydown', e => {
     if(e.key === 'Escape'){ e.preventDefault(); closeEmojiPicker(); return; }
     if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); return; }
   }
-  if((e.metaKey || e.ctrlKey) && !e.altKey && (k === 'z' || k === 'Z' || k === 'y' || k === 'Y')){
-    const t = e.target;
-    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
-    const editableNonBlock = !!(t && t.isContentEditable && !(t.closest && t.closest('#blocksList')));
-    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || editableNonBlock;
-    if(!inField && S.route && S.route.type === 'page' && S.route.pageId && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
-      const kl = String(k).toLowerCase();
+  const letter = keyLetterOf(e);
+  const mod = modKeyOf(e);
+  const targetTag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
+  const editableNonBlock = !!(e.target && e.target.isContentEditable && !(e.target.closest && e.target.closest('#blocksList')));
+  const fieldTarget = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || editableNonBlock;
+  const modalOpen = !!modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop');
+  const onPage = !!(S.route && S.route.type === 'page' && S.route.pageId);
+  /* Undo / Redo: ⌘Z · Ctrl+Z · ⌘⇧Z · Ctrl+Shift+Z · Ctrl+Y (block editing + block selection; native inside INPUT/TEXTAREA/outside contenteditable) */
+  if(mod && (letter === 'z' || letter === 'y')){
+    if(!fieldTarget && onPage && !modalOpen){
       e.preventDefault();
-      if(kl === 'y' || e.shiftKey) histRedo(); else histUndo();
+      if(letter === 'y' || e.shiftKey) histRedo(); else histUndo();
       return;
     }
   }
-  /* Block clipboard paste even without a selected block (when not typing in a text field) */
-  if(!S.selectedBlockId && S.route && S.route.type === 'page' && S.route.pageId && S.blockClipboard && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
+  /* Block paste without an editable target (page background / selected block). In real browsers the paste event
+     decides: internal block marker or an empty system clipboard pastes blocks, external text/HTML keeps native paste. */
+  if(mod && !e.shiftKey && letter === 'v' && onPage && !fieldTarget && !modalOpen){
     const t = e.target;
-    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
-    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     const isEditable = !!(t && t.isContentEditable);
-    const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
-    if(mod && !e.shiftKey && String(e.key || '').toLowerCase() === 'v' && !inField && !isEditable){
+    if(!isEditable && hasBlockClipboard() && !nativePasteEventsAvailable()){
       e.preventDefault();
       pasteBlockClipboard();
       return;
     }
   }
-  /* Selected block shortcuts: ⌘C copy · ⌘V paste · ⌘D duplicate · Delete remove · Enter new text below */
-  if(S.selectedBlockId && S.route && S.route.type === 'page' && S.route.pageId && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
+  /* Selected block shortcuts: ⌘C copy · ⌘X cut · ⌘V paste · ⌘D duplicate · Delete remove · Enter new text below */
+  if(S.selectedBlockId && onPage && !modalOpen){
     const t = e.target;
-    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
-    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const inField = fieldTarget;
     const isEditable = !!(t && t.isContentEditable);
-    let hasTextSel = false;
-    try{ const gsel = window.getSelection ? window.getSelection() : null; hasTextSel = !!(gsel && gsel.rangeCount && !gsel.isCollapsed && String(gsel.toString() || '')); }catch(err){}
-    const mod = (e.metaKey || e.ctrlKey) && !e.altKey;
-    const kl = String(e.key || '').toLowerCase();
-    if(mod && kl === 'c' && !e.shiftKey){
+    const hasTextSel = hasTextSelectionIn(e);
+    if(mod && letter === 'c' && !e.shiftKey){
       if(hasTextSel){ /* keep the browser's own text copy */ }
       else if(!inField){ e.preventDefault(); copySelectedBlocks(); return; }
-    } else if(mod && kl === 'v' && !e.shiftKey){
-      if(!inField && !isEditable && S.blockClipboard){ e.preventDefault(); pasteBlockClipboard(); return; }
-    } else if(mod && kl === 'd' && !e.shiftKey){
+    } else if(mod && letter === 'x' && !e.shiftKey){
+      if(hasTextSel){ /* keep the browser's own text cut */ }
+      else if(!inField){ e.preventDefault(); cutSelectedBlocks(); return; }
+    } else if(mod && letter === 'v' && !e.shiftKey){
+      if(!inField && !isEditable && hasBlockClipboard() && !nativePasteEventsAvailable()){ e.preventDefault(); pasteBlockClipboard(); return; }
+    } else if(mod && letter === 'd' && !e.shiftKey){
       if(!inField){ e.preventDefault(); duplicateSelectedBlock(); return; }
     } else if((e.key === 'Backspace' || e.key === 'Delete') && !mod && !e.altKey){
       if(!inField && !isEditable){ e.preventDefault(); deleteSelectedBlock(); return; }
@@ -17151,15 +17399,15 @@ document.addEventListener('keydown', e => {
     }
   }
   /* Multi-select: Shift+Arrow extends · ⌘A 2-step (1st: block text, 2nd: all blocks) */
-  if(S.route && S.route.type === 'page' && S.route.pageId && !modalRoot.querySelector('.modal-backdrop, .lightbox-backdrop')){
+  if(onPage && !modalOpen){
     const mt = e.target;
-    const mTag = mt && mt.tagName ? String(mt.tagName).toUpperCase() : '';
+    const mTag = targetTag;
     const mEditable = !!(mt && (mt.isContentEditable || mTag === 'INPUT' || mTag === 'TEXTAREA' || mTag === 'SELECT'));
-    const mMod = (e.metaKey || e.ctrlKey) && !e.altKey;
+    const mMod = mod;
     if(e.shiftKey && !mMod && !e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && S.selectedBlockId && !mEditable){
       if(extendBlockSelectionBy(e.key === 'ArrowDown' ? 1 : -1)){ e.preventDefault(); return; }
     }
-    if(mMod && !e.shiftKey && String(e.key || '').toLowerCase() === 'a'){
+    if(mMod && !e.shiftKey && (letter === 'a' || String(e.key || '').toLowerCase() === 'a')){
       const btEl = (mt && mt.closest) ? mt.closest('.blk-text[contenteditable="true"]') : null;
       if(btEl){
         const bid = (btEl.closest('.blk') || {dataset:{}}).dataset.id || '';
@@ -17176,7 +17424,7 @@ document.addEventListener('keydown', e => {
       }
     }
   }
-  if((e.metaKey || e.ctrlKey) && (k === 'k' || k === 'K')){
+  if(mod && letter === 'k'){
     if(e.defaultPrevented) return;
     if(S.route && S.route.type === 'page' && rtShortcutLink()) return;
     e.preventDefault();
@@ -17291,7 +17539,10 @@ window.__KW = {
   selectBlock, clearBlockSelection, applyBlockSelection, selectedBlockLoc, cloneBlockWithNewIds,
   copySelectedBlock, pasteBlockClipboard, duplicateBlockById, duplicateSelectedBlock, deleteSelectedBlock, addTextBlockBelowSelected,
   blockSelectedIds, clearBlockSelectionState, extendBlockSelectionTo, extendBlockSelectionBy, selectAllBlocks, selectedTopLocs,
-  copySelectedBlocks, applyBlockColor, moveBlocksTo, renderMultiBar, blockColorSwatchesHTML, isToggleType,
+  copySelectedBlocks, cutSelectedBlocks, applyBlockColor, moveBlocksTo, renderMultiBar, blockColorSwatchesHTML, isToggleType,
+  BLOCK_CLIP_KEY, blockClipMarker, isBlockClipMarker, storeBlockClipboard, loadBlockClipboardFromStorage, syncBlockClipboardFromStorage,
+  hasBlockClipboard, blockClipboardPayloadFromSelection, isEmptyTextBlock, blockClipPasteFromEvent,
+  modKeyOf, keyLetterOf, hasTextSelectionIn, isMacPlatform, shortcutLabel, nativePasteEventsAvailable,
   sanitizeRichHTML, rtSafeHref, rtNormalizeHref, rtBlockHTML, rtHasFormatting, rtStoreHTML, rtApplyFormat, rtShortcut, rtShortcutLink, rtHideBar, rtCheckSelection, rtRootOf,
   rtOpenLinkPop, rtCloseLinkPop, rtLinkPopAct, rtAfterApply, rtHandleAction, rtEnsureLinkPop, rtEnsureBar, fmtState,
   mdInlineMatch, mdInlineApply, mdInlineTry, mdInlineToHTML, mdStripInline, mdParsePaste, parsedPasteToBlock, pasteBlocksFromMarkdown,
