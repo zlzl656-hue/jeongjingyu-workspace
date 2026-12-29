@@ -18,6 +18,7 @@
   --sidebar:#F7F7F5;
   --hover:#EFEFED;
   --line:rgba(55,53,47,0.09);
+  --link-underline:rgba(55,53,47,0.22);
   --text:#2F3437;
   --muted:#787774;
   --blue:#2383E2;
@@ -51,6 +52,7 @@
     --sidebar:#202020;
     --hover:#2B2B2B;
     --line:rgba(255,255,255,0.09);
+    --link-underline:rgba(255,255,255,0.22);
     --text:#EBEBEB;
     --muted:#9B9B9B;
     --blue:#4C9EEB;
@@ -83,6 +85,7 @@
   --sidebar:#202020;
   --hover:#2B2B2B;
   --line:rgba(255,255,255,0.09);
+  --link-underline:rgba(255,255,255,0.22);
   --text:#EBEBEB;
   --muted:#9B9B9B;
   --blue:#4C9EEB;
@@ -461,11 +464,14 @@ body.blk-dragging .blk.dragging{ opacity:.35; }
 .bt-quote{ padding:2px 0; color:var(--text); }
 .blk-code{ margin:5px 0; background:var(--callout-bg); border:1px solid var(--line); border-radius:6px; padding:9px 12px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
 .bt-code{ display:block; font-family:var(--mono); font-size:13px; line-height:1.6; padding:0; min-height:20px; white-space:pre; word-break:normal; overflow-wrap:normal; tab-size:2; }
-.blk-page-link{ display:flex; align-items:center; gap:8px; width:100%; min-height:34px; padding:5px 10px; margin:3px 0; border-radius:6px; border:1px solid var(--line); background:var(--bg); font-size:14.5px; font-weight:600; color:var(--text); text-align:left; }
-.blk-page-link:hover{ background:var(--hover); }
+/* Notion-style page link: shrink-wraps its title, no box border, subtle underline, hover-only highlight */
+.blk-page-link{ display:flex; align-items:center; gap:5px; width:fit-content; max-width:100%; min-height:26px; padding:1px 6px 1px 2px; margin:2px 0; border:0; border-radius:5px; background:transparent; font-size:14.5px; font-weight:500; line-height:1.5; color:var(--text); text-align:left; cursor:pointer; }
+.blk-page-link:hover, .blk-page-link:focus-visible{ background:var(--hover); }
 .blk-page-link > .glyph{ width:16px; height:16px; color:var(--muted); flex:0 0 16px; }
-.blk-page-link-title{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.blk-page-link.missing{ color:var(--muted); border-style:dashed; }
+.blk-page-link-title{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-bottom:1px; border-bottom:1px solid var(--link-underline); }
+.blk-page-link:hover .blk-page-link-title, .blk-page-link:focus-visible .blk-page-link-title{ border-bottom-color:var(--muted); }
+.blk-page-link.missing{ color:var(--muted); }
+.blk-page-link.missing .blk-page-link-title{ border-bottom-style:dashed; }
 .blk-image-fig{ margin:6px 0; max-width:100%; }
 .blk-image-fig.normal{ max-width:460px; }
 .blk-image-fig.wide{ max-width:100%; }
@@ -1056,7 +1062,7 @@ body.col-ratio-resizing *{ cursor:col-resize !important; }
   .bt-h2{ font-size:19px; }
   .bt-h3{ font-size:17px; }
   .bt-callout{ font-size:15.5px; }
-  .blk-page-link{ font-size:15px; }
+  .blk-page-link{ font-size:15px; min-height:32px; }
   .ws-name-input{ font-size:16px; height:30px; }
   .sub-text{ font-size:16px; }
   .sub-row{ min-height:40px; }
@@ -6892,7 +6898,7 @@ function blockRowHTML(b, opts){
       break;
     case 'page':
       if(b.pageId && isLivePage(getPage(b.pageId))){
-        inner = `<button class="blk-page-link" data-act="open-page" data-page="${escA(b.pageId)}" title="페이지 열기">${pageIconHTML(getPage(b.pageId)) || G('bookmark')}<span class="blk-page-link-title">${esc(pageTitle(b.pageId) || '제목 없음')}</span>${G('arrow-right')}</button>`;
+        inner = `<button type="button" class="blk-page-link" data-act="open-page" data-page="${escA(b.pageId)}" title="페이지 열기">${pageIconHTML(getPage(b.pageId)) || G('bookmark')}<span class="blk-page-link-title">${esc(pageTitle(b.pageId) || '제목 없음')}</span></button>`;
       } else {
         inner = `<span class="blk-page-link missing">${G('bookmark')}<span class="blk-page-link-title">삭제된 페이지</span></span>`;
       }
@@ -6992,20 +6998,6 @@ function pageHTML(p){
     </header>
     <div class="blocks" id="blocksList">${blocks.length ? renderBlockList(blocks) : ''}</div>
     <button class="add-block-btn" data-act="add-block-end">${G('plus')} 새 블록</button>
-    ${kids.length ? `<section class="pg-sec">
-      <div class="pg-sec-head"><div class="pg-sec-title">${G('bookmark')} 하위 페이지</div></div>
-      <div class="pg-cards">
-        ${kids.map(k => {
-          const kt = linkedTasks(k.id);
-          const kc = childrenOf(k.id).length;
-          return `<button class="pg-card" data-act="open-page" data-page="${k.id}">
-            <span class="pg-card-title">${pageIconHTML(k)}${esc(k.title || '제목 없음')}</span>
-            <span class="pg-card-meta">${kc ? '하위 ' + kc + ' · ' : ''}일정 ${kt.length}${kt.length ? ' · 평균 ' + Math.round(kt.reduce((a, t) => a + progressPct(t), 0) / kt.length) + '%' : ''}</span>
-          </button>`;
-        }).join('')}
-        <button class="pg-card add" data-act="add-subpage" data-page="${p.id}">${G('plus')} 새 하위 페이지</button>
-      </div>
-    </section>` : ''}
     ${tasks.length ? `<section class="pg-sec">
       <div class="pg-sec-head">
         <div class="pg-sec-title">${G('calendar')} 연결된 일정 <span class="muted">${tasks.length}개</span></div>
